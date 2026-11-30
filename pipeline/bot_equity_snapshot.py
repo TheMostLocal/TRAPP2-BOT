@@ -30,6 +30,12 @@ import urllib.error
 import re
 from datetime import datetime, timezone, timedelta
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import t21_mirror as _t21  # noqa: E402  z210: TRAPP2-1's files from the local runner's mirror (the repo is disabled)
+except Exception:              # not committed yet: GitHub only, as before
+    _t21 = None
+
 # Repo owner — resolved at runtime so the pipeline follows the repos to any
 # GitHub account. Actions sets GITHUB_REPOSITORY_OWNER automatically;
 # VALUATIO_OWNER (repo variable/env) overrides; TheMostLocal is the fallback.
@@ -146,6 +152,8 @@ def _num(v):
 
 
 def fetch_json(url, timeout=30):
+    if _t21 is not None and _t21.handles(url):      # z210: TRAPP2-1 (FX, the macro book) from its mirror, GitHub as fallback
+        return _t21.fetch_json(url, timeout=timeout, ua="valuatio-bot-equity")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "valuatio-bot-equity"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
