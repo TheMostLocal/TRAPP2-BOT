@@ -16,6 +16,11 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
 
+try:
+    import t21_mirror as _t21  # noqa: E402  z210: TRAPP2-1's files from the local runner's mirror (the repo is disabled)
+except Exception:              # not committed yet: GitHub only, as before
+    _t21 = None
+
 RAW = "https://raw.githubusercontent.com/TheMostLocal"
 HIST = RAW + "/TRAPP2-1/main/data/history/{}.json"
 HIST_FALLBACK = RAW + "/TRAPP2/main/data/history/{}.json"     # z206: the macro book out
@@ -27,6 +32,8 @@ MAX_GAP_DAYS = 6                    # the history must reach within 6 calendar d
 
 
 def _get(url, timeout=30):
+    if _t21 is not None and _t21.handles(url):      # z210: TRAPP2-1 from its mirror first, GitHub as the fallback
+        return _t21.fetch_json(url, timeout=timeout, ua="valuatio-quant")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "valuatio-quant"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
