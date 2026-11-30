@@ -64,6 +64,10 @@ CA_STATE = {"store": None, "fx": None}
 import trade_book as tb  # noqa: E402  z138: horizons (short / medium / long), options, catalysts, position reviews
 import risk_book as rb  # noqa: E402  z186: risk-budgeted sizes, sector / cluster / beta caps, drawdown throttle
 import market_tape as mt  # noqa: E402  z202: the market read as known at a session's open (the record of trends)
+try:
+    import t21_mirror as _t21  # noqa: E402  z210: TRAPP2-1's files from the local runner's mirror (the repo is disabled)
+except Exception:              # not committed yet: GitHub only, as before
+    _t21 = None
 
 # Repo owner — resolved at runtime so the pipeline follows the repos to any
 # GitHub account. Actions sets GITHUB_REPOSITORY_OWNER automatically;
@@ -269,6 +273,8 @@ def log(*a):
 
 
 def fetch_json(url, timeout=45):
+    if _t21 is not None and _t21.handles(url):      # z210: TRAPP2-1 from its mirror first, GitHub as the fallback
+        return _t21.fetch_json(url, timeout=timeout, ua="valuatio-bot-runner", log=log)
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "valuatio-bot-runner"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
