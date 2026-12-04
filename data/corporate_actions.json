@@ -1558,7 +1558,47 @@
    ],
    "currency": "USD",
    "fetchedAt": "2026-12-04T12:35:13+00:00"
+  },
+  "BUG": {
+   "splits": [],
+   "dividends": [
+    {
+     "exDate": "2025-12-30",
+     "amount": 0.012
+    }
+   ],
+   "currency": "USD",
+   "fetchedAt": "2026-12-04T15:35:03+00:00"
+  },
+  "IBB": {
+   "splits": [],
+   "dividends": [
+    {
+     "exDate": "2025-12-16",
+     "amount": 0.183
+    },
+    {
+     "exDate": "2026-03-17",
+     "amount": 0.122
+    },
+    {
+     "exDate": "2026-06-15",
+     "amount": 0.024
+    },
+    {
+     "exDate": "2026-09-15",
+     "amount": 0.011
+    }
+   ],
+   "currency": "USD",
+   "fetchedAt": "2026-12-04T15:35:03+00:00"
+  },
+  "QLYS": {
+   "splits": [],
+   "dividends": [],
+   "currency": "USD",
+   "fetchedAt": "2026-12-04T15:35:03+00:00"
   }
  },
- "asOf": "2026-12-04T12:35:13+00:00"
+ "asOf": "2026-12-04T15:35:03+00:00"
 }
