@@ -1613,7 +1613,33 @@
    ],
    "currency": "USD",
    "fetchedAt": "2026-12-08T12:35:26+00:00"
+  },
+  "EXPD": {
+   "splits": [],
+   "dividends": [
+    {
+     "exDate": "2026-06-01",
+     "amount": 0.81
+    },
+    {
+     "exDate": "2026-12-01",
+     "amount": 0.81
+    }
+   ],
+   "currency": "USD",
+   "fetchedAt": "2026-12-08T15:35:05+00:00"
+  },
+  "JETS": {
+   "splits": [],
+   "dividends": [
+    {
+     "exDate": "2025-12-24",
+     "amount": 0.233
+    }
+   ],
+   "currency": "USD",
+   "fetchedAt": "2026-12-08T15:35:05+00:00"
   }
  },
- "asOf": "2026-12-08T12:35:26+00:00"
+ "asOf": "2026-12-08T15:35:05+00:00"
 }
