@@ -67,20 +67,31 @@ def load_histories(fetch=None):
     """{'spx', 'vix', 'hyg', 'spy'} -> (dates, closes, volumes) from TRAPP2-1 (one request each, ~300 KB). z206: when the
     macro book can't be read (11-24: every TRAPP2-1 file 404), SPY and HYG from TRAPP2 and SPY standing in for the
     S&P 500 (its volume for the distribution days); no VIX - that criterion is then simply not counted. 'src' says
-    what stood in."""
+    what stood in. z211: the same when TRAPP2-1 is BEHIND TRAPP2 (the local runner was off) - kept in step with
+    TRAPP2-QUANT quant/tape.py / TRAPP2-BOT pipeline/market_tape.py."""
     fetch = fetch or _get
     out = {}
     for k, sym in (("spx", SPX), ("vix", VIX), ("hyg", HYG), ("spy", SPY)):
         out[k] = series(fetch(HIST.format(urllib.parse.quote(sym, safe=""))))
+    # z211: TRAPP2-1 now comes from the owner's computer (the local runner's mirror) - while it is off, its closes stop
+    # and TRAPP2's go on. TRAPP2's SPY / HYG take over when TRAPP2-1's are missing (z206) OR behind (newest close older
+    # than TRAPP2's); a VIX that is behind is left out (not counted) rather than read stale.
+    fb = {k: series(fetch(HIST_FALLBACK.format(sym))) for k, sym in (("spy", SPY), ("hyg", HYG))}
+    ref = max((s[0][-1] for s in fb.values() if s[0]), default="")
+
+    def behind(ser):
+        return not ser[0] or bool(ref and ser[0][-1] < ref)
     src = {}
     for k, sym in (("spy", SPY), ("hyg", HYG)):
-        if not out[k][0]:
-            out[k] = series(fetch(HIST_FALLBACK.format(sym)))
-            if out[k][0]:
-                src[k] = f"TRAPP2 {sym}"
-    if not out["spx"][0] and out["spy"][0]:
+        if behind(out[k]) and fb[k][0]:
+            out[k] = fb[k]
+            src[k] = f"TRAPP2 {sym}"
+    if behind(out["spx"]) and out["spy"][0]:
         out["spx"] = out["spy"]
-        src["spx"] = "SPY (TRAPP2)"
+        src["spx"] = "SPY (TRAPP2)" if "spy" in src else "SPY (TRAPP2-1)"
+    if out["vix"][0] and ref and out["vix"][0][-1] < ref:
+        out["vix"] = ([], [], [])
+        src["vix"] = "none (TRAPP2-1 behind)"
     if src:
         out["src"] = src
     return out
