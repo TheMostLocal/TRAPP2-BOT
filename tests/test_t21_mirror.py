@@ -4,6 +4,7 @@
 #  z210 - TRAPP2-1 from its mirror: the URL rule (shared vectors with the runner's mirror.py and the app's mirror.js),
 #  mirror-first with GitHub as the fallback, no credentials sent, gzip, the per-job cache, and the three readers
 #  (bot_runner.fetch_json, market_tape._get, bot_equity_snapshot.fetch_json) routing TRAPP2-1 - and only TRAPP2-1.
+#  z211: + the market read when TRAPP2-1's history is behind TRAPP2's (market_tape.load_histories).
 # ============================================================
 import gzip
 import io
@@ -161,6 +162,29 @@ class Readers(Base):
         self.assertNotIn(G + "data/fx/rates.json", urls)               # the mirror answered - GitHub never asked
         self.assertIn("https://raw.githubusercontent.com/TheMostLocal/TRAPP2/main/data/master.json", urls)
         self.assertFalse(any("supabase.co" in u and "TRAPP2/main" in u for u in urls))   # other books: GitHub only
+
+
+class TapeBehind(unittest.TestCase):
+    """z211: TRAPP2-1's history comes from the owner's computer - when it is behind TRAPP2's (the runner was off), the
+    market read takes TRAPP2's SPY / HYG and leaves VIX out (kept in step with TRAPP2-QUANT quant/tape.py)."""
+
+    def test_behind_level_ahead(self):
+        import market_tape as mt
+        ds = [f"2026-{m:02d}-{d:02d}" for m in range(1, 12) for d in range(1, 29)][:280]
+
+        def fetch_for(t21_last, t2_last):
+            def fetch(url):
+                if "/TRAPP2-1/" in url:
+                    return [{"date": d, "close": 500.0, "volume": 8e7} for d in ds if d <= t21_last]
+                if "/TRAPP2/" in url:
+                    return [{"date": d, "close": 600.0, "volume": 8e7} for d in ds if d <= t2_last]
+                return None
+            return fetch
+        H = mt.load_histories(fetch_for(ds[-6], ds[-1]))
+        self.assertEqual(H["src"], {"spy": "TRAPP2 SPY", "hyg": "TRAPP2 HYG", "spx": "SPY (TRAPP2)", "vix": "none (TRAPP2-1 behind)"})
+        self.assertEqual((H["spx"][0][-1], H["spx"][1][-1], H["vix"]), (ds[-1], 600.0, ([], [], [])))
+        self.assertNotIn("src", mt.load_histories(fetch_for(ds[-1], ds[-1])))
+        self.assertNotIn("src", mt.load_histories(fetch_for(ds[-1], ds[-6])))
 
 
 if __name__ == "__main__":
