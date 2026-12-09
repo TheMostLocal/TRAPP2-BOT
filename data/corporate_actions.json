@@ -1639,7 +1639,34 @@
    ],
    "currency": "USD",
    "fetchedAt": "2026-12-09T12:35:14+00:00"
+  },
+  "AI": {
+   "splits": [],
+   "dividends": [],
+   "currency": "USD",
+   "fetchedAt": "2026-12-09T15:35:03+00:00"
+  },
+  "HEI": {
+   "splits": [],
+   "dividends": [
+    {
+     "exDate": "2026-01-05",
+     "amount": 0.12
+    },
+    {
+     "exDate": "2026-07-01",
+     "amount": 0.13
+    }
+   ],
+   "currency": "USD",
+   "fetchedAt": "2026-12-09T15:35:03+00:00"
+  },
+  "LCID": {
+   "splits": [],
+   "dividends": [],
+   "currency": "USD",
+   "fetchedAt": "2026-12-09T15:35:03+00:00"
   }
  },
- "asOf": "2026-12-09T12:35:14+00:00"
+ "asOf": "2026-12-09T15:35:03+00:00"
 }
