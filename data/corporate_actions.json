@@ -1690,7 +1690,13 @@
    "dividends": [],
    "currency": "USD",
    "fetchedAt": "2026-12-11T12:35:21+00:00"
+  },
+  "STLA": {
+   "splits": [],
+   "dividends": [],
+   "currency": "USD",
+   "fetchedAt": "2026-12-11T15:35:05+00:00"
   }
  },
- "asOf": "2026-12-11T12:35:21+00:00"
+ "asOf": "2026-12-11T15:35:05+00:00"
 }
