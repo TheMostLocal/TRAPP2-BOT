@@ -1266,6 +1266,11 @@ def load_real_quad():
     data = fetch_json(MACRO_QUAD_URL, timeout=20)
     if isinstance(data, dict):
         cur = data.get("current") or {}
+        why = macro_stale_reason(_latest_stamp(data.get("generated_at"), data.get("nowcast_generated_at"), cur.get("asOf")))
+        if why:                                                     # z215: a stale quad -> the market-implied proxy
+            MACRO_STALE["macro/quad.json"] = why
+            return None, f"quad.json stale ({why})"
+        MACRO_STALE.pop("macro/quad.json", None)
         q = cur.get("quad")
         if isinstance(q, int) and 1 <= q <= 4:
             kind = "market nowcast" if cur.get("method") == "market-nowcast" else "official GDP/CPI"
@@ -2522,9 +2527,80 @@ def credit_context():
 # regime entry bar, no regime-based sector grade, no regime component in the
 # crypto/futures research, pattern trust from ALL regimes. Trades then rest on
 # company-level and price evidence instead of a shaky macro call.
+# z215 · STALE MACRO = NO MACRO. TRAPP2-1 runs on the owner's Chromebook (z210): asleep or off, the mirror keeps serving
+# its last files - readable, only old. A certainty file that missed a whole session is no evidence the call is right
+# NOW (QUANT's regime gate already asks "dialed in AND fresh", z180), so z93's rule for a file that can't be read
+# applies: regime-agnostic, and the quad falls back to the market-implied proxy. Current = written on or after the
+# previous session's day (Friday's file is current on Monday, not on Tuesday; a holiday doesn't count).
+# RUNNER_MACRO_MAX_SESSIONS (1) = how many sessions back the writing day may lie.
+MACRO_MAX_SESSIONS = max(1, int(_envf("RUNNER_MACRO_MAX_SESSIONS", 1)))
+MACRO_STALE = {}            # file -> why it was set aside this pass (the log, state.risk.macroStale)
+
+
+def _sessions_back(day, n):
+    """The n-th trading day before `day` (n=1: the previous session)."""
+    d = day
+    for _ in range(n):
+        d -= timedelta(days=1)
+        for _ in range(15):
+            try:
+                if mh.day_status(d)[0]:
+                    break
+            except Exception:
+                if d.weekday() < 5:
+                    break
+            d -= timedelta(days=1)
+    return d
+
+
+def macro_stale_reason(stamp, now_utc=None):
+    """z215 -> None when a TRAPP2-1 macro file written at `stamp` (an ISO time - its ET day counts - or a date) is
+    current, else why not."""
+    if not stamp:
+        return "no timestamp"
+    s = str(stamp).strip()
+    try:
+        if len(s) > 10:
+            w = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            wd = mh.et_now(w if w.tzinfo else w.replace(tzinfo=timezone.utc)).date()
+        else:
+            wd = datetime.strptime(s[:10], "%Y-%m-%d").date()
+    except Exception:
+        return f"unreadable timestamp {s!r}"
+    need = _sessions_back(mh.et_now(now_utc or NOW_UTC or datetime.now(timezone.utc)).date(), MACRO_MAX_SESSIONS)
+    if wd >= need:
+        return None
+    return f"written {wd}, before the {need} session it must cover - TRAPP2-1's local runner hasn't refreshed it"
+
+
+def _latest_stamp(*vals):
+    """The latest of several ISO times (dates allowed); the first readable one wins ties; None if none reads."""
+    best, key = None, None
+    for v in vals:
+        if not v:
+            continue
+        s = str(v).strip()
+        try:
+            k = (datetime.fromisoformat(s.replace("Z", "+00:00")) if len(s) > 10
+                 else datetime.strptime(s[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc))
+            k = k if k.tzinfo else k.replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+        if key is None or k > key:
+            best, key = s, k
+    return best
+
+
 def load_regime_certainty():
     rc = fetch_json(f"{RAW}/TRAPP2-1/main/data/regime_certainty.json", timeout=20)
-    return rc if isinstance(rc, dict) and "certainty" in rc else None
+    if not (isinstance(rc, dict) and "certainty" in rc):
+        return None
+    why = macro_stale_reason(_latest_stamp(rc.get("generatedAt"), rc.get("asOf")))   # z215
+    if why:
+        MACRO_STALE["regime_certainty.json"] = why
+        return None
+    MACRO_STALE.pop("regime_certainty.json", None)
+    return rc
 
 
 def regime_call_outcomes(rc):
@@ -4922,6 +4998,7 @@ def risk_report(risk, when):
            "halted": risk["book"].halted, "shortsOn": ALLOW_SHORTS, "dialedIn": risk["book"].dialed,
            "limits": dict(rb.knobs(), optionBookCap=tb.OPT_BOOK_PCT, optionTradePct=list(tb.OPT_TRADE_PCT), optionDeepPct=tb.DEEP_PCT)}
     out.update(risk["book"].summary())
+    out["macroStale"] = dict(MACRO_STALE) or None                  # z215: TRAPP2-1 files set aside as stale this pass
     return out
 
 
@@ -5158,7 +5235,7 @@ def main():
     if agnostic:
         regime = dict(regime, weightMods={}, longBar=0.0)       # neutral tilts, base entry bar
         quad = None                                              # no quad-based sector grade / research regime
-        log(f"regime certainty: {('%.2f' % rc['certainty']) if rc else 'unavailable'} — NOT dialed in → REGIME-AGNOSTIC "
+        log(f"regime certainty: {('%.2f' % rc['certainty']) if rc else ('stale - ' + MACRO_STALE['regime_certainty.json'] if 'regime_certainty.json' in MACRO_STALE else 'unavailable')} — NOT dialed in → REGIME-AGNOSTIC "
             f"(no regime tilts, no regimeGrade, pattern trust from all regimes)"
             + (f" · {'; '.join((rc.get('why') or [])[:3])}" if rc else ""))
     else:
