@@ -101,6 +101,10 @@ jobs:
           RUNNER_MIN_SCORE:        ${{ vars.RUNNER_MIN_SCORE }}
           # explore (default when unset) = quantity for learning data; precision = original strict settings
           RUNNER_MODE:             ${{ vars.RUNNER_MODE }}
+          # z214: the Business Web in the risk book - repo Variable RUNNER_RISK_LINKS = 0 turns it off,
+          # RUNNER_RISK_LINK_CONTROL = the stake (%) that makes one business of two (default 20)
+          RUNNER_RISK_LINKS:        ${{ vars.RUNNER_RISK_LINKS }}
+          RUNNER_RISK_LINK_CONTROL: ${{ vars.RUNNER_RISK_LINK_CONTROL }}
           RUNNER_DRY_RUN:          ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
           # z112: the runner PULLS bot_trades from Supabase first (trades the app wrote)
           SUPABASE_URL:            ${{ secrets.SUPABASE_URL }}
