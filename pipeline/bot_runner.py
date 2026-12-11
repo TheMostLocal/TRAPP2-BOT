@@ -1982,6 +1982,34 @@ def load_ipo():
     return _IPO
 
 
+# z214 · THE BUSINESS WEB IN THE RISK BOOK (§1e P5 - risk-reducing first: "no doubling up through hidden links").
+# Two names on one circular money loop, or an owner and a company it controls (>= RUNNER_RISK_LINK_CONTROL %, 20),
+# are one bet: they join the correlation cluster check (risk_book.CLUSTER_MAX same-direction positions), so a third
+# AI-loop long after two is turned down even when its returns don't show the tie. TRAPP2-ANALYTICS data/web/money.json
+# (the Business Web build, weekdays); unreadable -> correlations alone, as before. RUNNER_RISK_LINKS=0 turns it off.
+WEB_MONEY_URL = os.environ.get("RUNNER_WEB_MONEY_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/web/money.json"
+_LINKS = {"loaded": False, "links": {}, "meta": {}}
+
+
+def load_links():
+    """-> _LINKS. One read per process; works with a risk_book from before z214 (no business_links: nothing linked)."""
+    if _LINKS["loaded"]:
+        return _LINKS
+    _LINKS["loaded"] = True
+    fn = getattr(rb, "business_links", None)
+    if fn is None or not getattr(rb, "LINKS_ON", False):
+        return _LINKS
+    d = fetch_json(WEB_MONEY_URL, timeout=30)
+    links, meta = fn(d if isinstance(d, dict) else None)
+    _LINKS.update(links=links, meta=meta)
+    if links:
+        log(f"Business Web links: {meta['loopPairs']} money-loop pairs, {meta['controlPairs']} controlling stakes "
+            f"(data/web/money.json {meta.get('asOf')}) - linked names count as one bet in the cluster check")
+    else:
+        log("Business Web links: none read (TRAPP2-ANALYTICS data/web/money.json) - clusters by correlation only")
+    return _LINKS
+
+
 def _ipo_session_of(d, strictly_after=False):
     """The session an event lands on: the date itself when it's a session, else the next one (a Sunday quiet-period
     end -> Monday). strictly_after: the first session AFTER the date (research may publish the day after the quiet
@@ -4871,6 +4899,9 @@ def build_risk(state, universe, today, spy_rets, dialed):
     halted = chg is not None and chg <= -rb.DAY_HALT
     book = rb.Book(bankroll, dialed, dd["scale"], halted, today)
     book.long_beta_scale, book.long_beta_why = trend_beta_scale()   # z202: a sell-off tightens the long side's net beta cap
+    if hasattr(book, "links"):                                      # z214: the Business Web's one-bet links
+        lk = load_links()
+        book.links, book.links_meta = lk["links"], lk["meta"]
     for p in open_pos:
         tk = str(p.get("ticker") or "").upper()
         u = universe.get(tk) or {}
