@@ -37,6 +37,14 @@
 #  shares outstanding, or MAX_SHORT_DTC (10) days to cover with DTC_MIN_SO (5 %)+ short; SQUEEZE_SHORT_SO (8 %) /
 #  SQUEEZE_SHORT_DTC (7) while shorts are being covered. Yahoo's short % of float (20 % / 10 %) only where FINRA has no
 #  reading - it disagreed with FINRA's own numbers by 3-300x on 11-25 (WHR 0.1 % vs 32 %, CHTR 45 % vs 9 %).
+#  z214: THE BUSINESS WEB IN THE CLUSTER CHECK (§1e P5 - risk-reducing first: "no doubling up through hidden links").
+#  Returns can't see every tie: two names on one circular money loop (A funds or owns B, B buys from A - the AI
+#  complex: AMD / Anthropic / Microsoft / OpenAI ...) or an owner and a company it controls (BN -> BAM 72.8 %, BRK ->
+#  OXY 32.7 %) are one bet whatever their correlation says. business_links() reads them from TRAPP2-ANALYTICS
+#  data/web/money.json; Book.linked_with() adds those held same-direction names to the correlated ones, so CLUSTER_MAX
+#  counts both. A block only the links cause reads "linked (Business Web): ...". RUNNER_RISK_LINKS=0 turns it off;
+#  RUNNER_RISK_LINK_CONTROL (20) is the stake that makes one business of two. Share classes are one name (GOOG ->
+#  GOOGL, BRK-B -> BRK-A).
 # ============================================================
 import math
 import os
@@ -59,6 +67,8 @@ SECTOR_GROSS_CAP = _envf("RUNNER_RISK_SECTOR_GROSS", 30) / 100      # ... and it
 SECTOR_NEW_MAX = int(_envf("RUNNER_RISK_SECTOR_NEW", 2))           # new positions per sector per session
 CLUSTER_CORR = _envf("RUNNER_RISK_CLUSTER_CORR", 0.70)             # same-direction names this correlated = one bet
 CLUSTER_MAX = int(_envf("RUNNER_RISK_CLUSTER_MAX", 2))             # positions per correlated cluster
+LINKS_ON = _envf("RUNNER_RISK_LINKS", 1) >= 1                      # z214: Business Web links join the cluster check
+LINK_CONTROL_PCT = _envf("RUNNER_RISK_LINK_CONTROL", 20)           # z214: an owner with this % of a company = one business
 NET_BETA_CAP = {False: _envf("RUNNER_RISK_NET_BETA", 45) / 100,     # |net beta-weighted exposure| / bankroll
                 True: _envf("RUNNER_RISK_NET_BETA_DIALED", 80) / 100}  # ... once the regime call is dialed in
 GROSS_CAP = _envf("RUNNER_RISK_GROSS_CAP", 110) / 100              # gross shares notional / bankroll
@@ -188,6 +198,56 @@ def position_exposure(pos, price):
     return g, (-g if pos.get("direction") == "short" else g)
 
 
+# ------------------------------------------------------------------------------------------ business web (z214) ----
+_CLASS_ALIAS = {"GOOG": "GOOGL", "BRK-B": "BRK-A", "FOX": "FOXA", "NWS": "NWSA", "UA": "UAA", "LEN-B": "LEN",
+                "HEI-A": "HEI", "BF-A": "BF-B", "MOG-B": "MOG-A", "CWEN-A": "CWEN", "LBRDA": "LBRDK", "LSXMA": "LSXMK"}
+
+
+def link_key(ticker):
+    """One key per business: upper case, '.' as '-', share classes folded (GOOG -> GOOGL, BRK-B -> BRK-A)."""
+    t = str(ticker or "").strip().upper().replace(".", "-")
+    return _CLASS_ALIAS.get(t, t)
+
+
+def business_links(money, control_pct=None):
+    """z214 -> (links {key: {key: why}}, meta). From TRAPP2-ANALYTICS data/web/money.json (the Business Web build):
+    * a circular money loop - every two names on one loop are one bet ("money loop AMD → ANT → MSFT → OPENAI → AMD")
+    * a controlling stake - an owner with >= control_pct % of another ("BN owns 72.8 % of BAM")
+    Both directions, the first reason kept; private names (OPENAI) link too but are never held. Anything unreadable ->
+    ({}, meta) - the cluster check then works on correlations alone, as before."""
+    cp = LINK_CONTROL_PCT if control_pct is None else float(control_pct)
+    links, meta = {}, {"asOf": None, "loopPairs": 0, "controlPairs": 0}
+    if not isinstance(money, dict):
+        return links, meta
+    meta["asOf"] = money.get("asOf")
+
+    def put(a, b, why):
+        a, b = link_key(a), link_key(b)
+        if not a or not b or a == b or b in links.get(a, {}):
+            return False
+        links.setdefault(a, {})[b] = why
+        links.setdefault(b, {})[a] = why
+        return True
+
+    for loop in money.get("loops") or []:
+        path = [str(x) for x in (loop.get("path") or []) if x] if isinstance(loop, dict) else []
+        names = list(dict.fromkeys(link_key(x) for x in path))
+        why = "money loop " + " → ".join(path)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                meta["loopPairs"] += put(a, b, why)
+    for e in money.get("edges") or []:
+        if not isinstance(e, dict) or e.get("type") != "owns":
+            continue
+        try:
+            pct = float(e.get("pct"))
+        except (TypeError, ValueError):
+            continue
+        if pct >= cp:
+            meta["controlPairs"] += put(e.get("from"), e.get("to"), f"{e.get('from')} owns {pct:g} % of {e.get('to')}")
+    return links, meta
+
+
 class Book:
     """The open book as the risk checks see it: exposures by sector, net beta, the held names' returns (for
     clusters), the risk already added this session. Built once per pass; updated as trades are added."""
@@ -204,6 +264,7 @@ class Book:
         self.rejects = {}
         self.long_beta_scale = 1.0      # z202: the long side's net beta cap x this (bot_runner.trend_beta_scale: a sell-off)
         self.long_beta_why = None
+        self.links, self.links_meta = {}, {}   # z214: business_links() - set by the runner once per pass
 
     def add(self, ticker, sector, direction, gross, signed, beta_v=None, rets=None, new_risk=0.0, new=False, instrument="shares"):
         s = self.sector.setdefault(sector or "Unknown", {"gross": 0.0, "net": 0.0, "n": 0, "new": 0})
@@ -220,8 +281,7 @@ class Book:
             self.gross += gross
         self.net += signed
         self.net_beta += signed * (beta_v if beta_v is not None else 1.0)
-        if rets:
-            self.held.append((ticker, 1 if signed >= 0 else -1, rets))
+        self.held.append((ticker, 1 if signed >= 0 else -1, rets or None))   # z214: every name (links need no returns)
 
     def cluster_of(self, rets, direction):
         """Held names in the candidate's direction whose returns move with it (corr >= CLUSTER_CORR)."""
@@ -229,11 +289,27 @@ class Book:
             return []
         out = []
         for t, d, r in self.held:
-            if d != direction:
+            if d != direction or not r:
                 continue
             c = corr(rets, r)
             if c is not None and c >= CLUSTER_CORR:
                 out.append((t, round(c, 2)))
+        return out
+
+    def linked_with(self, ticker, direction):
+        """z214: held names in the candidate's direction the Business Web ties to it (one money loop, a controlling
+        stake) -> [(ticker, why)]. The same business held already is the correlation check's (corr 1), not a link."""
+        if not LINKS_ON or not self.links or not ticker:
+            return []
+        me = link_key(ticker)
+        mine = self.links.get(me) or {}
+        out, seen = [], set()
+        for t, d, _r in self.held:
+            k = link_key(t)
+            if d != direction or k == me or k in seen or k not in mine:
+                continue
+            seen.add(k)
+            out.append((t, mine[k]))
         return out
 
     def check(self, ticker, sector, direction, gross, signed, beta_v, rets, risk, instrument="shares"):
@@ -253,9 +329,14 @@ class Book:
         elif known and sec["new"] >= SECTOR_NEW_MAX:
             why = f"sector new-trade limit: {SECTOR_NEW_MAX} new {sector} today"
         else:
-            cl = self.cluster_of(rets, 1 if signed >= 0 else -1)
+            dirn = 1 if signed >= 0 else -1
+            cl = self.cluster_of(rets, dirn)
+            ln = [(t, w) for t, w in self.linked_with(ticker, dirn) if link_key(t) not in {link_key(x) for x, _ in cl}]
             if len(cl) >= CLUSTER_MAX:
                 why = "cluster: moves with " + ", ".join(f"{t} ({c:+.2f})" for t, c in cl[:3])
+            elif ln and len(cl) + len(ln) >= CLUSTER_MAX:                 # z214: one bet the returns don't show
+                why = "linked (Business Web): " + "; ".join(([f"moves with {t} ({c:+.2f})" for t, c in cl]
+                                                             + [f"{t} - {w}" for t, w in ln])[:3])
             elif instrument != "option" and self.gross + gross > GROSS_CAP * B:
                 why = f"gross cap: {(self.gross + gross) / B:.0%} > {GROSS_CAP:.0%}"
             else:
@@ -282,6 +363,7 @@ class Book:
                 "bySectorGross": {k: round(g / B, 4) for k, n, g in sect},
                 "overSectorCap": [k for k, n, g in sect if abs(n) > SECTOR_CAP * B and k not in ("Unknown", "")],
                 "newRisk": round(self.new_risk / B, 4), "newTrades": self.new_count, "rejects": dict(self.rejects),
+                "businessLinks": dict(self.links_meta) if self.links_meta else None,
                 "longBetaScale": self.long_beta_scale, "longBetaWhy": self.long_beta_why}
 
 
@@ -479,6 +561,7 @@ def pos_loss_capped(pos, bankroll):
 def knobs():
     return {"riskPerTrade": [RISK_PER_TRADE, RISK_PER_TRADE_MAX], "volStopMult": VOL_STOP_MULT, "maxPosDailyVol": MAX_POS_DAILY_VOL,
             "sectorCap": SECTOR_CAP, "sectorGrossCap": SECTOR_GROSS_CAP, "sectorNewMax": SECTOR_NEW_MAX, "clusterCorr": CLUSTER_CORR, "clusterMax": CLUSTER_MAX,
+            "businessLinks": {"on": LINKS_ON, "controlPct": LINK_CONTROL_PCT},
             "netBetaCap": {"notDialedIn": NET_BETA_CAP[False], "dialedIn": NET_BETA_CAP[True]}, "grossCap": GROSS_CAP,
             "newRiskPerDay": NEW_RISK_PER_DAY, "posLossCap": POS_LOSS_CAP, "dayHalt": DAY_HALT,
             "drawdownSteps": [list(x) for x in DD_STEPS], "ddWindow": DD_WINDOW,
