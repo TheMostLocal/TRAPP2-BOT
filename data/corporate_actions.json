@@ -1684,7 +1684,13 @@
    "dividends": [],
    "currency": "USD",
    "fetchedAt": "2026-12-14T12:35:14+00:00"
+  },
+  "ZW=F": {
+   "splits": [],
+   "dividends": [],
+   "currency": null,
+   "fetchedAt": "2026-12-14T15:07:00+00:00"
   }
  },
- "asOf": "2026-12-14T12:35:14+00:00"
+ "asOf": "2026-12-14T15:07:00+00:00"
 }
