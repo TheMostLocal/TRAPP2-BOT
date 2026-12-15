@@ -1681,7 +1681,13 @@
    "dividends": [],
    "currency": null,
    "fetchedAt": "2026-12-15T12:35:11+00:00"
+  },
+  "DJT": {
+   "splits": [],
+   "dividends": [],
+   "currency": "USD",
+   "fetchedAt": "2026-12-15T15:35:04+00:00"
   }
  },
- "asOf": "2026-12-15T12:35:11+00:00"
+ "asOf": "2026-12-15T15:35:04+00:00"
 }
