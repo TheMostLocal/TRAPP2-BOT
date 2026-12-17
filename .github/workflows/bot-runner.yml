@@ -105,6 +105,8 @@ jobs:
           # RUNNER_RISK_LINK_CONTROL = the stake (%) that makes one business of two (default 20)
           RUNNER_RISK_LINKS:        ${{ vars.RUNNER_RISK_LINKS }}
           RUNNER_RISK_LINK_CONTROL: ${{ vars.RUNNER_RISK_LINK_CONTROL }}
+          # z217: the quant signal library - repo Variable RUNNER_QUANT_EVENTS = on (default) / shadow (record only) / off
+          RUNNER_QUANT_EVENTS:      ${{ vars.RUNNER_QUANT_EVENTS }}
           RUNNER_DRY_RUN:          ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
           # z112: the runner PULLS bot_trades from Supabase first (trades the app wrote)
           SUPABASE_URL:            ${{ secrets.SUPABASE_URL }}
