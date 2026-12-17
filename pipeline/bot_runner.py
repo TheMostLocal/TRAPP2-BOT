@@ -1565,6 +1565,10 @@ BASE_WEIGHTS = {
     # z196: early warning - market-wide risk (published loss / lending / funding / labour data vs their history) and
     # the name's sector exposure to the current warnings; the learning layer decides how much it is worth
     "warning": 0.08,
+    # z217: the quant signal library (TRAPP2-ANALYTICS signal_lab.py) - an event on this name whose signal the 2006-2026
+    # event study SUPPORTED (a 4-5 sigma puke, an RSI(2) washout in an uptrend ...), fading over its horizon; one
+    # factor like cross-asset or a pattern: it can tip a trade, it can't make one alone. The learning layer prices it.
+    "quantEvent": 0.10,
 }
 
 
@@ -2013,6 +2017,107 @@ def load_links():
     else:
         log("Business Web links: none read (TRAPP2-ANALYTICS data/web/money.json) - clusters by correlation only")
     return _LINKS
+
+
+# ------------------------------------------------------------------------------------- z217: quant signal library ---
+# TRAPP2-ANALYTICS data/signals/active.json (pipeline/signal_lab.py, 03:00 UTC after each session): every event the
+# library's signals fired on the books' daily histories in the last 6 sessions, each with its side, horizon and the
+# library's verdict on that signal for that kind of asset (supported / inconclusive / too few / rejected - a 2006-2026
+# event study, train 2006-2017 vs test 2018+, Benjamini-Hochberg q <= 10 %). In the bot:
+#   * a SUPPORTED event inside its horizon is the "quantEvent" component: +1 a buy, -1 a sell, times its strength
+#     (test t / 4, 0.25 .. 1) and the share of its horizon still ahead (a 5-session signal on its 4th session counts
+#     2 / 5); several on one name add up, clipped to -1 .. +1
+#   * every event on the name (supported or not) goes on the trade as quantSignalsAtEntry - the record that will say
+#     which of them paid
+#   * repo Variable RUNNER_QUANT_EVENTS: on (default) · shadow (record only, no score) · off; a file more than three
+#     sessions old is not used.
+QUANT_SIGNALS_URL = os.environ.get("RUNNER_QUANT_SIGNALS_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/signals/active.json"
+QUANT_EVENTS_MODE = (os.environ.get("RUNNER_QUANT_EVENTS") or "on").strip().lower()
+QUANT_MAX_AGE_SESSIONS = 3
+_QEV = {"loaded": False, "by": {}, "session": None, "stale": None, "n": 0, "supported": 0}
+
+
+def load_quant_events(today=None):
+    """-> _QEV. One read per process."""
+    if _QEV["loaded"]:
+        return _QEV
+    _QEV["loaded"] = True
+    if QUANT_EVENTS_MODE == "off":
+        log("quant signals: off (RUNNER_QUANT_EVENTS = off)")
+        return _QEV
+    d = fetch_json(QUANT_SIGNALS_URL, timeout=30)
+    if not isinstance(d, dict) or not d.get("events"):
+        log("quant signals: none read (TRAPP2-ANALYTICS data/signals/active.json) - no quantEvent component this pass")
+        return _QEV
+    sess = str(d.get("session") or "")[:10]
+    today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        age = tb.sessions_between(sess, today, mh.day_status)
+    except Exception:
+        age = None
+    _QEV["session"] = sess
+    if age is None or age > QUANT_MAX_AGE_SESSIONS:
+        _QEV["stale"] = f"the file is for {sess} ({age} sessions ago) - not used"
+        log(f"quant signals: {_QEV['stale']}")
+        return _QEV
+    by = {}
+    for e in d.get("events") or []:
+        if isinstance(e, dict) and e.get("t") and e.get("side") in ("buy", "sell"):
+            by.setdefault(str(e["t"]).upper(), []).append(e)
+    _QEV["by"] = by
+    _QEV["n"] = sum(len(v) for v in by.values())
+    _QEV["supported"] = sum(1 for v in by.values() for e in v if e.get("verdict") == "supported")
+    log(f"quant signals: {_QEV['n']} events on {len(by)} names from the last sessions to {sess} ({_QEV['supported']} on supported "
+        f"signals) - mode {QUANT_EVENTS_MODE}")
+    return _QEV
+
+
+def _quant_live(e, today):
+    """(sessions since the event, horizon) when the event is still inside its horizon on `today`, else None."""
+    try:
+        age = tb.sessions_between(str(e.get("d")), today, mh.day_status)
+        h = int(e.get("h") or 5)
+    except Exception:
+        return None
+    return (age, h) if 1 <= age <= h else None
+
+
+def quant_event_signal(tk, today):
+    """The quantEvent component for a name (None when nothing supported is live)."""
+    if not _QEV["loaded"]:
+        load_quant_events(today)
+    if QUANT_EVENTS_MODE != "on" or not _QEV["by"]:
+        return None
+    tot, any_ = 0.0, False
+    for e in _QEV["by"].get(str(tk or "").upper()) or []:
+        if e.get("verdict") != "supported":
+            continue
+        lv = _quant_live(e, today)
+        if not lv:
+            continue
+        age, h = lv
+        t = ((e.get("exp") or {}).get("t") or 0)
+        strength = max(0.25, min(1.0, float(t) / 4.0)) if t else 0.25
+        left = (h - age + 1) / h
+        tot += (1.0 if e.get("side") == "buy" else -1.0) * strength * left
+        any_ = True
+    return max(-1.0, min(1.0, round(tot, 3))) if any_ else None
+
+
+def quant_events_card(tk, today):
+    """Every library event on the name that is still inside its horizon - for the journal (supported or not)."""
+    if not _QEV["loaded"]:
+        load_quant_events(today)
+    out = []
+    for e in _QEV["by"].get(str(tk or "").upper()) or []:
+        lv = _quant_live(e, today)
+        if not lv:
+            continue
+        x = e.get("exp") or {}
+        out.append({"signal": e.get("s"), "side": e.get("side"), "date": e.get("d"), "h": lv[1], "sessionsIn": lv[0],
+                    "verdict": e.get("verdict"), "expBps": x.get("mean"), "t": x.get("t"), "hit": x.get("hit"),
+                    "z": (e.get("v") or {}).get("z")})
+    return out or None
 
 
 def _ipo_session_of(d, strictly_after=False):
@@ -3409,6 +3514,10 @@ def score_symbol(tk, u, ctx):
     wsig = warning_signal(u.get("sector"), u.get("industry"), etp)
     if wsig is not None and abs(wsig) > 0.03:
         comps["warning"] = wsig
+    # z217: a supported quant-library event on the name itself (its own price - an ETP's sign needs no flip)
+    qe = quant_event_signal(tk, ctx.get("today") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    if qe is not None and abs(qe) > 0.02:
+        comps["quantEvent"] = qe
     if etp:
         _etp_sign_market(comps, etp, ctx.get("xa"))
     return {"comps": comps, "signed": blend_score(comps, ctx["weights"], ctx["weight_mods"]), "etp": etp}
@@ -4700,6 +4809,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
                                            (universe.get(c["ticker"]) or {}).get("industry")),   # z196: the early-warning read
             "ipoAtEntry": ipo_card(c["ticker"], today),         # z197: lock-up / quiet-period context (None if not an IPO)
             "trendsAtEntry": trend_card(),                      # z201: the market read (sell-off, S&P run, breadth) that day
+            "quantSignalsAtEntry": quant_events_card(c["ticker"], today),   # z217: the signal library's live events on the name
         }
         if option and option.get("legs"):
             # z167: a vertical spread - two legs, one expiry; optionNet is the signed entry value per share
@@ -4978,6 +5088,7 @@ def build_risk(state, universe, today, spy_rets, dialed):
     if hasattr(book, "links"):                                      # z214: the Business Web's one-bet links
         lk = load_links()
         book.links, book.links_meta = lk["links"], lk["meta"]
+    load_quant_events(today)                                        # z217: the quant signal library's events
     for p in open_pos:
         tk = str(p.get("ticker") or "").upper()
         u = universe.get(tk) or {}
