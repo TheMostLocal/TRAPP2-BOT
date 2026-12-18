@@ -223,13 +223,14 @@ CORE_EXIT_SCORE= _envf("RUNNER_CORE_EXIT_SCORE", 0.12)      # thesis-break: sign
 CORE_TRIM_TIERS= [0.25, 0.50, 1.00]                         # +25/50/100% → trim tiers (long only)
 CORE_TRIM_FRAC = _envf("RUNNER_CORE_TRIM_FRAC", 25) / 100.0 # trim this fraction of shares per tier
 
-LONG_TERM_SIGNALS = ("fundamentals", "researchGrade", "health", "peerGrade", "regimeGrade", "fed", "crossAsset", "credit")
+LONG_TERM_SIGNALS = ("fundamentals", "researchGrade", "health", "peerGrade", "regimeGrade", "fed", "crossAsset", "credit",
+                     "management")   # z228: the management score is slow (filings over 24 months)
 SWING_SIGNALS     = ("trend", "momentum", "meanReversion", "optionsIV", "optionsMarket")
 # z192 (owner, 11-17: "the bot needs to learn from every trade"; leveraged / inverse ETPs stay tradable as long as
 # signals open and close them). A daily-reset product holds only while its signal does: re-scored in its direction
 # below this, past its minimum hold, it is closed ("signal-faded") - every session held costs the volatility drag.
 ETP_HOLD_SCORE = _envf("RUNNER_ETP_HOLD_SCORE", 0.10)
-COMPANY_SIGNALS = ("fundamentals", "health", "researchGrade", "peerGrade", "catalyst")   # a fund has none of these
+COMPANY_SIGNALS = ("fundamentals", "health", "researchGrade", "peerGrade", "catalyst", "management")   # a fund has none of these
 ETP_MARKET_SIGNALS = ("crossAsset", "optionsMarket", "credit", "warning")   # market-wide: an ETP carries them in its own direction
 # z194: credit ratings (TRAPP2-CREDIT data/ratings.json, model-implied on the S&P scale). Every trade considers them:
 # a 'credit' signal in the blend (30 % rating level + 70 % credit trend: CDS, option-implied vol, migration; a fund's is
@@ -1569,6 +1570,10 @@ BASE_WEIGHTS = {
     # event study SUPPORTED (a 4-5 sigma puke, an RSI(2) washout in an uptrend ...), fading over its horizon; one
     # factor like cross-asset or a pattern: it can tip a trade, it can't make one alone. The learning layer prices it.
     "quantEvent": 0.10,
+    # z228: the management score (TRAPP2-ANALYTICS management_score.py) - turnover, conduct, insiders, pay, tenure from
+    # the filings, 60 = nothing adverse; ONE factor weighted like the early warning, capped by FACTOR_CAP like every
+    # other: it tips a trade, it never makes one (owner 12-17: "good management followed, bad management shown")
+    "management": 0.08,
 }
 
 
@@ -2017,6 +2022,76 @@ def load_links():
     else:
         log("Business Web links: none read (TRAPP2-ANALYTICS data/web/money.json) - clusters by correlation only")
     return _LINKS
+
+
+# ------------------------------------------------------------------------------------- z228: the management score ---
+# TRAPP2-ANALYTICS data/sec/management/index.json (pipeline/management_score.py, after each SEC run): {T: [score, label,
+# evidence]}, 0-100 from the filings - 8-K 5.02 turnover (24 months), conduct (a 5.02 citing cause / investigation, 4.02
+# restatements, 1.03, 3.01, 4.01, 5.05), insiders (Form 4 / 144 selling clusters, sales soon after a 10b5-1 adoption,
+# open-market buys), pay after a CEO / CFO exit, officer tenure. 60 = nothing adverse on file. In the bot:
+#   * a scored company is the "management" component: (score - 60) / 40 clipped to -1 .. +1 (a 54 'watch' is -0.15,
+#     a 30 'weak' -0.75, a 76 'strong' +0.40); 'not scored' (too few filings read) gives no component
+#   * every trade records mgmtAtEntry (score, label, evidence, as-of) - the record that will say whether it paid
+#   * repo Variable RUNNER_MANAGEMENT: on (default) · shadow (record only, no score) · off; a file older than
+#     RUNNER_MANAGEMENT_MAX_AGE_DAYS (10) is context only. Funds / ETPs have no management signal.
+MANAGEMENT_URL = os.environ.get("RUNNER_MANAGEMENT_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/sec/management/index.json"
+MANAGEMENT_MODE = (os.environ.get("RUNNER_MANAGEMENT") or "on").strip().lower()
+MANAGEMENT_MAX_AGE_DAYS = _envf("RUNNER_MANAGEMENT_MAX_AGE_DAYS", 10)
+MANAGEMENT_NEUTRAL = 60.0
+_MGMT = {"loaded": False, "by": {}, "asOf": None, "stale": True, "n": 0, "scored": 0}
+
+
+def load_management():
+    """-> _MGMT. One read per process. Stale or missing: recorded on trades as context, no component."""
+    if _MGMT["loaded"]:
+        return _MGMT
+    _MGMT["loaded"] = True
+    if MANAGEMENT_MODE == "off":
+        log("management score: off (RUNNER_MANAGEMENT = off)")
+        return _MGMT
+    d = fetch_json(MANAGEMENT_URL, timeout=30)
+    by = (d.get("scores") or {}) if isinstance(d, dict) else {}
+    as_of = d.get("asOf") if isinstance(d, dict) else None
+    age = None
+    try:
+        age = ((NOW_UTC or datetime.now(timezone.utc)).date() - datetime.strptime(str(as_of)[:10], "%Y-%m-%d").date()).days
+    except (TypeError, ValueError):
+        pass
+    clean = {}
+    for t, v in by.items():
+        if isinstance(v, (list, tuple)) and len(v) >= 2:
+            clean[str(t).upper()] = list(v) + [None] * (3 - len(v))
+    _MGMT.update(by=clean, asOf=as_of, stale=(age is None or age > MANAGEMENT_MAX_AGE_DAYS), n=len(clean),
+                 scored=sum(1 for v in clean.values() if isinstance(v[0], (int, float))))
+    log(f"management score: {_MGMT['n']} companies ({_MGMT['scored']} scored) as of {as_of or '-'}"
+        + (f" ({age} day(s) old)" if age is not None else "") + (" - STALE: context only" if _MGMT["stale"] else "")
+        + f" - mode {MANAGEMENT_MODE}")
+    return _MGMT
+
+
+def management_of(tk):
+    """[score or None, label, evidence] for a company, or None."""
+    if not _MGMT["loaded"]:
+        load_management()
+    return _MGMT["by"].get(str(tk or "").upper())
+
+
+def management_signal(tk):
+    """The management component for a company (None: not scored, stale, shadow / off, or within 1 point of neutral)."""
+    m = management_of(tk)
+    if MANAGEMENT_MODE != "on" or _MGMT["stale"] or not m or not isinstance(m[0], (int, float)):
+        return None
+    v = max(-1.0, min(1.0, (float(m[0]) - MANAGEMENT_NEUTRAL) / 40.0))
+    return round(v, 3) if abs(v) > 0.03 else None
+
+
+def management_card(tk):
+    """The score a trade was opened on - for the journal (context even when stale / shadow)."""
+    m = management_of(tk)
+    if not m:
+        return None
+    return {"score": m[0], "label": m[1], "evidence": m[2], "asOf": _MGMT.get("asOf"), "stale": bool(_MGMT.get("stale")),
+            "mode": MANAGEMENT_MODE}
 
 
 # ------------------------------------------------------------------------------------- z217: quant signal library ---
@@ -3518,6 +3593,10 @@ def score_symbol(tk, u, ctx):
     qe = quant_event_signal(tk, ctx.get("today") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     if qe is not None and abs(qe) > 0.02:
         comps["quantEvent"] = qe
+    # z228: the management score - a company's own filings (a fund / ETP has none)
+    ms = None if fund else management_signal(tk)
+    if ms is not None:
+        comps["management"] = ms
     if etp:
         _etp_sign_market(comps, etp, ctx.get("xa"))
     return {"comps": comps, "signed": blend_score(comps, ctx["weights"], ctx["weight_mods"]), "etp": etp}
@@ -3805,6 +3884,10 @@ def _review_context(state, universe, today):
         load_ratings()                                  # z194
     except Exception as e:
         log(f"credit ratings unavailable ({type(e).__name__}: {e})")
+    try:
+        load_management()                               # z228
+    except Exception as e:
+        log(f"management score unavailable ({type(e).__name__}: {e})")
     try:
         load_warning()                                  # z196
     except Exception as e:
@@ -4810,6 +4893,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
             "ipoAtEntry": ipo_card(c["ticker"], today),         # z197: lock-up / quiet-period context (None if not an IPO)
             "trendsAtEntry": trend_card(),                      # z201: the market read (sell-off, S&P run, breadth) that day
             "quantSignalsAtEntry": quant_events_card(c["ticker"], today),   # z217: the signal library's live events on the name
+            "mgmtAtEntry": management_card(c["ticker"]),        # z228: the management score it was opened on
         }
         if option and option.get("legs"):
             # z167: a vertical spread - two legs, one expiry; optionNet is the signed entry value per share
@@ -5397,6 +5481,10 @@ def main():
         load_ratings()                                  # z194: credit ratings - signal, entry gate, size, exits
     except Exception as e:
         log(f"credit ratings unavailable ({type(e).__name__}: {e}) - trades run without them")
+    try:
+        load_management()                               # z228: the management score - one signal + the trade record
+    except Exception as e:
+        log(f"management score unavailable ({type(e).__name__}: {e}) - trades run without it")
     try:
         load_warning()                                  # z196: early warning - signal, size, levered-long guard, context
     except Exception as e:
