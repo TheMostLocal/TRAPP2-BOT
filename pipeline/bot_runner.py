@@ -132,9 +132,9 @@ MKT_OPT_INDEXES = ["SPY", "QQQ", "IWM"]
 # Cross-asset baskets (mirrors extractCrossAssetSignals). The runner reads the
 # latest daily return of each from TRAPP2-1 history.
 XASSET_BASKETS = {
-    "dollar":     ["UUP", "DX=F"],
+    "dollar":     ["UUP", "DX-Y.NYB"],      # z223: DX=F history is pruned as an orphan; the index file is DX-Y.NYB
     "safeHaven":  ["GLD", "TLT", "^VIX"],     # gold + bonds + VIX (flight to safety)
-    "industrial": ["CPER", "XLB", "PICK"],    # copper / materials / mining
+    "industrial": ["CPER", "XLB"],            # copper / materials (z223: PICK dropped - TRAPP2-1 keeps no PICK history, so it 404'd every run)
     "energy":     ["USO", "XLE", "AMLP"],
     "indices":    ["^GSPC", "^IXIC", "^FTSE", "^N225", "^GDAXI", "^HSI"],
 }
