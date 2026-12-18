@@ -335,15 +335,25 @@ def append_point(point):
     return len(hist)
 
 
+def _et_wall_to_utc(iso):
+    """z223: the tape's 't' is Eastern wall clock tagged +00:00 (the app reads it that way). The bot_equity
+    table gets the real instant, so a timestamptz column means what it says."""
+    wall = datetime.fromisoformat(iso).replace(tzinfo=None)
+    if _ET is not None:
+        return wall.replace(tzinfo=_ET).astimezone(timezone.utc).isoformat()
+    off = datetime.now(timezone.utc) - _eastern_now()   # fallback: today's ET offset (rounded to the hour)
+    return (wall + timedelta(hours=round(off.total_seconds() / 3600))).replace(tzinfo=timezone.utc).isoformat()
+
+
 def push_supabase(point):
     if not URL or not KEY:
         print("  (no Supabase creds — skipped push)")
         return
     body = [{
-        "t": point["t"], "value": point["value"], "cash": point["cash"],
+        "t": _et_wall_to_utc(point["t"]), "value": point["value"], "cash": point["cash"],
         "unrealized": point["unrealized"], "realized": point["realized"],
         "open_count": point["openCount"], "priced": point["priced"],
-        "source": point["source"], "updated_at": now_iso(),
+        "source": point["source"], "updated_at": datetime.now(timezone.utc).isoformat(),
     }]
     try:
         req = urllib.request.Request(
