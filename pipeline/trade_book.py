@@ -227,21 +227,39 @@ def bs_price(kind, S, K, T, r, iv):
     return K * math.exp(-r * T) * _ncdf(-d2) - S * _ncdf(-d1)
 
 
+CHAIN_SPOT_TOL = 0.05     # z229: a chain whose own spot is 5 %+ off the stock's price is another day's - not a mark
+
+
+def chain_usable(chain, spot):
+    """z229: the chain's quotes belong to today's stock price (its spot within CHAIN_SPOT_TOL of the mark's)."""
+    cs = (chain or {}).get("spot") if isinstance(chain, dict) else None
+    try:
+        return not (cs and spot and abs(float(cs) / float(spot) - 1) > CHAIN_SPOT_TOL)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return True
+
+
 def option_mark(pos, chain, spot, today):
     """(mark per share, bid per share, source). The same contract in the latest chain (mid; bid for
-    an exit) - else Black-Scholes at the entry IV - and intrinsic from the expiry date on."""
+    an exit) - else Black-Scholes at the entry IV - and intrinsic from the expiry date on.
+    z229: a chain quote is used only when it can be real - the chain's spot near the stock's, the mid not below the
+    contract's intrinsic value (EOG 12-02: a 145 / 155 call spread marked 0.60 with the stock at 155, worth ~6, closed
+    as a -103 % "spread-stop"); otherwise the model prices it."""
     kind, K, exp = pos.get("optionType"), pos.get("optionStrike"), pos.get("optionExpiry")
     ed, t0 = _d(exp), _d(today)
     intrinsic = max(0.0, (spot - K) if kind == "call" else (K - spot)) if (spot and K) else None
     if ed and t0 and t0 >= ed:
         return intrinsic, intrinsic, "expiry (intrinsic)"
-    if isinstance(chain, dict):
+    if isinstance(chain, dict) and chain_usable(chain, spot):
         for e in chain.get("expiries") or []:
             if str(e.get("expiry"))[:10] != str(exp)[:10]:
                 continue
             for o in e.get("calls" if kind == "call" else "puts") or []:
                 if abs((o.get("strike") or 0) - K) < 1e-6 and (o.get("mid") or 0) > 0:
-                    return float(o["mid"]), float(o.get("bid") or o["mid"]), f"chain {str(chain.get('asOf'))[:16]}"
+                    mid = float(o["mid"])
+                    if intrinsic is not None and mid < intrinsic - max(0.10, 0.05 * intrinsic):
+                        break                                 # below intrinsic: stale / mismatched - the model instead
+                    return mid, float(o.get("bid") or o["mid"]), f"chain {str(chain.get('asOf'))[:16]}"
     if ed and t0 and spot:
         T = max(1, (ed - t0).days) / 365.0
         p = bs_price(kind, spot, K, T, 0.04, pos.get("optionIV") or 0.4)
@@ -396,7 +414,9 @@ def spread_value(pos, chain, spot, today):
     A credit spread is worth a negative amount (it costs that much to buy back)."""
     mid_v = exit_v = 0.0
     srcs = set()
-    for lg in pos.get("optionLegs") or []:
+    legs = pos.get("optionLegs") or []
+    width = pos.get("optionWidth") or (abs(legs[0]["strike"] - legs[1]["strike"]) if len(legs) == 2 else None)
+    for lg in legs:
         sub = {"optionType": lg["type"], "optionStrike": lg["strike"], "optionExpiry": pos.get("optionExpiry"), "optionIV": lg.get("iv") or pos.get("optionIV")}
         m, b, src = option_mark(sub, chain, spot, today)
         if m is None:
@@ -408,6 +428,14 @@ def spread_value(pos, chain, spot, today):
         else:
             mid_v -= m
             exit_v -= (m + (m - (b if b is not None else m)))        # buy the short leg back at ~the ask
+    # z229: a vertical is worth between 0 and its width (a credit spread: between -width and 0) - outside that the two
+    # legs' quotes don't belong together; price both legs by the model, and never close a debit spread below 0
+    lo, hi = (-(width or 0), 0.0) if pos.get("optionCredit") else (0.0, width or 0.0)
+    if width and chain is not None and not (lo - 0.05 <= mid_v <= hi + 0.05):
+        mv, ev, src = spread_value(pos, None, spot, today)
+        return mv, ev, ("model (quotes inconsistent)" if src and src != "no mark for a leg" else src)
+    if not pos.get("optionCredit"):
+        exit_v = max(exit_v, 0.0)
     return round(mid_v, 4), round(exit_v, 4), "+".join(sorted(srcs))
 
 
