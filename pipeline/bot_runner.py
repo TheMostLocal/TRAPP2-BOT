@@ -42,6 +42,14 @@ SAFETY KNOBS (env vars, all optional)
   RUNNER_CASH_RESERVE_PCT default 20   % of bankroll kept as cash, never deployed
   RUNNER_MIN_SCORE        default 0.35 minimum signed score to open a long
   RUNNER_DRY_RUN          default off  set to "1" to compute + log but NOT write
+  RUNNER_DEAD_SESSIONS    default 5    z234: the same close this many sessions running = a dead quote
+  RUNNER_STALE_SESSIONS   default 3    z234: no daily bar for more sessions than this = a dead quote
+
+LEDGER CHECKS AND BALANCES (z234)
+  * config/trade_corrections.json - the owner's corrections (approved by merge), applied once (corrections.py);
+  * no new position on a quote nobody trades, and a held one on such a quote is frozen (risk_book.dead_quote);
+  * an option exit trades on this session's quotes, and a stop needs two independent quotes (trade_book.stop_gate);
+  * every journal write also writes data/ledger_audit.json (ledger_audit.py) - the Market Wrap turns it into Review cards.
 
 Stdlib only (urllib + json + math). No pip installs.
 """
@@ -64,6 +72,8 @@ CA_STATE = {"store": None, "fx": None}
 import trade_book as tb  # noqa: E402  z138: horizons (short / medium / long), options, catalysts, position reviews
 import risk_book as rb  # noqa: E402  z186: risk-budgeted sizes, sector / cluster / beta caps, drawdown throttle
 import market_tape as mt  # noqa: E402  z202: the market read as known at a session's open (the record of trends)
+import corrections  # noqa: E402  z234: the owner's approved corrections to the journal (append-only, applied once)
+import ledger_audit as la  # noqa: E402  z234: the ledger audit, every time the journal is written
 try:
     import t21_mirror as _t21  # noqa: E402  z210: TRAPP2-1's files from the local runner's mirror (the repo is disabled)
 except Exception:              # not committed yet: GitHub only, as before
@@ -414,6 +424,8 @@ def load_universe():
                 "name": r.get("name") or t,
                 "repo": repo,
                 "changepct": _f(r.get("changepct")),
+                "volume": _f(r.get("volume")),                        # z234: a quote nobody trades (risk_book.dead_quote)
+                "volumeAvg": _f(r.get("volumeavg")),
                 "beta": _f(r.get("beta")),
                 "shortPctFloat": _f(r.get("shortPctFloat")),          # z206: crowded shorts (risk_book.shortable)
                 # Fundamentals carried through for the ported reasoning-chain /
@@ -3953,6 +3965,7 @@ def manage_open_positions(state, universe, today, ctx=None, review_only=False):
         value position."""
     closed_now, trimmed_now = [], []
     review_lines = []                                     # z138: every open position, every pass
+    now_iso = ts.now_iso()                                # z234: when a stop was armed / confirmed
     for pos in trades_list(state):
         if pos.get("status") != "open":
             continue
@@ -4000,6 +4013,19 @@ def manage_open_positions(state, universe, today, ctx=None, review_only=False):
                     review_lines.append(msg)
                     continue
         pos.pop("priceAnomaly", None)
+        # z234: a quote nobody trades (no volume, the same close session after session, no daily bar) is no price to stop,
+        # take profit or time out at - SSNLF "closed" at its own entry 65.209999 after 23 sessions. Frozen, said every pass,
+        # and raised by the ledger audit until a person busts or closes it.
+        if (pos.get("instrument") or "shares") == "shares" and hasattr(rb, "dead_quote"):
+            dq = rb.dead_quote(u, load_history_dated(pos.get("ticker"), u.get("repo")), today)
+            if dq:
+                pos["quoteDead"] = {"since": (pos.get("quoteDead") or {}).get("since") or today, "date": today, "why": dq, "price": px}
+                msg = (f"{pos.get('ticker')} {pos.get('direction')} → FROZEN: the quote isn't trading ({dq}) - no stop / target / "
+                       f"horizon exit at a price nobody trades; the ledger audit raises it (z234)")
+                log("  ! " + msg)
+                review_lines.append(msg)
+                continue
+            pos.pop("quoteDead", None)
         pos["lastMarketCap"] = _f(u.get("marketcapYahoo") or u.get("marketcap"))
         pos["lastPrice"] = px
         pos["lastPriceLocal"] = u.get("priceLocal")
@@ -4076,16 +4102,45 @@ def manage_open_positions(state, universe, today, ctx=None, review_only=False):
             pos["pnl"] = tb.spread_pnl(pos, value)
             ret_s = pos["pnl"] / (pos.get("notional") or 1)
             pos["returnPct"] = round(ret_s * 100, 2)
-            exit_reason = tb.spread_exit(pos, value, dte, hc)
-            if exit_reason and in_hold and exit_reason != "expiry" and not exit_reason.startswith("credit-stop"):
-                exit_reason = None                              # inside the minimum hold: only expiry or a credit stop
-            if not exit_reason and not in_hold and aligned_now is not None and aligned_now <= -CORE_EXIT_SCORE:
-                exit_reason = "thesis-break"
+
+            def _decide_spread(v):
+                er = tb.spread_exit(pos, v, dte, hc)
+                if er and in_hold and er != "expiry" and not er.startswith("credit-stop"):
+                    er = None                                   # inside the minimum hold: only expiry or a credit stop
+                if not er and not in_hold and aligned_now is not None and aligned_now <= -CORE_EXIT_SCORE:
+                    er = "thesis-break"
+                return er
+            exit_reason = _decide_spread(value)
             if exit_reason and review_only:
                 review_lines.append(tb.review(pos, today, price=px, ret=ret_s, days_held=days_held, min_hold=min_hold, decision="flag",
                                               reason=f"{exit_reason} - acts at the next session's first pass", score_now=signed_now, cat=cat,
                                               mark=value, mark_src=src, dte=dte))
                 continue
+            gate_note = ""
+            if exit_reason and exit_reason != "expiry" and chain is not None and str(src).startswith("chain") \
+                    and hasattr(tb, "chain_for_exit") and tb.chain_for_exit(chain, today) is None:
+                # z234: an exit trades on this session's quotes - a chain from an earlier day re-prices it by the model
+                mv, ev, msrc = tb.spread_value(pos, None, px, today)
+                if mv is not None:
+                    was = exit_reason
+                    value, exit_v, src = mv, ev, f"{msrc} - {tb.chain_day(chain)}'s chain is an earlier session's"
+                    exit_reason = _decide_spread(value)
+                    log(f"  {pos['ticker']}: {was} on {tb.chain_day(chain)}'s chain - re-priced by the model at ${px:,.2f}: "
+                        f"{exit_reason or 'no exit'} (z234)")
+            if hasattr(tb, "stop_gate"):
+                qid = tb.quote_id(src, chain, now_iso)
+                model_off = None
+                if exit_reason and str(exit_reason).startswith(tb.STOP_EXITS) and (pos.get("stopPending") or {}).get("quote") == qid:
+                    mv2, _, _ = tb.spread_value(pos, None, px, today)
+                    model_off = mv2 is not None and str(tb.spread_exit(pos, mv2, dte, hc) or "").startswith(tb.STOP_EXITS)
+                fire, gate_note = tb.stop_gate(pos, exit_reason, qid, now_iso, model_off)
+                if not exit_reason and gate_note:
+                    log(f"  {pos['ticker']}:{gate_note}")
+                if exit_reason and not fire:
+                    log(f"  {pos['ticker']}: {gate_note}")
+                    review_lines.append(tb.review(pos, today, price=px, ret=ret_s, days_held=days_held, min_hold=min_hold, decision="hold",
+                                                  reason=gate_note, score_now=signed_now, cat=cat, mark=value, mark_src=src, dte=dte))
+                    continue
             if exit_reason:
                 settle = value if exit_reason == "expiry" else exit_v
                 r = tb.spread_pnl(pos, settle, fee_sides=2)
@@ -4095,7 +4150,7 @@ def manage_open_positions(state, universe, today, ctx=None, review_only=False):
                 state["bankroll"] = round(state.get("bankroll", STARTING_BANKROLL) + r, 2)
                 closed_now.append((pos["ticker"], exit_reason, r))
                 review_lines.append(tb.review(pos, today, price=px, ret=ret_s, days_held=days_held, min_hold=min_hold, decision="close",
-                                              reason=f"{exit_reason} - closed at {settle:+.2f}/sh ({src})", score_now=signed_now, cat=cat,
+                                              reason=f"{exit_reason} - closed at {settle:+.2f}/sh ({src}){gate_note}", score_now=signed_now, cat=cat,
                                               mark=value, mark_src=src, dte=dte))
             else:
                 review_lines.append(tb.review(pos, today, price=px, ret=ret_s, days_held=days_held, min_hold=min_hold, decision="hold",
@@ -4118,22 +4173,53 @@ def manage_open_positions(state, universe, today, ctx=None, review_only=False):
             pos["pnl"] = tb.option_pnl(pos, mark)
             pos["returnPct"] = round(oret * 100, 2)
             hz = tb.HZ[hc]
-            if dte is not None and dte <= 0:
-                exit_reason = "expiry"
-            elif not in_hold:
-                if oret <= -tb.OPT_STOP:
-                    exit_reason = "option-stop"
-                elif oret >= hz["opt_tp"]:
-                    exit_reason = "option-target"
-                elif dte is not None and dte <= hz["exit_dte"]:
-                    exit_reason = "time (expiry near)"
-                elif aligned_now is not None and aligned_now <= -CORE_EXIT_SCORE:
-                    exit_reason = "thesis-break"
+
+            def _decide_single(r_):
+                if dte is not None and dte <= 0:
+                    return "expiry"
+                if in_hold:
+                    return None
+                if r_ <= -tb.OPT_STOP:
+                    return "option-stop"
+                if r_ >= hz["opt_tp"]:
+                    return "option-target"
+                if dte is not None and dte <= hz["exit_dte"]:
+                    return "time (expiry near)"
+                if aligned_now is not None and aligned_now <= -CORE_EXIT_SCORE:
+                    return "thesis-break"
+                return None
+            exit_reason = _decide_single(oret)
             if exit_reason and review_only:
                 review_lines.append(tb.review(pos, today, price=px, ret=oret, days_held=days_held, min_hold=min_hold, decision="flag",
                                               reason=f"{exit_reason} - acts at the next session's first pass", score_now=signed_now, cat=cat,
                                               mark=mark, mark_src=src, dte=dte))
                 continue
+            gate_note = ""
+            if exit_reason and exit_reason != "expiry" and chain is not None and str(src).startswith("chain") \
+                    and hasattr(tb, "chain_for_exit") and tb.chain_for_exit(chain, today) is None:
+                # z234: an exit trades on this session's quotes - a chain from an earlier day re-prices it by the model
+                m2, b2, msrc = tb.option_mark(pos, None, px, today)
+                if m2 is not None:
+                    was = exit_reason
+                    mark, bid, src = m2, b2, f"{msrc} - {tb.chain_day(chain)}'s chain is an earlier session's"
+                    oret = (mark / prem - 1) if prem else 0.0
+                    exit_reason = _decide_single(oret)
+                    log(f"  {pos['ticker']}: {was} on {tb.chain_day(chain)}'s chain - re-priced by the model at ${px:,.2f}: "
+                        f"{exit_reason or 'no exit'} (z234)")
+            if hasattr(tb, "stop_gate"):
+                qid = tb.quote_id(src, chain, now_iso)
+                model_off = None
+                if exit_reason == "option-stop" and (pos.get("stopPending") or {}).get("quote") == qid:
+                    m3, _, _ = tb.option_mark(pos, None, px, today)
+                    model_off = m3 is not None and prem and (m3 / prem - 1) <= -tb.OPT_STOP
+                fire, gate_note = tb.stop_gate(pos, exit_reason, qid, now_iso, model_off)
+                if not exit_reason and gate_note:
+                    log(f"  {pos['ticker']}:{gate_note}")
+                if exit_reason and not fire:
+                    log(f"  {pos['ticker']}: {gate_note}")
+                    review_lines.append(tb.review(pos, today, price=px, ret=oret, days_held=days_held, min_hold=min_hold, decision="hold",
+                                                  reason=gate_note, score_now=signed_now, cat=cat, mark=mark, mark_src=src, dte=dte))
+                    continue
             if exit_reason:
                 exit_px = mark if exit_reason == "expiry" else (bid if bid else mark)
                 r = tb.option_pnl(pos, exit_px, fee_sides=2)          # entry + exit commissions
@@ -4143,7 +4229,7 @@ def manage_open_positions(state, universe, today, ctx=None, review_only=False):
                 state["bankroll"] = round(state.get("bankroll", STARTING_BANKROLL) + r, 2)
                 closed_now.append((pos["ticker"], exit_reason, r))
                 review_lines.append(tb.review(pos, today, price=px, ret=oret, days_held=days_held, min_hold=min_hold, decision="close",
-                                              reason=f"{exit_reason} - sold at ${exit_px:.2f} ({src})", score_now=signed_now, cat=cat,
+                                              reason=f"{exit_reason} - sold at ${exit_px:.2f} ({src}){gate_note}", score_now=signed_now, cat=cat,
                                               mark=mark, mark_src=src, dte=dte))
             else:
                 why = (f"minimum hold ({days_held}/{min_hold} sessions) - only expiry can close it" if in_hold else
@@ -4404,6 +4490,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
     bear = []                                          # z186: (signed, ticker, what happened) for every name at the short bar
     bear_pool = []                                     # z186: tradable bearish ideas (bar applied after the scan)
     renamed = []                                       # z187: the company behind the symbol changed - not traded for 30 days
+    dead = []                                          # z234: quotes that aren't trading - never a new position
     for tk, u in universe.items():
         if tk in held:
             continue
@@ -4416,6 +4503,10 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
             continue   # price-only book (TRAPP2-3 / TRAPP2-4): managed when held, never scanned
         if recently_renamed(u, today):
             renamed.append(f"{tk} (was '{u.get('nameWas')}')")
+            continue
+        dq = rb.dead_quote(u, load_history_dated(tk, u.get("repo")), today) if hasattr(rb, "dead_quote") else None
+        if dq:                                          # z234: no position on a quote nobody trades (SSNLF, PBRG)
+            dead.append(f"{tk} ({dq})")
             continue
         sc = score_symbol(tk, u, ctx)
         scanned += 1
@@ -4518,6 +4609,9 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
     if renamed:
         log(f"  {len(renamed)} not traded - the company behind the symbol changed in the last 30 days (renamed or reassigned): "
             + ", ".join(renamed[:10]))
+    if dead:
+        log(f"  {len(dead)} not traded - the quote isn't trading (z234: no volume, the same close {rb.DEAD_SESSIONS} sessions "
+            f"running, or no daily bar for {rb.STALE_SESSIONS}+ sessions): " + "; ".join(dead[:10]))
     if bear:
         why_n = {}
         for _, _, w in bear:
@@ -5284,6 +5378,20 @@ def _write_state(state, msg):
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"{msg} · wrote {STATE_FILE}")
+    write_ledger_audit(state)
+
+
+def write_ledger_audit(state):
+    """z234: every time the journal is written, the whole ledger checked against what can be true -> data/ledger_audit.json
+    (the Market Wrap turns its findings into Review cards). Never fails the pass."""
+    try:
+        doc = la.audit(state, STARTING_BANKROLL, now_iso=ts.now_iso())
+        w = la.write(doc, STATE_FILE.parent / "ledger_audit.json")
+        for line in la.summary(doc):
+            log(line)
+        log(f"ledger audit {'written' if w else 'unchanged'} · {STATE_FILE.parent / 'ledger_audit.json'}")
+    except Exception as e:                                # noqa: BLE001
+        log(f"::warning::ledger audit not written ({type(e).__name__}: {e})")
 
 
 def main():
@@ -5318,6 +5426,13 @@ def main():
     else:
         pull_supabase_trades(state)
     app_done = apply_app_actions(state, today, sess if in_session else None, fresh)
+    corr_done = []
+    try:                                       # z234: the owner's approved corrections (config/trade_corrections.json), once each
+        corr_done = corrections.apply(state, today, log=log)
+        if corr_done:
+            log(f"applied {len(corr_done)} correction(s): {', '.join(corr_done)}")
+    except Exception as e:
+        log(f"::warning::corrections not applied this pass ({type(e).__name__}: {e})")
     ca_done = []
     try:                                       # z166: splits (adjust / restate) and dividends, every pass
         CA_STATE["store"] = ca.Store(STATE_FILE.parent / "corporate_actions.json")
@@ -5379,12 +5494,13 @@ def main():
             recompute(state, universe, today)
             _write_state(state, "after-close review of open positions (no trades)")
             return
-        if not app_done and not ca_done:
+        if not app_done and not ca_done and not corr_done:
             log("market closed - no trades; journal unchanged (nothing written)")
             return
         finalize_state(state, sig_before)
         recompute(state, universe, today)
-        _write_state(state, f"closed-market pass: {len(app_done)} bookkeeping action(s), {len(ca_done)} corporate action(s), no trades")
+        _write_state(state, f"closed-market pass: {len(app_done)} bookkeeping action(s), {len(ca_done)} corporate action(s), "
+                            f"{len(corr_done)} correction(s), no trades")
         return
 
     if ACTIONS_ONLY:

@@ -28,6 +28,11 @@
 #  z205: liquidity() - a position is a small share of what trades in a day: at most LIQ_PCT of the 20-session average
 #  dollar volume (TRAPP2-ANALYTICS data/derived/market.json, the runner's u["dv20USD"]), none in a name trading under
 #  MIN_DV a day; a short sale also needs MIN_SHORT_DV a day (borrow, a clean cover). Equities / ETFs only.
+#  z234: dead_quote() - a stock / ETF whose quote isn't trading: no volume (the quote's and its average both 0), the
+#  same close DEAD_SESSIONS sessions running, or no daily bar for more than STALE_SESSIONS sessions. SSNLF (Samsung OTC,
+#  65.209999 and volume 0 from October) was bought twice and "closed" once at that price; PBRG (stopped trading 10-19,
+#  liquidated ~10-22) was bought 10-28 at its last close. No new position on such a quote; a held one is frozen (no
+#  stop / target / horizon exit at a price nobody trades) and the ledger audit raises it.
 #  z206: shortable(u, covering) - no new short sale into a CROWDED short: MAX_SHORT_SI (20 %) or more of the float sold
 #  short already (borrow cost, recalls, squeeze risk), and SQUEEZE_SHORT_SI (10 %) while the tape shows shorts being
 #  covered (TRAPP2-ANALYTICS' flows: a short-covering rally today, or the session after one). The name gets a put
@@ -49,6 +54,7 @@
 import math
 import os
 import re
+from datetime import date, timedelta
 
 
 def _envf(name, default):
@@ -494,6 +500,53 @@ def equity_like(u):
     t = str(u.get("ticker") or "").upper()
     cls = str(u.get("assetClass") or "Equity").strip().lower()
     return cls in ("equity", "etf", "") and not _NOT_EQUITY.search(t)
+
+
+DEAD_SESSIONS = int(os.environ.get("RUNNER_DEAD_SESSIONS") or 5)     # z234: the same close this many sessions running
+STALE_SESSIONS = int(os.environ.get("RUNNER_STALE_SESSIONS") or 3)   # ... or no daily bar for more sessions than this
+
+
+def _num(v):
+    try:
+        x = float(v)
+        return x if math.isfinite(x) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def weekdays_between(d0, d1):
+    """Weekdays strictly between two ISO dates (holidays not known here - STALE_SESSIONS leaves room for one)."""
+    try:
+        a, b = date.fromisoformat(str(d0)[:10]), date.fromisoformat(str(d1)[:10])
+    except ValueError:
+        return None
+    n, d = 0, a + timedelta(days=1)
+    while d < b:
+        n += d.weekday() < 5
+        d += timedelta(days=1)
+    return n
+
+
+def dead_quote(u, hist=None, today=None):
+    """z234 -> why a stock's / ETF's quote isn't trading (a sentence), or None. u: a universe row (volume, volumeAvg);
+    hist: [(date, close)] newest last (load_history_dated), or None; today: ISO date.
+      * no volume - the quote's volume and its average volume are both 0 (SSNLF since October);
+      * the same close DEAD_SESSIONS sessions running (to 1e-6);
+      * no daily bar for more than STALE_SESSIONS sessions (PBRG: its last bar 10-19, bought 10-28).
+    A future, currency, index, crypto pair or option contract is never 'dead' here (rb.equity_like)."""
+    if not equity_like(u or {}):
+        return None
+    vol, avg = _num((u or {}).get("volume")), _num((u or {}).get("volumeAvg"))
+    if vol == 0 and not avg:
+        return "no volume - the quote's volume and its average are both 0"
+    closes = [c for _, c in (hist or []) if _num(c) is not None]
+    if len(closes) >= DEAD_SESSIONS and len({round(float(c), 6) for c in closes[-DEAD_SESSIONS:]}) == 1:
+        return f"the same close ({float(closes[-1]):g}) {DEAD_SESSIONS} sessions running"
+    if hist and today:
+        n = weekdays_between(hist[-1][0], today)
+        if n is not None and n > STALE_SESSIONS:
+            return f"no daily bar since {str(hist[-1][0])[:10]} ({n} sessions)"
+    return None
 
 
 def shortable(u, covering=False):
