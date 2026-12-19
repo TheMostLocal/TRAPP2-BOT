@@ -1,0 +1,42 @@
+{
+  "note": "z234 - the owner's approved corrections to the bot's journal. APPEND-ONLY: never edit or remove an entry - add a new one. Each entry is applied once by the runner (pipeline/corrections.py): the trade keeps what it said before (corrections[].before, pnlRecorded), ledgerFix says why, state.corrections logs it, and the bankroll and the learned weights follow from the journal by themselves. Kinds: reprice-exit (a closed option exit taken on a quote that couldn't be real, re-priced by the bot's model at that day's stock price and booked at the executable side like every exit), bust (a trade that could not have been filled - status void).",
+  "corrections": [
+    {
+      "id": "C-2026-12-19-EOG",
+      "trade": "EOG-2026-11-09-runner-1794236974-opt",
+      "kind": "reprice-exit",
+      "why": "12-02: the chain quoted the 145/155 call spread at 0.60 (-0.15 to close) with EOG at 155.47 - above both strikes, worth about 6.52 by the bot's model - and 'stop at half the debit' fired on it: -103 % of a $2,240 debit, more than a debit spread can lose. BOT #3 (z229) stopped marks like it; this re-prices that exit.",
+      "found": "Market Wrap report review 12-18 (STATUS reminder 65 c); ledger audit: exit-impossible, loss-beyond-max, stop-on-bad-quote",
+      "approvedBy": "Collin",
+      "approvedAt": "2026-12-19T13:44:00Z"
+    },
+    {
+      "id": "C-2026-12-19-SSNLF-1",
+      "trade": "SSNLF-2026-10-17-runner-1792203754",
+      "kind": "bust",
+      "why": "Samsung Electronics OTC (SSNLF): the quote was 65.209999 with volume 0 from 10-17 to 11-18 - bought and 'closed' at the same price nobody traded. No fill was possible.",
+      "found": "Market Wrap report review 12-18 (STATUS reminder 65 b); ledger audit: dead-round-trip",
+      "approvedBy": "Collin",
+      "approvedAt": "2026-12-19T13:44:00Z"
+    },
+    {
+      "id": "C-2026-12-19-SSNLF-2",
+      "trade": "SSNLF-2026-12-01-runner-1796137606",
+      "kind": "bust",
+      "why": "Bought again 12-01 at the same dead 65.209999 (volume 0, unchanged since October). No fill was possible.",
+      "found": "Market Wrap report review 12-18 (STATUS reminder 65 b); ledger audit: open-dead-quote",
+      "approvedBy": "Collin",
+      "approvedAt": "2026-12-19T13:44:00Z"
+    },
+    {
+      "id": "C-2026-12-19-PBRG",
+      "trade": "PBRG-2026-10-28-runner-1793212117",
+      "kind": "bust",
+      "why": "Leverage Shares 2X Long PBR Daily ETF: its trust (Themes ETF Trust, notice of 10-09) stopped its exchange trading after the close of 10-19 and liquidated it about 10-22; the bot bought it 10-28 at its last close, 66.83. The fund no longer traded.",
+      "evidence": "https://themesetfs.com/insights/themes-etfs-to-close-13-etfs",
+      "found": "Market Wrap report review 12-18 (STATUS reminder 65 a); ledger audit: open-unpriced",
+      "approvedBy": "Collin",
+      "approvedAt": "2026-12-19T13:44:00Z"
+    }
+  ]
+}

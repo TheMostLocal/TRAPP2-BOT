@@ -469,6 +469,68 @@ def spread_exit(pos, value, dte, hc):
     return None
 
 
+# ---------------------------------------------------------------- z234: no execution on a quote that can't be real
+# Two rules on top of z229's (a chain quote only when it can be real):
+#  * an exit trades on THIS session's quotes. A chain fetched on an earlier day (at the open, before today's chain is in)
+#    prices the exit by the model at the live price instead - XOM 11-02 sold its 180 call at $7.25 from Friday night's
+#    chain; the model at Monday's $183.74 said ~$4.80 (+$980 that was never there). Same for a target or a time exit.
+#  * a stop needs two independent quotes. The first quote that sets it off ARMS it (pos["stopPending"]); it fires on a
+#    later pass whose quote is a different one (a newer chain, or the model at the live price) and still sets it off, and
+#    is dropped as soon as a quote doesn't. EOG 12-02 (a 145/155 call spread quoted 0.60 with the stock at 155.47, worth
+#    ~6) and A 11-09 (a 180 call quoted 5.60 twenty minutes after 9.80, the stock up) each closed on one bad quote.
+STOP_EXITS = ("option-stop", "spread-stop", "credit-stop")
+
+
+def chain_day(chain):
+    """z234: the New York trading day a chain was fetched on (its asOf is UTC), or None when undated."""
+    a = (chain or {}).get("asOf") if isinstance(chain, dict) else None
+    if not a:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(a).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            from datetime import timezone
+            dt = dt.replace(tzinfo=timezone.utc)
+        from zoneinfo import ZoneInfo
+        return dt.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except (ValueError, TypeError):
+        return None
+
+
+def chain_for_exit(chain, today):
+    """z234: the chain an exit may trade on - None (the model at the live price) when it was fetched before `today`."""
+    d = chain_day(chain)
+    return chain if (d is None or d >= str(today)[:10]) else None
+
+
+def quote_id(src, chain, now_iso):
+    """z234: which quote a mark came from - a chain by its fetch time; the model is a new quote every pass."""
+    if str(src or "").startswith("chain") and isinstance(chain, dict):
+        return f"chain {str(chain.get('asOf'))[:16]}"
+    return f"{str(src or 'model').split(' ')[0]} {str(now_iso)[:16]}"
+
+
+def stop_gate(pos, exit_reason, qid, now_iso, model_sets_off=None):
+    """z234: two independent quotes for a stop. -> (fire, note).
+    exit_reason: this pass's exit (None / any reason); qid: quote_id() of the mark that decided it; model_sets_off: on a
+    pass that still sees the arming quote, whether the model at the live price sets the stop off too (that confirms it)."""
+    if not exit_reason or not str(exit_reason).startswith(STOP_EXITS):
+        p = pos.pop("stopPending", None)
+        return True, (f" (a stop armed {str(p.get('at'))[:16]} on {p.get('quote')} was not confirmed - dropped)" if p else "")
+    p = pos.get("stopPending")
+    if not p:
+        pos["stopPending"] = {"reason": exit_reason, "quote": qid, "at": now_iso}
+        return False, f"{exit_reason} set off by {qid} - armed; it fires when a second, independent quote agrees (z234)"
+    if p.get("quote") != qid:
+        pos.pop("stopPending", None)
+        return True, f" - confirmed (armed {str(p.get('at'))[:16]} on {p.get('quote')})"
+    if model_sets_off:
+        pos.pop("stopPending", None)
+        return True, f" - confirmed by the model at the live price (armed {str(p.get('at'))[:16]})"
+    return False, (f"{exit_reason} still only on {qid} - the model at the live price doesn't agree; waits for a newer quote "
+                   f"(armed {str(p.get('at'))[:16]}, z234)")
+
+
 # ---------------------------------------------------------------- the review
 def review(pos, today, *, price, ret, days_held, min_hold, decision, reason, score_now=None, cat=None,
            mark=None, mark_src=None, dte=None):

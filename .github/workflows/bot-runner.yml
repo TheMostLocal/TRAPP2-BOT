@@ -142,6 +142,8 @@ jobs:
           # "No state change to commit" and went green. The runner's state was
           # never saved after the migration (the file on GitHub is from 2026-06-22).
           git add -A data/bot_training_data.json
+          # z234: the ledger audit the runner writes with every journal write (its own line - it may not exist yet)
+          git add -A data/ledger_audit.json 2>/dev/null || true
           # z100: app actions the runner applied are deleted from the inbox
           git add -A data/app_actions/ 2>/dev/null || true
           if git diff --staged --quiet; then
@@ -155,6 +157,8 @@ jobs:
               if [ -f .git/MERGE_HEAD ] || [ -d .git/rebase-merge ]; then
                 git checkout --ours -- data/bot_training_data.json 2>/dev/null || true
                 git add -A data/bot_training_data.json 2>/dev/null || true
+                git checkout --ours -- data/ledger_audit.json 2>/dev/null || true
+                git add -A data/ledger_audit.json 2>/dev/null || true
                 git commit --no-edit 2>/dev/null || true
               fi
               sleep 4
