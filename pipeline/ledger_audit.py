@@ -343,6 +343,9 @@ def audit(state, start=START, now_iso=None):
                     "model or priced from an earlier day's chain. Corrections are the owner's (config/trade_corrections.json)."}
 
 
+STAMP_H = 20                     # z238: an unchanged audit is re-stamped this often - the Market Wrap calls it stale after 4 days
+
+
 def write(doc, path=OUT):
     path = Path(path)
     old = None
@@ -351,7 +354,13 @@ def write(doc, path=OUT):
     except Exception:                                    # noqa: BLE001
         pass
     if old and {k: v for k, v in old.items() if k != "asOf"} == json.loads(json.dumps({k: v for k, v in doc.items() if k != "asOf"})):
-        return False                                     # nothing changed - no churn commit
+        try:
+            age_h = (datetime.fromisoformat(str(doc["asOf"]).replace("Z", "+00:00"))
+                     - datetime.fromisoformat(str(old.get("asOf")).replace("Z", "+00:00"))).total_seconds() / 3600
+        except (TypeError, ValueError, KeyError):
+            age_h = STAMP_H
+        if age_h < STAMP_H:
+            return False                                 # nothing changed - no churn commit (z238: but once a day, a new stamp)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, separators=(",", ":")))
     return True

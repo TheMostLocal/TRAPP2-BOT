@@ -5708,6 +5708,7 @@ def main():
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"wrote {STATE_FILE}")
+    write_ledger_audit(state)          # z238: the session pass writes the journal here - the audit too (z234 hooked _write_state only)
 
 
 if __name__ == "__main__":
