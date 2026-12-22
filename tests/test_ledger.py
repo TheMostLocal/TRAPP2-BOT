@@ -292,3 +292,29 @@ def test_z238_unchanged_audit_restamped_daily_and_every_journal_write_audits(tmp
     src = (Path(__file__).resolve().parent.parent / "pipeline" / "bot_runner.py").read_text(encoding="utf-8").splitlines()
     writes = [i for i, line in enumerate(src) if "STATE_FILE.write_text(" in line]
     assert len(writes) >= 2 and all(any("write_ledger_audit(" in x for x in src[i:i + 4]) for i in writes)
+
+
+def test_z256_fill_cost_shadow_leaves_the_ledger_alone():
+    import trade_book as tb
+    # QUANT's half spread (z174): ~2 bps at $200M a day, ~4 at $50M, ~9 at $10M, 15 at most, 1 at least, 2 with no figure
+    assert [round(tb.half_spread_bps(x), 2) for x in (2e8, 5e7, 1e7, 1e5, 5e9, None, 0)] == [2.0, 4.0, 8.94, 15.0, 1.0, 2.0, 2.0]
+    def share(tid, tk, sh, ep, xp, fees, dv=None):
+        t = {"id": tid, "ticker": tk, "instrument": "shares", "status": "closed", "direction": "long", "shares": sh,
+             "sharesAtExit": sh, "entryPrice": ep, "exitPrice": xp, "fees": fees, "entryDate": "2026-12-01", "exitDate": "2026-12-10",
+             "pnl": round((xp - ep) * sh - fees, 2), "realizedPL": round((xp - ep) * sh - fees, 2), "notional": sh * ep}
+        if dv:
+            t["liquidity"] = {"dv20": dv, "pctOfDay": 0.01}
+        return t
+    trades = [share("T1", "THIN", 1000, 10.0, 11.0, 5.0, dv=1e7),       # $10K in, $11K out at ~8.94 bps a side
+              share("T2", "BIG", 100, 200.0, 190.0, 10.0),            # no card: today's dv20 from the runner ($200M -> 2 bps)
+              share("T3", "OLD", 50, 20.0, 21.0, 0)]                  # the app era: no fees booked, no dollar volume known
+    f = la.fill_shadow(trades, {"BIG": 2e8})
+    assert f["trades"] == 3 and f["bookedUSD"] == 15.0 and f["zeroFees"] == 1
+    assert f["flatUSD"] == round((21000 + 39000 + 2050) * 5 / 1e4, 2)
+    assert abs(f["modelUSD"] - round(21000 * tb.half_spread_bps(1e7) / 1e4 + 39000 * 2.0 / 1e4 + 2050 * 2.0 / 1e4, 2)) < 0.011
+    assert f["dvFrom"] == {"entry": 1, "today": 1, "none": 1} and f["thinnest"][0]["ticker"] == "THIN"
+    assert set(f["buckets"]) == {"$50M+ a day", "$5M-50M", "no dollar volume (2 bps)"}
+    assert la.fill_shadow([]) is None
+    doc = la.audit({"trades": trades, "bankroll": 100000.0}, 100000.0, now_iso=NOW, dv_now={"BIG": 2e8})
+    assert doc["fillCost"]["trades"] == 3 and doc["build"] == "z256"
+    assert [t["pnl"] for t in trades] == [995.0, -1010.0, 50.0]                 # shadow only: nothing booked changed
