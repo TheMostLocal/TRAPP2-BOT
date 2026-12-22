@@ -189,3 +189,17 @@ def test_audit_write_is_quiet_when_nothing_changed(tmp_path):
     assert la.write(la.audit(st, 100000.0, now_iso="2026-12-19T15:00:00Z"), out) is True
     assert la.write(la.audit(st, 100000.0, now_iso="2026-12-19T15:30:00Z"), out) is False     # only asOf moved: no commit churn
     assert la.summary(la.audit(st, 100000.0, now_iso=NOW))[1].startswith("::error::ledger open-unpriced")
+
+
+def test_z238_unchanged_audit_restamped_daily_and_every_journal_write_audits(tmp_path):
+    st = book(pbrg())
+    out = tmp_path / "ledger_audit.json"
+    assert la.write(la.audit(st, 100000.0, now_iso="2026-12-19T14:22:53+00:00"), out) is True
+    assert la.write(la.audit(st, 100000.0, now_iso="2026-12-20T09:00:00+00:00"), out) is False      # 19 h: nothing new, no commit
+    assert la.write(la.audit(st, 100000.0, now_iso="2026-12-20T11:00:00+00:00"), out) is True       # 20.6 h: a new stamp
+    import json as _j
+    assert _j.loads(out.read_text())["asOf"] == "2026-12-20T11:00:00+00:00"
+    # every place the runner writes the journal also writes the audit (z234 missed the session pass's own write)
+    src = (Path(__file__).resolve().parent.parent / "pipeline" / "bot_runner.py").read_text(encoding="utf-8").splitlines()
+    writes = [i for i, line in enumerate(src) if "STATE_FILE.write_text(" in line]
+    assert len(writes) >= 2 and all(any("write_ledger_audit(" in x for x in src[i:i + 4]) for i in writes)
