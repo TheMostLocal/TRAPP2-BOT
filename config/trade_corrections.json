@@ -37,6 +37,15 @@
       "found": "Market Wrap report review 12-18 (STATUS reminder 65 a); ledger audit: open-unpriced",
       "approvedBy": "Collin",
       "approvedAt": "2026-12-19T13:44:00Z"
+    },
+    {
+      "id": "C-2026-12-22-A",
+      "trade": "A-2026-10-29-runner-1793298852-opt",
+      "kind": "reprice-exit",
+      "why": "11-09 0950 ET: the Jan-2027 180 call had no bid. TRAPP2-OPTIONS averaged the missing bid as 0, so the chain's 'mid' read 5.60 - half an ask near 11.20 - and the runner falls back to the mid when there is no bid, so it marked the call at 5.60 (-61 %), stopped out and booked the exit at 5.60 with nothing to sell into (exit == mark: no bid). The stock was 176.13, up 1.0 % on the last two-sided mark (11-06: 9.80 at 174.39). This re-prices that exit the way EOG's was: the bot's model at 176.13 with the entry IV, sold at its bid side - 10.77/sh, P/L -$728.60 (was -$1,762.60), the ledger +$1,034.00. The model keeps the entry IV (41.0 %, the ask's); priced off the last two-sided mid instead (38.3 %) it would be 10.06 (+$892.00), and at the entry's own bid-ask spread 9.07 (+$694.00).",
+      "found": "Market Wrap report 12-22 1020 ET (an error since 12-19); ledger audit: stop-on-bad-quote (z234), exit-no-bid (z250); TRAPP2-OPTIONS fetch_options._row: mid = (bid + ask) / 2 with a 0 bid",
+      "approvedBy": "Collin",
+      "approvedAt": "when this entry's pull request is merged (see the file's git history)"
     }
   ]
 }
