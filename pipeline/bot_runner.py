@@ -1364,20 +1364,29 @@ def load_real_quad():
     official GDP/CPI quad) - one answer all day; the official quad and whether the two agree ride along in the note
     (the log used to call the nowcast "FRED quad"). Returns (quad:int, note:str) or (None, reason)."""
     data = fetch_json(MACRO_QUAD_URL, timeout=20)
+    copy, first = None, None
+    if isinstance(data, dict):
+        keep_good("macro/quad.json", _quad_fields(data))           # z260: what was read, for a pass that can't read it
+    elif data is None:
+        data, first = good_copy("macro/quad.json")                 # z260: unreadable now - the last good copy
+        copy = f" · the last good copy (first read {first}; quad.json unreadable this pass)" if data is not None else None
     if isinstance(data, dict):
         cur = data.get("current") or {}
         why = macro_stale_reason(_latest_stamp(data.get("generated_at"), data.get("nowcast_generated_at"), cur.get("asOf")))
         if why:                                                     # z215: a stale quad -> the market-implied proxy
             MACRO_STALE["macro/quad.json"] = why
-            return None, f"quad.json stale ({why})"
+            return None, f"quad.json stale ({why})" + (copy or "")
         MACRO_STALE.pop("macro/quad.json", None)
         q = cur.get("quad")
         if isinstance(q, int) and 1 <= q <= 4:
+            if copy:
+                MACRO_COPY["macro/quad.json"] = first
             kind = "market nowcast" if cur.get("method") == "market-nowcast" else "official GDP/CPI"
             off = data.get("official") or data.get("officialLatest") or {}
             agree = (data.get("agree") or {}).get("note")
             extra = f" · official Q{off.get('quad')} as of {off.get('asOf')}" if off.get("quad") and kind != "official GDP/CPI" else ""
-            return q, f"quad {q} ({kind}, {cur.get('label','')}, as of {cur.get('asOf','?')}){extra}" + (f" · {agree}" if agree else "")
+            return q, (f"quad {q} ({kind}, {cur.get('label','')}, as of {cur.get('asOf','?')}){extra}" + (f" · {agree}" if agree else "")
+                       + (copy or ""))
     return None, "no quad file"
 
 
@@ -1760,14 +1769,20 @@ def bond_trend_context(spy_closes):
 def fed_context():
     m = fetch_json(f"{RAW}/TRAPP2-1/main/data/fed/monitor.json", timeout=20)
     if not isinstance(m, dict):
+        c, first = good_copy("fed/monitor.json") if m is None else (None, None)
+        if c is not None and not macro_stale_reason(c.get("asOf")):   # z260: the last good context, only while current
+            MACRO_COPY["fed/monitor.json"] = first
+            return dict(c, fromCopy=first)
         return None
     bs, st = m.get("balanceSheet") or {}, m.get("statement") or {}
     nl = bs.get("netLiquidity") or []
     nl13 = round(nl[-1][1] - nl[-14][1], 1) if len(nl) >= 14 else None
-    return {"stance": bs.get("stance"), "monthlyPaceBn": bs.get("monthlyPaceBn"),
-            "netLiquidityBn": bs.get("netLiquidityBn"), "netLiquidity13wBn": nl13,
-            "statementTone": st.get("tone"), "toneChange": st.get("toneChange"), "statementDate": st.get("date"),
-            "asOf": m.get("generatedAt")}
+    ctx = {"stance": bs.get("stance"), "monthlyPaceBn": bs.get("monthlyPaceBn"),
+           "netLiquidityBn": bs.get("netLiquidityBn"), "netLiquidity13wBn": nl13,
+           "statementTone": st.get("tone"), "toneChange": st.get("toneChange"), "statementDate": st.get("date"),
+           "asOf": m.get("generatedAt")}
+    keep_good("fed/monitor.json", ctx)                             # z260
+    return ctx
 
 
 def curve_context(now=None):
@@ -2814,6 +2829,65 @@ def credit_context():
 # RUNNER_MACRO_MAX_SESSIONS (1) = how many sessions back the writing day may lie.
 MACRO_MAX_SESSIONS = max(1, int(_envf("RUNNER_MACRO_MAX_SESSIONS", 1)))
 MACRO_STALE = {}            # file -> why it was set aside this pass (the log, state.risk.macroStale)
+# z260 (#23 item 2) · THE LAST GOOD COPY. When TRAPP2-1's quad / regime certainty / Fed monitor CAN'T BE READ this pass
+# (the mirror and GitHub both fail - not when the runner is off: the mirror keeps serving its last files then), the bot
+# uses the last copy it read, kept in the journal (state["macroLastGood"]: {file: {doc, firstRead}} - only the fields the
+# bot reads), and z215 judges the copy by its own stamps exactly as it judges the file: a copy that missed a session is
+# set aside like a stale file. Before z260 one failed read turned a pass regime-agnostic with the market-implied quad
+# while the file it had read half an hour earlier was still current. The rule (dialed in AND current -> regime-aware) is
+# unchanged; a readable but malformed file is not covered (as before). RUNNER_MACRO_LASTGOOD=off: never use a copy.
+MACRO_LASTGOOD = {}         # file -> {"doc": fields, "firstRead": ISO} (loaded from the journal, saved with it)
+MACRO_COPY = {}             # file -> firstRead of the copy used this pass (the log, state.risk.macroCopy)
+MACRO_LASTGOOD_ON = (os.environ.get("RUNNER_MACRO_LASTGOOD") or "on").strip().lower() not in ("off", "0", "false", "no")
+RC_FIELDS = ("certainty", "dialedIn", "threshold", "mode", "regime", "quadNowcast", "quadOfficial", "generatedAt", "asOf")
+
+
+def keep_good(name, doc):
+    """z260: remember what was read. firstRead moves only when the content does, so an unchanged file doesn't rewrite
+    the journal's copy every pass."""
+    if not isinstance(doc, dict):
+        return
+    if (MACRO_LASTGOOD.get(name) or {}).get("doc") != doc:
+        MACRO_LASTGOOD[name] = {"doc": doc, "firstRead": (NOW_UTC or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+def good_copy(name):
+    """z260: (the last good copy's fields, firstRead) for a file that couldn't be read, or (None, None)."""
+    c = MACRO_LASTGOOD.get(name) if MACRO_LASTGOOD_ON else None
+    if isinstance(c, dict) and isinstance(c.get("doc"), dict):
+        return dict(c["doc"]), c.get("firstRead") or "?"
+    return None, None
+
+
+def _quad_fields(d):
+    """z260: the quad.json fields load_real_quad reads."""
+    cur = d.get("current") or {}
+    off = d.get("official") or d.get("officialLatest") or {}
+    return {"generated_at": d.get("generated_at"), "nowcast_generated_at": d.get("nowcast_generated_at"),
+            "current": {k: cur.get(k) for k in ("quad", "method", "label", "asOf")},
+            "official": {k: off.get(k) for k in ("quad", "asOf")}, "agree": {"note": (d.get("agree") or {}).get("note")}}
+
+
+def _rc_fields(rc):
+    """z260: the regime_certainty.json fields the bot reads - not its calls: the ex-post marks (regimeCallCorrect) wait
+    for a pass that reads the file."""
+    out = {k: rc.get(k) for k in RC_FIELDS if k in rc}
+    out["why"] = list(rc.get("why") or [])[:5]
+    return out
+
+
+def load_lastgood(state):
+    """z260: the copies the journal kept, at the start of a pass."""
+    MACRO_LASTGOOD.clear()
+    MACRO_COPY.clear()
+    kept = state.get("macroLastGood") if isinstance(state, dict) else None
+    MACRO_LASTGOOD.update({k: v for k, v in (kept or {}).items() if isinstance(v, dict) and isinstance(v.get("doc"), dict)})
+
+
+def save_lastgood(state):
+    """z260: the copies into the journal, whenever it is written."""
+    if MACRO_LASTGOOD:
+        state["macroLastGood"] = {k: MACRO_LASTGOOD[k] for k in sorted(MACRO_LASTGOOD)}
 
 
 def _sessions_back(day, n):
@@ -2872,6 +2946,11 @@ def _latest_stamp(*vals):
 
 def load_regime_certainty():
     rc = fetch_json(f"{RAW}/TRAPP2-1/main/data/regime_certainty.json", timeout=20)
+    first = None
+    if isinstance(rc, dict) and "certainty" in rc:
+        keep_good("regime_certainty.json", _rc_fields(rc))          # z260
+    elif rc is None:
+        rc, first = good_copy("regime_certainty.json")              # z260: unreadable now - the last good copy
     if not (isinstance(rc, dict) and "certainty" in rc):
         return None
     why = macro_stale_reason(_latest_stamp(rc.get("generatedAt"), rc.get("asOf")))   # z215
@@ -2879,6 +2958,8 @@ def load_regime_certainty():
         MACRO_STALE["regime_certainty.json"] = why
         return None
     MACRO_STALE.pop("regime_certainty.json", None)
+    if first is not None:
+        MACRO_COPY["regime_certainty.json"] = first
     return rc
 
 
@@ -5375,6 +5456,7 @@ def risk_report(risk, when):
            "limits": dict(rb.knobs(), optionBookCap=tb.OPT_BOOK_PCT, optionTradePct=list(tb.OPT_TRADE_PCT), optionDeepPct=tb.DEEP_PCT)}
     out.update(risk["book"].summary())
     out["macroStale"] = dict(MACRO_STALE) or None                  # z215: TRAPP2-1 files set aside as stale this pass
+    out["macroCopy"] = dict(MACRO_COPY) or None                    # z260: unreadable this pass - the last good copy used
     return out
 
 
@@ -5463,6 +5545,7 @@ def _write_state(state, msg):
         log(f"DRY RUN - not writing state ({msg}).")
         return
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    save_lastgood(state)                                     # z260
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"{msg} · wrote {STATE_FILE}")
     write_ledger_audit(state)
@@ -5529,6 +5612,7 @@ def main():
         f"reservePct={CASH_RESERVE_PCT*100:.0f} minScore={MIN_SCORE}")
 
     state = load_state()
+    load_lastgood(state)                                     # z260: the last good copies of TRAPP2-1's macro files
     log(f"state: bankroll ${state.get('bankroll', STARTING_BANKROLL):,.2f} · "
         f"{sum(1 for b in trades_list(state) if b.get('status')=='open')} open · "
         f"{len(trades_list(state))} total trades")
@@ -5675,9 +5759,13 @@ def main():
         quad = None                                              # no quad-based sector grade / research regime
         log(f"regime certainty: {('%.2f' % rc['certainty']) if rc else ('stale - ' + MACRO_STALE['regime_certainty.json'] if 'regime_certainty.json' in MACRO_STALE else 'unavailable')} — NOT dialed in → REGIME-AGNOSTIC "
             f"(no regime tilts, no regimeGrade, pattern trust from all regimes)"
-            + (f" · {'; '.join((rc.get('why') or [])[:3])}" if rc else ""))
+            + (f" · {'; '.join((rc.get('why') or [])[:3])}" if rc else "")
+            + (f" · the last good copy (first read {MACRO_COPY['regime_certainty.json']}; the file unreadable this pass)"
+               if "regime_certainty.json" in MACRO_COPY else ""))
     else:
-        log(f"regime certainty: {rc['certainty']:.2f} — dialed in ({rc.get('regime')}, quad {rc.get('quadNowcast')}) → regime-aware")
+        log(f"regime certainty: {rc['certainty']:.2f} — dialed in ({rc.get('regime')}, quad {rc.get('quadNowcast')}) → regime-aware"
+            + (f" · the last good copy (first read {MACRO_COPY['regime_certainty.json']}; the file unreadable this pass)"
+               if "regime_certainty.json" in MACRO_COPY else ""))
     bond = None
     try:
         bond = bond_trend_context(spy_closes)
@@ -5695,7 +5783,7 @@ def main():
     if fed_ctx:
         log(f"fed (context, not scored): {fed_ctx.get('stance')} · pace {fed_ctx.get('monthlyPaceBn')}bn/mo · net liquidity "
             f"{fed_ctx.get('netLiquidityBn')}bn (13w {fed_ctx.get('netLiquidity13wBn')}) · statement tone {fed_ctx.get('statementTone')}"
-            f" (Δ {fed_ctx.get('toneChange')})")
+            f" (Δ {fed_ctx.get('toneChange')})" + (f" · the last good copy (first read {fed_ctx['fromCopy']})" if fed_ctx.get("fromCopy") else ""))
     curve = None
     try:
         curve = curve_context()
@@ -5833,6 +5921,7 @@ def main():
         # but only if something actually changed in the equity value.
         pass
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    save_lastgood(state)                                     # z260
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"wrote {STATE_FILE}")
     write_ledger_audit(state)          # z238: the session pass writes the journal here - the audit too (z234 hooked _write_state only)
