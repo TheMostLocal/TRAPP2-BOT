@@ -7,6 +7,7 @@
 #  committed to GitHub is upserted as ONE row ('journal') of the Bot project's bot_state table, so the app
 #  sees a pass the moment it ends. Skipped when the journal hasn't changed since the last push (same
 #  generatedAt). Uses the same service-key picking as sync_bot_to_supabase.py. Best-effort.
+#  z254: the row's updated_at is set on every push (it read 2026-10-26 - the insert default - while generated_at moved).
 # ============================================================
 import json
 import os
@@ -19,6 +20,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = Path(__file__).resolve().parent.parent
 JOURNAL = ROOT / "data" / "bot_training_data.json"
 STATE = Path(os.environ.get("RUNNER_TEMP") or "/tmp") / "bot_state_pushed.txt"
+
+
+def row(doc, gen, now=None):
+    """z254: the upserted row. updated_at is set on every push - the column's default only fills it on insert, so the row
+    read 2026-10-26 while generated_at (what the app's head check reads) moved every pass."""
+    from datetime import datetime, timezone
+    now = now or datetime.now(timezone.utc)
+    return {"id": "journal", "doc": doc, "generated_at": gen or None,
+            "updated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z")}
 
 
 def main():
@@ -43,7 +53,7 @@ def main():
     except Exception:
         pass
     clean = sb._sb_finite(doc) if hasattr(sb, "_sb_finite") else doc     # NaN / inf never reach JSON
-    body = json.dumps([{"id": "journal", "doc": clean, "generated_at": gen or None}], allow_nan=False).encode()
+    body = json.dumps([row(clean, gen)], allow_nan=False).encode()
     req = urllib.request.Request(f"{url}/rest/v1/bot_state?on_conflict=id", method="POST", data=body,
                                  headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                           "Prefer": "resolution=merge-duplicates,return=minimal"})
