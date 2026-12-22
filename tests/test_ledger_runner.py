@@ -93,8 +93,10 @@ def test_z250_audit_earnings_from_the_calendar_and_the_8k(monkeypatch, tmp_path)
                            {"date": "2026-09-09", "form": "8-K", "items": ["2.02"], "acc": "a3"}]}
     got = br.audit_earnings(st, tmp_path / "ledger_audit.json", fetch=fake)
     assert list(got) == ["GME"] and len(calls) == 1 and calls[0].endswith("/TRAPP2-ANALYTICS/main/data/sec/GME.json")
-    assert [(e["date"], e["time"], e["src"].split(" (")[0]) for e in got["GME"]] == [
-        ("2026-12-08", "", "calendar"), ("2027-03-23", "AMC", "calendar"), ("2026-09-09", "", "8-K Item 2.02")]
+    # z259: the 12-08 row names the 8-K (it read 'calendar' here until live check #871 - SEC is the source of truth)
+    assert [(e["date"], e["time"], e["src"]) for e in got["GME"]] == [
+        ("2026-12-08", "", "8-K Item 2.02 (0001326380-26-000074)"), ("2027-03-23", "AMC", "calendar (next)"),
+        ("2026-09-09", "", "8-K Item 2.02 (a3)")]
     br.audit_earnings(st, tmp_path / "ledger_audit.json", fetch=fake)
     assert len(calls) == 1                                                    # one fetch per ticker per pass
     # what the last audit kept comes first; a 404 / no file adds nothing

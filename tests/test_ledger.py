@@ -316,5 +316,38 @@ def test_z256_fill_cost_shadow_leaves_the_ledger_alone():
     assert set(f["buckets"]) == {"$50M+ a day", "$5M-50M", "no dollar volume (2 bps)"}
     assert la.fill_shadow([]) is None
     doc = la.audit({"trades": trades, "bankroll": 100000.0}, 100000.0, now_iso=NOW, dv_now={"BIG": 2e8})
-    assert doc["fillCost"]["trades"] == 3 and doc["build"] == "z256"
+    assert doc["fillCost"]["trades"] == 3 and int(doc["build"][1:]) >= 256          # z259: any build from z256 on
     assert [t["pnl"] for t in trades] == [995.0, -1010.0, 50.0]                 # shadow only: nothing booked changed
+
+
+def test_z259_the_8k_wins_over_the_calendar():
+    """Live check #871 (12-22): GME 12-08 read 'calendar (last)' - the runner lists the calendar's rows before the 8-Ks and the
+    kept file had the calendar's row; the merge kept the first source. The SEC filing names the day now."""
+    cal = {"GME": [{"date": "2026-12-08", "time": "", "src": "calendar (last)"},
+                   {"date": "2027-03-23", "time": "AMC", "src": "calendar (next)"}]}
+    k8 = {"GME": [{"date": "2026-12-08", "time": "", "src": "8-K Item 2.02 (0001326380-26-000074)"},
+                  {"date": "2026-09-08", "time": "", "src": "8-K Item 2.02 (0001326380-26-000050)"}]}
+    want = [("2026-12-08", "", "8-K Item 2.02 (0001326380-26-000074)"), ("2027-03-23", "AMC", "calendar (next)"),
+            ("2026-09-08", "", "8-K Item 2.02 (0001326380-26-000050)")]
+    rows = lambda m: [(e["date"], e["time"], e["src"]) for e in m["GME"]]   # noqa: E731
+    # the live order: the kept file (calendar), then the runner's fresh list (calendar first, then the 8-Ks)
+    kept = la.merge_earnings({}, cal)
+    assert rows(la.merge_earnings(kept, {"GME": cal["GME"] + k8["GME"]})) == want
+    # either order gives the 8-K; nothing doubles
+    assert rows(la.merge_earnings(k8, cal)) == [want[0], want[2], want[1]]
+    # the calendar's release time stays when the 8-K (a date only) takes the row over
+    amc = la.merge_earnings({"GME": [{"date": "2026-12-08", "time": "AMC", "src": "calendar (last)"}]}, k8)
+    assert rows(amc)[0] == ("2026-12-08", "AMC", "8-K Item 2.02 (0001326380-26-000074)") and len(amc["GME"]) == 2
+    # … and a calendar time arriving after the 8-K adds the time, not a second row
+    late = la.merge_earnings(k8, {"GME": [{"date": "2026-12-08", "time": "AMC", "src": "calendar (last)"}]})
+    assert rows(late)[0] == ("2026-12-08", "AMC", "8-K Item 2.02 (0001326380-26-000074)") and len(late["GME"]) == 2
+    # a calendar-only date is kept as it was; an estimate never displaces a filing
+    assert rows(la.merge_earnings(cal))[0] == ("2026-12-08", "", "calendar (last)")
+    # the GME finding names the filing with the live order of rows
+    merged = la.merge_earnings(kept, {"GME": cal["GME"] + k8["GME"]})
+    doc = la.audit(book(gme_call()), 100000.0, now_iso="2026-12-22T15:00:00Z", earnings=merged)
+    f = [x for x in doc["findings"] if x["ticker"] == "GME"]
+    assert [(x["check"], x["sev"]) for x in f] == [("stop-after-earnings", "watch")]
+    assert f[0]["values"]["earningsSrc"] == "8-K Item 2.02 (0001326380-26-000074)", f[0]["values"]
+    assert "2026-12-08 (8-K Item 2.02 (0001326380-26-000074))" in f[0]["detail"]
+    assert doc["earningsSeen"]["GME"][0]["src"].startswith("8-K Item 2.02") and doc["build"] == "z259"

@@ -46,6 +46,10 @@
 #  z256 - fillCost (shadow, the ledger unchanged): closed share trades' costs as booked (5 bps of the entry notional only -
 #    a full close books no exit side, a trim does) against 5 bps a side and against QUANT's half spread from the name's
 #    20-day dollar volume on both sides (trade_book.half_spread_bps, the same formula). Switching is the owner's call.
+#  z259 - the SEC filing names the earnings day (owner 12-22: SEC is the source of truth): an 8-K Item 2.02 for a date the
+#    calendar also gives takes over that row's label (the calendar's release time stays when it has one - an 8-K carries
+#    a date only). Live check #871: GME 12-08 read 'calendar (last)' - the calendar's row came first in the runner's list
+#    and in the kept file, and the merge kept the first source. Now '8-K Item 2.02 (0001326380-26-000074)'.
 #  A trade the owner corrected (config/trade_corrections.json - corrections.py) isn't raised for what was corrected; a
 #  busted (void) trade is counted, not checked.
 # ============================================================
@@ -60,7 +64,7 @@ import risk_book as rb       # noqa: E402
 import trade_book as tb      # noqa: E402
 import trade_sync as ts      # noqa: E402
 
-BUILD = "z256"
+BUILD = "z259"
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "bot_training_data.json"
 OUT = ROOT / "data" / "ledger_audit.json"
@@ -554,17 +558,37 @@ def seen_earnings(path=OUT):
     return {k: [e for e in v if isinstance(e, dict)] for k, v in (es or {}).items() if isinstance(v, list)}
 
 
+def is_filing(src):
+    """z259: a date from the SEC filing itself (8-K Item 2.02), not a calendar or an estimate."""
+    return str(src or "").startswith("8-K")
+
+
 def merge_earnings(*maps):
-    """z250: {TICKER: [{date, time, src}]} maps merged - one row per (date, time), the first source kept."""
+    """z250: {TICKER: [{date, time, src}]} maps merged - one row per (date, time), the first source kept.
+    z259: the SEC filing wins. An 8-K for a date already kept from a calendar takes over that row's label - the same
+    (date, time), or the same date where the 8-K has no time (the calendar's AMC / BMO stays: the 8-K carries a date
+    only); a calendar row for a date an 8-K already holds adds only a time the 8-K row lacks. GME 12-08: the calendar's
+    'last' came first in the runner's list and in the kept file, so the report named the calendar (live check #871)."""
     out = {}
     for m in maps:
         for k, v in (m or {}).items():
             rows = out.setdefault(k, [])
-            have = {(r["date"], r.get("time") or "") for r in rows}
             for e in v or []:
-                if isinstance(e, dict) and e.get("date") and (str(e["date"])[:10], str(e.get("time") or "").upper()) not in have:
-                    have.add((str(e["date"])[:10], str(e.get("time") or "").upper()))
-                    rows.append({"date": str(e["date"])[:10], "time": str(e.get("time") or "").upper(), "src": e.get("src") or ""})
+                if not (isinstance(e, dict) and e.get("date")):
+                    continue
+                d, tm, src = str(e["date"])[:10], str(e.get("time") or "").upper(), e.get("src") or ""
+                same = next((r for r in rows if r["date"] == d and r["time"] == tm), None)
+                if same is None and is_filing(src) and not tm:
+                    same = next((r for r in rows if r["date"] == d and not is_filing(r["src"])), None)
+                if same is None and not is_filing(src):
+                    f = next((r for r in rows if r["date"] == d and is_filing(r["src"]) and not r["time"]), None)
+                    if f is not None:
+                        f["time"] = f["time"] or tm
+                        continue
+                if same is None:
+                    rows.append({"date": d, "time": tm, "src": src})
+                elif is_filing(src) and not is_filing(same["src"]):
+                    same["src"] = src
     return out
 
 
