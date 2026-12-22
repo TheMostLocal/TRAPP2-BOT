@@ -112,6 +112,8 @@ jobs:
           SUPABASE_URL:            ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE:   ${{ secrets.SUPABASE_SERVICE_ROLE }}
           SUPABASE_SERVICE_KEY:    ${{ secrets.SUPABASE_SERVICE_KEY }}
+          # z239: XTRAPP is key-only - the research read (articles + lexicon) goes through the API once it is private
+          PRIVATE_READ_TOKEN:      ${{ secrets.PRIVATE_READ_TOKEN }}
         run: python pipeline/bot_runner.py
 
       - name: Verify the runner actually wrote its state file
