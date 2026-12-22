@@ -43,6 +43,9 @@
 #    rolls on. GME 12-09 was a stop the morning after its 12-08 4:36 PM ET results (8-K 0001326380-26-000074): the
 #    trade's calendar said 12-07, the review that stopped it had no date, so the audit called a volatility crush a bad
 #    quote. It is a stop-after-earnings (watch) now.
+#  z256 - fillCost (shadow, the ledger unchanged): closed share trades' costs as booked (5 bps of the entry notional only -
+#    a full close books no exit side, a trim does) against 5 bps a side and against QUANT's half spread from the name's
+#    20-day dollar volume on both sides (trade_book.half_spread_bps, the same formula). Switching is the owner's call.
 #  A trade the owner corrected (config/trade_corrections.json - corrections.py) isn't raised for what was corrected; a
 #  busted (void) trade is counted, not checked.
 # ============================================================
@@ -57,7 +60,7 @@ import risk_book as rb       # noqa: E402
 import trade_book as tb      # noqa: E402
 import trade_sync as ts      # noqa: E402
 
-BUILD = "z250"
+BUILD = "z256"
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "bot_training_data.json"
 OUT = ROOT / "data" / "ledger_audit.json"
@@ -407,7 +410,61 @@ def check_shares(t, today, out):
                          sessions=held, since=(dead or {}).get("since") if isinstance(dead, dict) else None))
 
 
-def audit(state, start=START, now_iso=None, earnings=None):
+FLAT_BPS = 5.0           # the runner's FEE_BPS (0.0005) in bps a side
+
+
+def fill_shadow(trades, dv_now=None):
+    """z256 (build order #23 - liquidity (1), §1r entry 36 "costs in every result"): what the closed share trades cost as
+    booked against two models, WITHOUT changing the ledger. Booked = the trade's `fees` (5 bps of the ENTRY notional - a
+    full close charges no exit side; a trim does); flat = 5 bps on both sides; model = QUANT's half spread from the name's
+    20-day dollar volume (the trade's liquidity card at entry, else today's from the runner, else the base 2 bps) on both
+    sides. -> {trades, bookedUSD, flatUSD, modelUSD, gapUSD (model - booked), buckets, thinnest, method}."""
+    dv_now = dv_now or {}
+    rows = []
+    for t in trades or []:
+        if not isinstance(t, dict) or t.get("status") != "closed" or (t.get("instrument") or "shares") != "shares":
+            continue
+        sh = _f(t.get("sharesAtExit")) or _f(t.get("shares"))
+        ep, xp = _f(t.get("entryPrice")), _f(t.get("exitPrice"))
+        if not sh or not ep or not xp:
+            continue
+        en, xn = abs(sh * ep), abs(sh * xp)
+        liq = t.get("liquidity") or {}
+        dv, src = _f(liq.get("dv20")), "entry"
+        if not dv:
+            dv, src = _f(dv_now.get(t.get("ticker"))), "today"
+        if not dv:
+            src = "none"
+        bps = tb.half_spread_bps(dv)
+        rows.append({"ticker": t.get("ticker"), "id": t.get("id"), "booked": _f(t.get("fees")) or 0.0,
+                     "flat": (en + xn) * FLAT_BPS / 1e4, "model": (en + xn) * bps / 1e4, "bps": round(bps, 2), "dv": dv, "src": src})
+    if not rows:
+        return None
+
+    def tot(k, rs=rows):
+        return round(sum(r[k] for r in rs), 2)
+    buckets = {}
+    for name, lo, hi in (("$50M+ a day", 5e7, float("inf")), ("$5M-50M", 5e6, 5e7), ("under $5M", 0.0, 5e6)):
+        rs = [r for r in rows if r["dv"] and lo <= r["dv"] < hi]
+        if rs:
+            buckets[name] = {"trades": len(rs), "bookedUSD": tot("booked", rs), "modelUSD": tot("model", rs)}
+    rs = [r for r in rows if not r["dv"]]
+    if rs:
+        buckets["no dollar volume (2 bps)"] = {"trades": len(rs), "bookedUSD": tot("booked", rs), "modelUSD": tot("model", rs)}
+    thin = sorted((r for r in rows if r["dv"]), key=lambda r: r["dv"])[:5]
+    return {"trades": len(rows), "bookedUSD": tot("booked"), "flatUSD": tot("flat"), "modelUSD": tot("model"),
+            "gapUSD": round(tot("model") - tot("booked"), 2),
+            "zeroFees": sum(1 for r in rows if not r["booked"]),             # booked with no cost at all (the app era)
+            "dvFrom": {k: sum(1 for r in rows if r["src"] == k) for k in ("entry", "today", "none")},
+            "buckets": buckets,
+            "thinnest": [{"ticker": r["ticker"], "dv20": round(r["dv"]), "bps": r["bps"], "modelUSD": round(r["model"], 2),
+                          "bookedUSD": round(r["booked"], 2)} for r in thin],
+            "method": ("shadow only - the ledger is unchanged. booked = the trade's fees (5 bps of the entry notional; a full "
+                       "close books no exit side); flat = 5 bps a side; model = TRAPP2-QUANT's half spread from the 20-day "
+                       "dollar volume (1-15 bps a side) on both sides. Switching the ledger is the owner's call.")}
+
+
+def audit(state, start=START, now_iso=None, earnings=None, dv_now=None):
     """z250: `earnings` - {TICKER: [{date, time, src}]} past and next earnings from the runner (calendar + 8-K Item 2.02);
     the doc keeps them as earningsSeen for the tickers with a closed option stop, so the next audit still has them."""
     now = now_iso or _now()
@@ -478,6 +535,7 @@ def audit(state, start=START, now_iso=None, earnings=None):
     return {"build": BUILD, "asOf": now, "start": start, "bankroll": stored, "ledger": ledger, "counts": counts,
             "findings": out, "corrections": state.get("corrections") or [],
             "earningsSeen": {k: [{"date": d, "time": tm, "src": sc} for d, tm, sc in v] for k, v in sorted(seen.items())},
+            "fillCost": fill_shadow(trades, dv_now),                    # z256: shadow only
             "note": "Every trade in the bot's journal checked against what can be true (pipeline/ledger_audit.py). Errors: a loss "
                     "beyond what the position could lose, an option exit at an impossible value, a stop on a quote the stock "
                     "doesn't explain, a P/L that doesn't follow from its own numbers, a round trip or an open position on a quote "

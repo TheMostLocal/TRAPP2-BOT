@@ -625,6 +625,9 @@ def liquidity_card(u, notional, option=None):
     return {"dv20": round(dv), "pctOfDay": round(100 * notional / dv, 3) if notional else None, "a63": u.get("a63")}
 
 
+DV20_NOW = {}            # z256: ticker -> 20-day dollar volume (USD) from the last apply_market_stats
+
+
 def apply_market_stats(rows, doc=None, now=None):
     """z205: rows (load_universe) in place - u["dv20USD"] (20-session average dollar volume, USD), u["dv20"] (the quote
     currency's), u["a63"] (63-session average volume) on stocks and ETFs (a future's, a currency's or an index's volume x
@@ -662,6 +665,7 @@ def apply_market_stats(rows, doc=None, now=None):
             out["units"] += 1                                # the history's close and today's quote in different units
             continue
         u["dv20"], u["dv20USD"], u["a63"] = dv, dv * fx, _f(e.get("a63"))
+        DV20_NOW[t] = dv * fx                                # z256: for the ledger audit's fill-cost shadow
         out["rows"] += 1
     if out["rows"]:
         thin = sum(1 for u in rows.values() if u.get("dv20USD") is not None and u.get("scan") and u["dv20USD"] < rb.MIN_DV)
@@ -5508,7 +5512,7 @@ def write_ledger_audit(state):
         except Exception as e:                            # noqa: BLE001 - the audit runs without them
             earn = la.seen_earnings(STATE_FILE.parent / "ledger_audit.json")
             log(f"::warning::ledger audit: earnings dates not read ({type(e).__name__}: {e}) - the last file's kept")
-        doc = la.audit(state, STARTING_BANKROLL, now_iso=ts.now_iso(), earnings=earn)
+        doc = la.audit(state, STARTING_BANKROLL, now_iso=ts.now_iso(), earnings=earn, dv_now=DV20_NOW)
         w = la.write(doc, STATE_FILE.parent / "ledger_audit.json")
         for line in la.summary(doc):
             log(line)

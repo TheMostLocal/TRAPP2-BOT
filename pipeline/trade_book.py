@@ -239,6 +239,19 @@ def chain_usable(chain, spot):
         return True
 
 
+def half_spread_bps(dollar_volume, base=2.0):
+    """z256: the modelled half spread a share trade pays on each side, from the name's 20-day dollar volume - the SAME
+    formula as TRAPP2-QUANT quant/backtest.py half_spread_bps (z174): ~2 bps at $200M a day, ~4 at $50M, ~9 at $10M,
+    15 at most, 1 at least; no figure -> the base 2 bps."""
+    try:
+        dv = float(dollar_volume) if dollar_volume else 0.0
+    except (TypeError, ValueError):
+        dv = 0.0
+    if dv <= 0 or dv != dv:
+        return base
+    return max(1.0, min(15.0, base * (2e8 / max(dv, 1e6)) ** 0.5))
+
+
 def two_sided(o):
     """z250: (bid, ask) when the contract has a two-sided market (bid > 0, ask >= bid), else (None, None).
     A 11-09 0950 ET: the Jan-2027 180 call had no bid and an ask near 11.20; TRAPP2-OPTIONS then averaged the missing bid
