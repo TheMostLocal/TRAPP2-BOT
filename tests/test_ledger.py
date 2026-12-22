@@ -153,13 +153,102 @@ def test_audit_catches_the_three_and_the_a_stop():
     st = book(eog(), a_call(), ssnlf_closed(), ssnlf_open(), pbrg())
     doc = la.audit(st, 100000.0, now_iso="2026-12-19T15:00:00Z")
     got = {(x["check"], x["ticker"]) for x in doc["findings"] if x["sev"] == "error"}
-    assert {("exit-impossible", "EOG"), ("loss-beyond-max", "EOG"), ("stop-on-bad-quote", "EOG"), ("stop-on-bad-quote", "A"),
+    assert {("exit-impossible", "EOG"), ("loss-beyond-max", "EOG"), ("stop-on-bad-quote", "EOG"), ("exit-no-bid", "A"),
             ("dead-round-trip", "SSNLF"), ("open-dead-quote", "SSNLF"), ("open-unpriced", "PBRG")} <= got
     assert not any(x["check"] == "bankroll-mismatch" for x in doc["findings"]) and doc["ledger"] == doc["bankroll"]
     assert all(x["id"].startswith("ledger:") and x["title"] and x["fix"] for x in doc["findings"])
-    # with the earnings between the two marks the A stop is a watch (a volatility crush can do it)
-    doc = la.audit(book(a_call(earnings="2026-11-09")), 100000.0, now_iso="2026-12-19T15:00:00Z")
+    # z250: A sold into no bid - one finding, the cause (exit-no-bid), not stop-on-bad-quote as well
+    assert [x["check"] for x in doc["findings"] if x["ticker"] == "A"] == ["exit-no-bid"]
+    # the stop check itself, on an A that did sell at a bid (5.40): earnings between the two quotes -> a watch; none -> error
+    def a_bid(earnings):
+        t = a_call(earnings=earnings)
+        t.update(optionExit=5.4, pnl=-1802.6, realizedPL=-1802.6)
+        return t
+    doc = la.audit(book(a_bid("2026-11-09")), 100000.0, now_iso="2026-12-19T15:00:00Z")
     assert [(x["check"], x["sev"]) for x in doc["findings"] if x["check"].startswith("stop")] == [("stop-after-earnings", "watch")]
+    doc = la.audit(book(a_bid("2026-11-24")), 100000.0, now_iso="2026-12-19T15:00:00Z")
+    assert [(x["check"], x["sev"]) for x in doc["findings"] if x["check"].startswith("stop")] == [("stop-on-bad-quote", "error")]
+
+
+def gme_call():
+    """GME 12-09 (the 12-22 1020 ET report): stopped at 0951 ET the morning after its 12-08 4:36 PM ET results; the trade's
+    calendar said 12-07, the review that stopped it had no date, and the last hold re-used 12-08's chain."""
+    return {"id": "GME-2026-11-11-runner-1794409756-opt", "ticker": "GME", "instrument": "option", "status": "closed",
+            "direction": "long", "optionType": "call", "optionStrike": 26.0, "optionExpiry": "2027-01-15", "optionContracts": 11,
+            "optionPremium": 1.96, "optionIV": 0.4951, "maxLoss": 2156.0, "notional": 2156.0,
+            "entryDate": "2026-11-11", "entryPrice": 25.46, "exitDate": "2026-12-09", "exitPrice": 26.27, "optionExit": 0.86,
+            "pnl": -1224.3, "realizedPL": -1224.3, "returnPct": -56.79, "exitReason": "option-stop",
+            "catalyst": {"type": "earnings", "date": "2026-12-07", "time": ""},
+            "reviews": [{"at": "2026-12-08", "decision": "hold", "price": 25.455, "optionMark": 1.38,
+                         "markSource": "chain 2026-12-08T20:20", "catalyst": {"date": "2026-12-07"}},
+                        {"at": "2026-12-09", "decision": "hold", "price": 24.77, "optionMark": 1.385,
+                         "markSource": "chain 2026-12-08T20:50", "catalyst": {"date": None}},
+                        {"at": "2026-12-09", "decision": "close", "price": 26.27, "optionMark": 0.98,
+                         "markSource": "chain 2026-12-09T14:51", "catalyst": {"date": None}}]}
+
+
+GME_8K = {"GME": [{"date": "2026-12-08", "time": "", "src": "8-K Item 2.02 (0001326380-26-000074)"}]}
+
+
+def test_z250_gme_stop_after_earnings_from_the_8k():
+    # without the runner's dates the audit only has the trade's own estimate (12-07) - outside the two quotes -> error
+    doc = la.audit(book(gme_call()), 100000.0, now_iso="2026-12-22T15:00:00Z")
+    f = [x for x in doc["findings"] if x["ticker"] == "GME"]
+    assert [(x["check"], x["sev"]) for x in f] == [("stop-on-bad-quote", "error")]
+    assert "quote 2026-12-08T20:20" in f[0]["detail"] and f[0]["values"]["earningsKnown"] == ["2026-12-07"]
+    # the mark it is measured from is 12-08's own (stock 25.455), not 12-09's pass on 12-08's chain (24.77)
+    assert abs(f[0]["values"]["stockMove"] - (26.27 / 25.455 - 1)) < 1e-4
+    # with the 8-K Item 2.02 of 12-08: the release fell between 12-08 3:20 PM ET and 12-09 9:51 AM ET -> a watch
+    doc = la.audit(book(gme_call()), 100000.0, now_iso="2026-12-22T15:00:00Z", earnings=GME_8K)
+    f = [x for x in doc["findings"] if x["ticker"] == "GME"]
+    assert [(x["check"], x["sev"]) for x in f] == [("stop-after-earnings", "watch")]
+    assert f[0]["values"]["earnings"] == "2026-12-08" and f[0]["values"]["earningsSrc"].startswith("8-K Item 2.02")
+    assert doc["counts"]["errors"] == 0
+    # the audit file keeps the date (the 8-K list rolls on) and the next audit reads it back
+    assert doc["earningsSeen"] == {"GME": [{"date": "2026-12-08", "time": "", "src": "8-K Item 2.02 (0001326380-26-000074)"}]}
+
+
+def test_z250_earnings_kept_and_merged(tmp_path):
+    out = tmp_path / "ledger_audit.json"
+    doc = la.audit(book(gme_call()), 100000.0, now_iso="2026-12-22T15:00:00Z", earnings=GME_8K)
+    la.write(doc, out)
+    kept = la.seen_earnings(out)
+    assert kept == GME_8K
+    later = la.merge_earnings(kept, {"GME": [{"date": "2026-12-08", "time": "", "src": "calendar (last)"},
+                                             {"date": "2027-03-23", "time": "AMC", "src": "calendar (next)"}]})
+    assert [(e["date"], e["src"][:5]) for e in later["GME"]] == [("2026-12-08", "8-K I"), ("2027-03-23", "calen")]
+    doc2 = la.audit(book(gme_call()), 100000.0, now_iso="2026-12-23T15:00:00Z", earnings=later)
+    assert [x["check"] for x in doc2["findings"] if x["ticker"] == "GME"] == ["stop-after-earnings"]
+    assert la.seen_earnings(tmp_path / "missing.json") == {}
+    # only tickers with a closed option stop are kept
+    assert set(la.audit(book(ssnlf_closed()), 100000.0, earnings=later)["earningsSeen"]) == set()
+
+
+def test_z250_release_windows():
+    from datetime import datetime, timezone
+    a, b = la._release_window("2026-12-08", "AMC")
+    assert (a.hour, b.date().isoformat()) == (21, "2026-12-09")              # 4 PM ET = 21:00 UTC in December
+    a, b = la._release_window("2026-12-08", "BMO")
+    assert (a.hour, b.hour, b.minute) == (5, 14, 30)
+    a, b = la._release_window("2026-07-08", "")
+    assert a.hour == 4                                                        # daylight time: ET is UTC-4
+    assert la._chain_at("chain 2026-12-08T20:20") == datetime(2026, 12, 8, 20, 20, tzinfo=timezone.utc)
+    assert la._chain_at("model (Black-Scholes, entry IV)") is None
+    assert la._stale_chain({"at": "2026-12-09", "markSource": "chain 2026-12-08T20:50"})
+    assert not la._stale_chain({"at": "2026-12-08", "markSource": "chain 2026-12-08T20:50"})
+    assert not la._stale_chain({"at": "2026-12-09", "markSource": "model (Black-Scholes, entry IV)"})
+
+
+def test_z250_exit_no_bid_only_when_exit_is_its_chain_mark():
+    t = a_call()
+    doc = la.audit(book(t), 100000.0, now_iso="2026-12-19T15:00:00Z")
+    f = [x for x in doc["findings"] if x["check"] == "exit-no-bid"][0]
+    assert f["sev"] == "error" and f["values"]["quote"] == "2026-11-09T14:50" and f["values"]["model"] > 10
+    assert "half the ask (~11.20)" in f["detail"]
+    m = a_call(); m["reviews"][-1]["markSource"] = "model (Black-Scholes, entry IV)"
+    assert not any(x["check"] == "exit-no-bid" for x in la.audit(book(m), 100000.0, now_iso=NOW)["findings"])
+    x = a_call(); x["exitReason"] = "expiry"
+    assert not any(x2["check"] == "exit-no-bid" for x2 in la.audit(book(x), 100000.0, now_iso=NOW)["findings"])
 
 
 def test_audit_after_the_corrections_and_what_it_leaves_alone():

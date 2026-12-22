@@ -30,6 +30,19 @@
 #    exit-stale-quote   an option exit priced from a chain fetched on an earlier day than the exit (XOM 11-02 from
 #                       Friday night's chain) - z234's runner no longer does this
 #    stop-after-earnings  as stop-on-bad-quote with an earnings date between the two marks (a volatility crush can do it)
+#  z250 (the 12-22 1020 ET report's two errors, read to the bottom):
+#    exit-no-bid (error)  a single option closed at its own mark from a chain - the runner sells at the bid and falls back
+#                       to the mid only when the chain has no bid, so exit == mark means there was nothing to sell into.
+#                       Until z250 TRAPP2-OPTIONS averaged a missing bid as 0: A 11-09's "5.60" was half an ask near 11.20.
+#                       It replaces stop-on-bad-quote for that trade (one finding, the cause).
+#    the stop check pairs each mark with its own quote: a pass that re-used an earlier day's chain (A 11-09 on Friday
+#    night's chain, GME 12-09 on 12-08's) is skipped for the last same-day mark, whose stock price belongs to its quote;
+#    and earnings are looked for in the WHOLE window between the two quotes' fetch times, from every date known - the
+#    trade's own catalysts (estimates), the runner's calendar (last / next) and each 8-K Item 2.02 (results of operations)
+#    in TRAPP2-ANALYTICS data/sec/<T>.json, kept in the audit file (earningsSeen) so a date isn't lost when the 8-K list
+#    rolls on. GME 12-09 was a stop the morning after its 12-08 4:36 PM ET results (8-K 0001326380-26-000074): the
+#    trade's calendar said 12-07, the review that stopped it had no date, so the audit called a volatility crush a bad
+#    quote. It is a stop-after-earnings (watch) now.
 #  A trade the owner corrected (config/trade_corrections.json - corrections.py) isn't raised for what was corrected; a
 #  busted (void) trade is counted, not checked.
 # ============================================================
@@ -44,7 +57,7 @@ import risk_book as rb       # noqa: E402
 import trade_book as tb      # noqa: E402
 import trade_sync as ts      # noqa: E402
 
-BUILD = "z234"
+BUILD = "z250"
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "bot_training_data.json"
 OUT = ROOT / "data" / "ledger_audit.json"
@@ -130,19 +143,103 @@ def _what(t):
     return f"{t.get('direction') or 'long'} shares"
 
 
+def _chain_at(src):
+    """z250: the UTC fetch time of a review's chain mark ('chain 2026-12-08T20:20') as an aware datetime, else None."""
+    src = str(src or "")
+    if not src.startswith("chain "):
+        return None
+    try:
+        dt = datetime.fromisoformat(src[6:].strip().rstrip(")").replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _stale_chain(r):
+    """z250: the review re-used an earlier day's chain (A 11-09 on Friday night's, GME 12-09 on 12-08's) - its stock price
+    is this pass's, its quote is not."""
+    src = str(r.get("markSource") or "")
+    if not src.startswith("chain "):
+        return False
+    d = tb.chain_day({"asOf": src[6:].strip().rstrip(")")})
+    return bool(d and d < str(r.get("at") or "")[:10])
+
+
 def _prev_mark(t):
-    """The last review before the close that marked the position (a hold), else None."""
+    """The last review before the close that marked the position (a hold), else None. z250: the last one whose quote is
+    its own day's (its stock price belongs to its quote); a mark on an earlier day's chain only when there is no other."""
     rv = [r for r in (t.get("reviews") or []) if isinstance(r, dict)]
     if rv and rv[-1].get("decision") == "close":
         rv = rv[:-1]
+    fallback = None
     for r in reversed(rv):
         if r.get("optionMark") is not None and r.get("price"):
-            return r
-    return None
+            if not _stale_chain(r):
+                return r
+            fallback = fallback or r
+    return fallback
 
 
-def check_option(t, out):
-    """Every closed option trade."""
+ET_OFFSET_FALLBACK = -5
+
+
+def _et(day, hh, mm=0):
+    """An ET wall-clock time on `day` as an aware UTC datetime."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.fromisoformat(f"{str(day)[:10]}T{hh:02d}:{mm:02d}:00").replace(tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc)
+    except Exception:                                    # noqa: BLE001
+        from datetime import timedelta
+        return datetime.fromisoformat(f"{str(day)[:10]}T{hh:02d}:{mm:02d}:00+00:00") - timedelta(hours=ET_OFFSET_FALLBACK)
+
+
+def _release_window(day, time):
+    """z250: when an earnings release on `day` can have come out: BMO 00:00-09:30 ET, AMC 16:00-23:59 ET, unknown the
+    whole day (a filing date or an estimate)."""
+    tm = str(time or "").upper()
+    if tm == "BMO":
+        return _et(day, 0), _et(day, 9, 30)
+    if tm == "AMC":
+        return _et(day, 16), _et(day, 23, 59)
+    return _et(day, 0), _et(day, 23, 59)
+
+
+def earnings_known(t, earnings=None):
+    """z250: every earnings date known for the trade's ticker - [{date, time, src}]: the runner's (calendar last / next,
+    8-K Item 2.02) and the trade's own catalysts (estimates at the time)."""
+    out, seen = [], set()
+
+    def add(d, tm, src):
+        d = str(d or "")[:10]
+        if len(d) == 10 and (d, str(tm or "").upper()) not in seen:
+            seen.add((d, str(tm or "").upper()))
+            out.append({"date": d, "time": str(tm or "").upper(), "src": src})
+    for e in (earnings or {}).get(t.get("ticker")) or []:
+        if isinstance(e, dict):
+            add(e.get("date"), e.get("time"), e.get("src") or "runner")
+    cats = [t.get("catalyst") or {}] + [(r or {}).get("catalyst") or {} for r in (t.get("reviews") or []) if isinstance(r, dict)]
+    for c in cats:
+        if isinstance(c, dict) and c.get("date"):
+            add(c.get("date"), c.get("time"), "the trade's calendar (an estimate then)")
+    return out
+
+
+def earnings_between(t, prev, earnings=None):
+    """z250: the earnings known for this trade whose release window overlaps the time between the previous mark's quote and
+    the stop's quote - [{date, time, src}]."""
+    start = _chain_at(prev.get("markSource")) or _et(prev.get("at"), 9, 30)
+    last = (t.get("reviews") or [{}])[-1] if t.get("reviews") else {}
+    end = _chain_at((last or {}).get("markSource")) or _et(t.get("exitDate"), 16)
+    hits = []
+    for e in earnings_known(t, earnings):
+        a, b = _release_window(e["date"], e["time"])
+        if a <= end and b > start:
+            hits.append(e)
+    return hits
+
+
+def check_option(t, out, earnings=None):
+    """Every closed option trade. z250: `earnings` - {TICKER: [{date, time, src}]} from the runner (calendar + 8-K 2.02)."""
     exit_v, pl, c = _f(t.get("optionExit")), realized(t), t.get("optionContracts") or 0
     width, credit = _f(t.get("optionWidth")), bool(t.get("optionCredit"))
     repriced = _corrected(t, "reprice-exit")
@@ -203,8 +300,25 @@ def check_option(t, out):
                              f"session's quotes (else the model at the live price).",
                              "Check the fill against that day's chain; mark reviewed or correct it (reprice-exit).",
                              chain=src[6:], exitDate=t.get("exitDate")))
+    # z250: closed at its own mark from a chain - no bid to sell into (the runner falls back to the mid without one)
+    no_bid = False
+    if not t.get("optionLegs") and exit_v is not None:
+        lr = (t.get("reviews") or [{}])[-1] if t.get("reviews") else {}
+        lr = lr if (lr or {}).get("decision") == "close" else (t.get("lastReview") or {})
+        mk, msrc = _f((lr or {}).get("optionMark")), str((lr or {}).get("markSource") or "")
+        if msrc.startswith("chain ") and mk is not None and abs(exit_v - mk) < 1e-9 and not reason.startswith("expiry"):
+            no_bid = True
+            ex_txt = f" The model at that day's stock price ({t.get('exitPrice')}) puts the exit at {ex_x:.2f}/sh." if ex_x is not None else ""
+            out.append(_find("exit-no-bid", "error", t, f"{what}: '{reason.split(' (')[0]}' sold at {exit_v:.2f}/sh - its own mark, "
+                                                       f"from a quote with no bid",
+                             f"The runner sells a long option at the bid and uses the mid only when the chain has no bid, so an "
+                             f"exit equal to its mark ({msrc}) means there was no bid to sell into. Until z250 TRAPP2-OPTIONS "
+                             f"averaged a missing bid as 0, so that 'mid' was half the ask (~{2 * exit_v:.2f}): not a price anyone "
+                             f"paid.{ex_txt} From z250 a mark, a stop and an exit need a two-sided quote.",
+                             "Correct it (kind reprice-exit): the model re-prices the exit at that day's stock price.",
+                             exit=exit_v, mark=mk, quote=msrc[6:], model=(round(ex_x, 4) if ex_x is not None else None)))
     # a stop on a quote the stock doesn't explain
-    if reason.startswith(tb.STOP_EXITS):
+    if reason.startswith(tb.STOP_EXITS) and not no_bid:
         prev = _prev_mark(t)
         x_mark = _f(((t.get("reviews") or [{}])[-1] or {}).get("optionMark")) if t.get("reviews") else None
         x_mark = x_mark if x_mark is not None else _f(t.get("optionMark"))
@@ -217,19 +331,31 @@ def check_option(t, out):
             if fav is not None and fav >= 0 and None not in (m0, m1) and scale:
                 excess = (x_mark - _f(prev.get("optionMark"))) - (m1 - m0)
                 if excess < -STOP_GAP * scale:
-                    cat = (prev.get("catalyst") or {}).get("date")
-                    earn = bool(cat and str(prev.get("at"))[:10] <= str(cat)[:10] <= str(t.get("exitDate"))[:10])
+                    hits = earnings_between(t, prev, earnings)
+                    earn = bool(hits)
+                    known = earnings_known(t, earnings)
+                    q0 = str(prev.get("markSource") or "")[6:] or prev.get("at")
+                    last = (t.get("reviews") or [{}])[-1] if t.get("reviews") else {}
+                    q1 = str((last or {}).get("markSource") or "")[6:] or t.get("exitDate")
+                    e_txt = "; ".join(f"{h['date']}{' ' + h['time'] if h['time'] else ''} ({h['src']})" for h in hits)
                     out.append(_find("stop-after-earnings" if earn else "stop-on-bad-quote", "watch" if earn else "error", t,
                                      f"{what}: '{reason.split(' (')[0]}' while the stock moved {fav * 100:+.1f} % its way - the quote "
                                      f"fell {prev.get('optionMark')} -> {x_mark} /sh, the model only {m0:+.2f} -> {m1:+.2f}",
-                                     f"Last mark {prev.get('at')} (stock {p_spot}); the stop {t.get('exitDate')} (stock {x_spot}). "
-                                     + (f"Earnings {cat} fell between the two - a volatility crush can do this; check the chain."
-                                        if earn else "No earnings between them: a quote that falls this far while the stock moves the "
-                                                     "position's way is a bad quote, not a loss. From z234 a stop needs two independent "
-                                                     "quotes."),
-                                     "Correct it (kind reprice-exit) unless the chain that day really was there.",
+                                     f"Last mark {prev.get('at')} (stock {p_spot}, quote {q0}); the stop {t.get('exitDate')} (stock "
+                                     f"{x_spot}, quote {q1}). "
+                                     + (f"Earnings came out between the two quotes - {e_txt}: a volatility crush can do this; the "
+                                        f"model keeps the entry volatility, so it can't. Check the chain; mark reviewed if it held."
+                                        if earn else
+                                        f"No earnings between the two quotes ({len(known)} date(s) known: "
+                                        f"{', '.join(k['date'] for k in known[:4]) or 'none'}): a quote that falls this far while the "
+                                        f"stock moves the position's way is a bad quote, not a loss. From z234 a stop needs two "
+                                        f"independent quotes."),
+                                     ("Mark reviewed if the chain that morning was real (it usually is after earnings)." if earn else
+                                      "Correct it (kind reprice-exit) unless the chain that day really was there."),
                                      stockMove=round(fav, 4), quoteChange=round(x_mark - _f(prev.get("optionMark")), 4),
-                                     modelChange=round(m1 - m0, 4), earnings=cat))
+                                     modelChange=round(m1 - m0, 4), earnings=(hits[0]["date"] if hits else None),
+                                     earningsSrc=(hits[0]["src"] if hits else None),
+                                     earningsKnown=[k["date"] for k in known] or None))
 
 
 def check_shares(t, today, out):
@@ -281,7 +407,9 @@ def check_shares(t, today, out):
                          sessions=held, since=(dead or {}).get("since") if isinstance(dead, dict) else None))
 
 
-def audit(state, start=START, now_iso=None):
+def audit(state, start=START, now_iso=None, earnings=None):
+    """z250: `earnings` - {TICKER: [{date, time, src}]} past and next earnings from the runner (calendar + 8-K Item 2.02);
+    the doc keeps them as earningsSeen for the tickers with a closed option stop, so the next audit still has them."""
     now = now_iso or _now()
     today = _today(now)
     trades = [t for t in (state.get("trades") or []) if isinstance(t, dict)]
@@ -311,7 +439,7 @@ def audit(state, start=START, now_iso=None):
         try:
             if t.get("instrument") == "option":
                 if st == "closed":
-                    check_option(t, out)
+                    check_option(t, out, earnings)
             else:
                 check_shares(t, today, out)
         except Exception as e:                           # noqa: BLE001 - one odd record never stops the audit
@@ -334,13 +462,52 @@ def audit(state, start=START, now_iso=None):
         by[x["check"]] = by.get(x["check"], 0) + 1
     counts.update({"errors": sum(1 for x in out if x["sev"] == "error"), "watch": sum(1 for x in out if x["sev"] == "watch"),
                    "byCheck": by})
+    stopped = sorted({str(t.get("ticker")) for t in trades if t.get("instrument") == "option" and t.get("status") == "closed"
+                      and str(t.get("exitReason") or "").startswith(tb.STOP_EXITS)})
+    seen = {}
+    for k, v in (earnings or {}).items():
+        if k not in stopped or not v:
+            continue
+        rows, have = [], set()
+        for d, tm, sc in sorted({(str(e["date"])[:10], str(e.get("time") or "").upper(), e.get("src") or "")
+                                 for e in v if isinstance(e, dict) and e.get("date")}):
+            if (d, tm) not in have:                      # one row per date: the filing ("8-K ...") sorts before the calendar
+                have.add((d, tm))
+                rows.append((d, tm, sc))
+        seen[k] = rows
     return {"build": BUILD, "asOf": now, "start": start, "bankroll": stored, "ledger": ledger, "counts": counts,
             "findings": out, "corrections": state.get("corrections") or [],
+            "earningsSeen": {k: [{"date": d, "time": tm, "src": sc} for d, tm, sc in v] for k, v in sorted(seen.items())},
             "note": "Every trade in the bot's journal checked against what can be true (pipeline/ledger_audit.py). Errors: a loss "
                     "beyond what the position could lose, an option exit at an impossible value, a stop on a quote the stock "
                     "doesn't explain, a P/L that doesn't follow from its own numbers, a round trip or an open position on a quote "
-                    "nobody trades, a position with no price, a bankroll that isn't the ledger. Watch: an option exit far from the "
-                    "model or priced from an earlier day's chain. Corrections are the owner's (config/trade_corrections.json)."}
+                    "nobody trades, a position with no price, a bankroll that isn't the ledger, an option sold into no bid (z250). "
+                    "Watch: an option exit far from the model or priced from an earlier day's chain, a stop after earnings. "
+                    "Corrections are the owner's (config/trade_corrections.json)."}
+
+
+def seen_earnings(path=OUT):
+    """z250: the earnings dates the last audit file kept (earningsSeen) - {TICKER: [{date, time, src}]}."""
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:                                    # noqa: BLE001
+        return {}
+    es = doc.get("earningsSeen") if isinstance(doc, dict) else None
+    return {k: [e for e in v if isinstance(e, dict)] for k, v in (es or {}).items() if isinstance(v, list)}
+
+
+def merge_earnings(*maps):
+    """z250: {TICKER: [{date, time, src}]} maps merged - one row per (date, time), the first source kept."""
+    out = {}
+    for m in maps:
+        for k, v in (m or {}).items():
+            rows = out.setdefault(k, [])
+            have = {(r["date"], r.get("time") or "") for r in rows}
+            for e in v or []:
+                if isinstance(e, dict) and e.get("date") and (str(e["date"])[:10], str(e.get("time") or "").upper()) not in have:
+                    have.add((str(e["date"])[:10], str(e.get("time") or "").upper()))
+                    rows.append({"date": str(e["date"])[:10], "time": str(e.get("time") or "").upper(), "src": e.get("src") or ""})
+    return out
 
 
 STAMP_H = 20                     # z238: an unchanged audit is re-stamped this often - the Market Wrap calls it stale after 4 days
@@ -378,7 +545,7 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     src = Path(argv[0]) if argv else STATE
     state = json.loads(src.read_text(encoding="utf-8"))
-    doc = audit(state, _f(state.get("startingBankroll")) or START)
+    doc = audit(state, _f(state.get("startingBankroll")) or START, earnings=seen_earnings(OUT))
     w = write(doc, OUT)
     for line in summary(doc):
         print(line)

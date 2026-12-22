@@ -239,9 +239,23 @@ def chain_usable(chain, spot):
         return True
 
 
+def two_sided(o):
+    """z250: (bid, ask) when the contract has a two-sided market (bid > 0, ask >= bid), else (None, None).
+    A 11-09 0950 ET: the Jan-2027 180 call had no bid and an ask near 11.20; TRAPP2-OPTIONS then averaged the missing bid
+    as 0, so its 'mid' read 5.60 - the bot marked the call at 5.60, stopped out at -61 % and booked the exit at 5.60 with
+    no bid to sell into (the exit falls back to the mid when there is no bid). A mark, a stop and an exit now need both
+    sides; without them the model prices the contract (TRAPP2-OPTIONS z250 stores no mid for a one-sided quote either)."""
+    try:
+        bid, ask = float(o.get("bid") or 0), float(o.get("ask") or 0)
+    except (TypeError, ValueError):
+        return None, None
+    return (bid, ask) if (bid > 0 and ask > 0 and ask >= bid) else (None, None)
+
+
 def option_mark(pos, chain, spot, today):
     """(mark per share, bid per share, source). The same contract in the latest chain (mid; bid for
     an exit) - else Black-Scholes at the entry IV - and intrinsic from the expiry date on.
+    z250: only a two-sided quote (two_sided) is a chain mark - the mid is (bid + ask) / 2 and the exit side is the bid.
     z229: a chain quote is used only when it can be real - the chain's spot near the stock's, the mid not below the
     contract's intrinsic value (EOG 12-02: a 145 / 155 call spread marked 0.60 with the stock at 155, worth ~6, closed
     as a -103 % "spread-stop"); otherwise the model prices it."""
@@ -255,11 +269,14 @@ def option_mark(pos, chain, spot, today):
             if str(e.get("expiry"))[:10] != str(exp)[:10]:
                 continue
             for o in e.get("calls" if kind == "call" else "puts") or []:
-                if abs((o.get("strike") or 0) - K) < 1e-6 and (o.get("mid") or 0) > 0:
-                    mid = float(o["mid"])
+                if abs((o.get("strike") or 0) - K) < 1e-6:
+                    bid, ask = two_sided(o)
+                    if bid is None:
+                        break                                 # z250: no bid or no ask - not a market: the model instead
+                    mid = round((bid + ask) / 2.0, 4)
                     if intrinsic is not None and mid < intrinsic - max(0.10, 0.05 * intrinsic):
                         break                                 # below intrinsic: stale / mismatched - the model instead
-                    return mid, float(o.get("bid") or o["mid"]), f"chain {str(chain.get('asOf'))[:16]}"
+                    return mid, bid, f"chain {str(chain.get('asOf'))[:16]}"
     if ed and t0 and spot:
         T = max(1, (ed - t0).days) / 365.0
         p = bs_price(kind, spot, K, T, 0.04, pos.get("optionIV") or 0.4)
