@@ -52,4 +52,6 @@ jobs:
           SUPABASE_SERVICE_KEY:    ${{ secrets.SUPABASE_SERVICE_KEY }}
           LOOP_BUDGET_MIN:         '170'
           GH_TOKEN:                ${{ github.token }}
+          # z239: XTRAPP is key-only - the research read (articles + lexicon) goes through the API once it is private
+          PRIVATE_READ_TOKEN:      ${{ secrets.PRIVATE_READ_TOKEN }}
         run: bash pipeline/bot_loop.sh

@@ -56,6 +56,7 @@ Stdlib only (urllib + json + math). No pip installs.
 import json
 import math
 import os
+import re
 import trade_sync as ts
 import market_hours as mh   # z121: the NYSE regular session (ET) - the only time the bot trades
 import sys
@@ -283,11 +284,31 @@ def log(*a):
     print("[bot_runner]", *a, flush=True)
 
 
+# z239 SR-TOP: XTRAPP and TRAPP2-PORT are key-only (the owner's corrections, theses, portfolio - §1r entry 22) and go
+# private. With the Actions secret PRIVATE_READ_TOKEN (fine-grained, Contents: Read on those two repos) their files come
+# through the GitHub API, so the research read (XTRAPP's articles + lexicon) keeps working once XTRAPP is private;
+# without it, the public raw file as before. The token goes to api.github.com only, only for those two repos, and is
+# never logged. TRAPP2-BOT itself stays public: Bets is public.
+_PRIVATE_REPOS = ("XTRAPP", "TRAPP2-PORT")
+_RAW_RE = re.compile(r"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/(?:refs/heads/)?main/([^?#]+)")
+
+
+def _request(url, headers):
+    tok = (os.environ.get("PRIVATE_READ_TOKEN") or "").strip()
+    m = _RAW_RE.match(url or "")
+    if tok and m and m.group(2) in _PRIVATE_REPOS:
+        h = dict(headers, Authorization=f"Bearer {tok}", Accept="application/vnd.github.raw")
+        h["X-GitHub-Api-Version"] = "2022-11-28"
+        return urllib.request.Request(
+            f"https://api.github.com/repos/{m.group(1)}/{m.group(2)}/contents/{m.group(3)}?ref=main", headers=h)
+    return urllib.request.Request(url, headers=headers)
+
+
 def fetch_json(url, timeout=45):
     if _t21 is not None and _t21.handles(url):      # z210: TRAPP2-1 from its mirror first, GitHub as the fallback
         return _t21.fetch_json(url, timeout=timeout, ua="valuatio-bot-runner", log=log)
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "valuatio-bot-runner"})
+        req = _request(url, {"User-Agent": "valuatio-bot-runner"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
