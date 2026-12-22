@@ -367,21 +367,63 @@ _SUBUNIT = {"USX": ("USD", 0.01), "USd": ("USD", 0.01),
 
 
 FX_ASOF = {"at": None}
+# z251 (build order #23): the official fallback - TRAPP2-ANALYTICS data/fx/official.json, the ECB's euro reference rates
+# (14:15 CET each working day; FRED H.10 as the check). TRAPP2-1's rates.json runs on the owner's computer; with it off,
+# only USD rows were priced (a held foreign position or FX:<CCY> trade had no price). Per currency the NEWER dated rate
+# wins; FX_SRC says which, and a currency priced from the once-a-day fixing is not opened as FX:<CCY> (see
+# add_fx_instruments) - a fixing is a price to mark with, not a quote to trade on.
+FX_OFFICIAL_URL = os.environ.get("RUNNER_FX_OFFICIAL_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/fx/official.json"
+FX_HISTORY_OFFICIAL = f"{RAW}/TRAPP2-ANALYTICS/main/data/fx/history"
+FX_SRC = {}          # CCY -> {"src": "live" | "official", "at": ISO}
 
 
-def load_fx():
-    """USD-per-unit map from TRAPP2-1/data/fx/rates.json (the file the app uses)."""
-    d = fetch_json(FX_URL)
-    rates = (d.get("rates") if isinstance(d, dict) else {}) or {}
-    FX_ASOF["at"] = d.get("updatedAt") if isinstance(d, dict) else None
-    out = {"USD": 1.0}
-    for ccy, v in rates.items():
+def _iso_ts(v):
+    try:
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp()
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def merge_fx(live_doc, official_doc):
+    """z251: {CCY: USD per unit} from TRAPP2-1's rates.json and the official fixing - per currency the newer dated rate
+    (live: the file's updatedAt; official: the rate's fixedAt). Also fills FX_SRC."""
+    def usd_per(v):
         try:
             up = float(v.get("usdPer")) if isinstance(v, dict) else None
         except (TypeError, ValueError):
             up = None
-        if up and up > 0 and math.isfinite(up):
-            out[str(ccy).upper()] = up
+        return up if (up and up > 0 and math.isfinite(up)) else None
+    live = (live_doc.get("rates") if isinstance(live_doc, dict) else None) or {}
+    off = (official_doc.get("rates") if isinstance(official_doc, dict) else None) or {}
+    live_at = live_doc.get("updatedAt") if isinstance(live_doc, dict) else None
+    lt = _iso_ts(live_at)
+    out = {"USD": 1.0}
+    FX_SRC.clear()
+    for ccy in sorted({str(c).upper() for c in list(live) + list(off)}):
+        lv = usd_per(live.get(ccy) if ccy in live else next((v for k, v in live.items() if str(k).upper() == ccy), None))
+        ov_doc = off.get(ccy) if ccy in off else next((v for k, v in off.items() if str(k).upper() == ccy), None)
+        ov = usd_per(ov_doc)
+        ot = _iso_ts((ov_doc or {}).get("fixedAt") or (ov_doc or {}).get("date")) if ov else 0.0
+        if lv and (not ov or lt >= ot):
+            out[ccy] = lv
+            FX_SRC[ccy] = {"src": "live", "at": live_at}
+        elif ov:
+            out[ccy] = ov
+            FX_SRC[ccy] = {"src": "official", "at": (ov_doc or {}).get("fixedAt") or (ov_doc or {}).get("date")}
+    return out
+
+
+def load_fx():
+    """USD-per-unit map from TRAPP2-1/data/fx/rates.json (the file the app uses). z251: and the official ECB fixing
+    (TRAPP2-ANALYTICS data/fx/official.json) - the newer dated rate wins per currency."""
+    d = fetch_json(FX_URL)
+    FX_ASOF["at"] = d.get("updatedAt") if isinstance(d, dict) else None
+    o = fetch_json(FX_OFFICIAL_URL, timeout=30)
+    out = merge_fx(d, o)
+    n_off = sum(1 for v in FX_SRC.values() if v["src"] == "official")
+    if n_off:
+        log(f"FX: {n_off} currenc{'y' if n_off == 1 else 'ies'} from the ECB's official fixing "
+            f"(TRAPP2-1 rates.json {'updated ' + str(FX_ASOF['at']) if FX_ASOF['at'] else 'not read'})")
     return out
 
 
@@ -942,9 +984,12 @@ def add_fx_instruments(rows, fx):
         t = f"FX:{ccy}"
         if not up or t in rows:
             continue
-        rows[t] = {"ticker": t, "price": round(up, 8), "priceLocal": up, "currency": "USD", "fxRate": 1.0, "scan": True,
-                   "asOf": FX_ASOF.get("at"), "assetClass": "fx", "sector": "Currencies", "name": f"{ccy} (USD per {ccy})",
-                   "repo": "TRAPP2-1", "changepct": None, "beta": None}
+        src = FX_SRC.get(ccy) or {"src": "live", "at": FX_ASOF.get("at")}
+        live = src["src"] == "live"                   # z251: a once-a-day official fixing prices a held position only
+        rows[t] = {"ticker": t, "price": round(up, 8), "priceLocal": up, "currency": "USD", "fxRate": 1.0, "scan": live,
+                   "asOf": src.get("at") or FX_ASOF.get("at"), "assetClass": "fx", "sector": "Currencies",
+                   "name": f"{ccy} (USD per {ccy})", "repo": "TRAPP2-1" if live else "TRAPP2-ANALYTICS",
+                   "changepct": None, "beta": None, **({} if live else {"fxSource": "ECB reference rate"})}
         n += 1
     return n
 
@@ -984,6 +1029,23 @@ def _load_history_dated(ticker, repo):
                     closes.append((str(bar.get("date") or "")[:10], 1.0 / c if inv else c))
             if len(closes) >= 30:
                 FX_HISTORY[ticker] = (pair, inv)
+                return closes
+        # z251: TRAPP2-1 has no file (or is out) - the ECB's daily series ({"history": [[date, rate], ...]})
+        for pair, inv in fx_history_source(ccy):
+            data = fetch_json(f"{FX_HISTORY_OFFICIAL}/{pair}.json", timeout=30)
+            rows_ = data.get("history") if isinstance(data, dict) else None
+            if not isinstance(rows_, list) or len(rows_) < 30:
+                continue
+            closes = []
+            for bar in rows_:
+                try:
+                    d_, c = str(bar[0])[:10], float(bar[1])
+                except (TypeError, ValueError, IndexError):
+                    continue
+                if c > 0 and math.isfinite(c):
+                    closes.append((d_, 1.0 / c if inv else c))
+            if len(closes) >= 30:
+                FX_HISTORY[ticker] = (f"ECB {pair}", inv)
                 return closes
         return None
     base = HISTORY_BASE.get(repo)
