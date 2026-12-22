@@ -20,7 +20,7 @@ def spread():
 
 
 def chain(as_of, long_mid, short_mid, spot=150.0):
-    q = lambda k, m: {"strike": k, "mid": m, "bid": round(m * 0.97, 4)}
+    q = lambda k, m: {"strike": k, "mid": m, "bid": round(m * 0.97, 4), "ask": round(m * 1.03, 4)}
     return {"asOf": as_of, "spot": spot, "expiries": [{"expiry": "2027-01-15", "calls": [q(145.0, long_mid), q(155.0, short_mid)], "puts": []}]}
 
 
@@ -74,3 +74,32 @@ def test_a_dead_quote_position_is_frozen(monkeypatch):
     hist = [("2026-12-%02d" % d, 65.209999) for d in (11, 14, 15, 16, 17, 18)]
     pos = run(monkeypatch, st, None, day="2026-12-21", px=65.209999, hist=hist, u_extra={"volume": 0, "volumeAvg": 0})
     assert pos["status"] == "open" and pos["quoteDead"]["since"] == "2026-12-21" and "no volume" in pos["quoteDead"]["why"]
+
+
+def test_z250_audit_earnings_from_the_calendar_and_the_8k(monkeypatch, tmp_path):
+    """The runner hands the audit every earnings date it can find for the tickers with a closed option stop."""
+    import ledger_audit as la
+    st = {"trades": [{"id": "GME-x-opt", "ticker": "GME", "instrument": "option", "status": "closed", "exitReason": "option-stop"},
+                     {"id": "AAPL-x", "ticker": "AAPL", "instrument": "shares", "status": "closed", "exitReason": "stop"},
+                     {"id": "NVDA-x-opt", "ticker": "NVDA", "instrument": "option", "status": "open"}]}
+    monkeypatch.setattr(br, "_CAL", {"GME": {"next": {"date": "2027-03-23", "time": "AMC"}, "last": "2026-12-08"}})
+    monkeypatch.setattr(br, "_SEC_EARN", {})
+    calls = []
+
+    def fake(url, timeout=30):
+        calls.append(url)
+        return {"events": [{"date": "2026-12-15", "form": "8-K", "items": ["8.01", "9.01"], "acc": "a1"},
+                           {"date": "2026-12-08", "form": "8-K", "items": ["2.02", "7.01", "9.01"], "acc": "0001326380-26-000074"},
+                           {"date": "2026-09-09", "form": "8-K", "items": ["2.02"], "acc": "a3"}]}
+    got = br.audit_earnings(st, tmp_path / "ledger_audit.json", fetch=fake)
+    assert list(got) == ["GME"] and len(calls) == 1 and calls[0].endswith("/TRAPP2-ANALYTICS/main/data/sec/GME.json")
+    assert [(e["date"], e["time"], e["src"].split(" (")[0]) for e in got["GME"]] == [
+        ("2026-12-08", "", "calendar"), ("2027-03-23", "AMC", "calendar"), ("2026-09-09", "", "8-K Item 2.02")]
+    br.audit_earnings(st, tmp_path / "ledger_audit.json", fetch=fake)
+    assert len(calls) == 1                                                    # one fetch per ticker per pass
+    # what the last audit kept comes first; a 404 / no file adds nothing
+    (tmp_path / "ledger_audit.json").write_text('{"earningsSeen": {"GME": [{"date": "2026-06-09", "time": "", "src": "8-K Item 2.02 (old)"}]}}')
+    monkeypatch.setattr(br, "_SEC_EARN", {})
+    got = br.audit_earnings(st, tmp_path / "ledger_audit.json", fetch=lambda *a, **k: None)
+    assert [e["date"] for e in got["GME"]] == ["2026-06-09", "2026-12-08", "2027-03-23"]
+    assert la.merge_earnings({}, {}) == {}

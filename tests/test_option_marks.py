@@ -25,7 +25,7 @@ EOG = {"instrument": "option", "optionStructure": "bull_call_debit", "optionType
 
 def chain(spot, quotes, expiry="2027-01-15"):
     return {"spot": spot, "asOf": "2026-12-02T15:00:00Z",
-            "expiries": [{"expiry": expiry, "calls": [{"strike": k, "mid": m, "bid": b} for k, (m, b) in quotes.items()], "puts": []}]}
+            "expiries": [{"expiry": expiry, "calls": [{"strike": k, "mid": m, "bid": b, "ask": round(2 * m - b, 4)} for k, (m, b) in quotes.items()], "puts": []}]}
 
 
 class Marks(unittest.TestCase):
@@ -61,10 +61,30 @@ class Marks(unittest.TestCase):
         self.assertEqual((m, b), (13.0, 12.8))
 
     def test_debit_spread_never_closes_below_zero(self):
-        thin = chain(140.0, {145.0: (0.30, 0.05), 155.0: (0.12, 0.0)})         # far out of the money, wide markets
+        thin = chain(140.0, {145.0: (0.30, 0.05), 155.0: (0.12, 0.02)})        # far out of the money, wide (two-sided) markets
         v, x, src = tb.spread_value(EOG, thin, 140.0, TODAY)
         self.assertTrue(src.startswith("chain"), src)
         self.assertGreaterEqual(x, 0.0)
+        # z250: a leg with no bid isn't a market - that leg (and so the pair) is priced by the model, still never below 0
+        nobid = chain(140.0, {145.0: (0.30, 0.05), 155.0: (0.12, 0.0)})
+        v, x, src = tb.spread_value(EOG, nobid, 140.0, TODAY)
+        self.assertFalse(src.startswith("chain"), src)
+        self.assertGreaterEqual(x, 0.0)
+
+    def test_z250_one_sided_quote_is_not_a_mark(self):
+        """A 11-09 0950 ET: no bid, an ask near 11.20 - the old 'mid' 5.60 set off a -61 % stop and was booked as the exit."""
+        a = {"optionType": "call", "optionStrike": 180.0, "optionExpiry": "2027-01-15", "optionIV": 0.4074, "optionPremium": 14.4}
+        one = {"asOf": "2026-11-09T14:50:00Z", "spot": 176.13,
+               "expiries": [{"expiry": "2027-01-15", "calls": [{"strike": 180.0, "bid": 0.0, "ask": 11.2, "mid": 5.6}], "puts": []}]}
+        m, b, src = tb.option_mark(a, one, 176.13, "2026-11-09")
+        self.assertTrue(src.startswith("model"), src)
+        self.assertGreater(m, 10.0)                                             # the model, not half the ask
+        self.assertEqual(tb.two_sided({"bid": 0, "ask": 11.2}), (None, None))
+        self.assertEqual(tb.two_sided({"bid": 2.7, "ask": 2.6}), (None, None))   # crossed
+        self.assertEqual(tb.two_sided({"bid": 10.9, "ask": 11.3}), (10.9, 11.3))
+        both = {**one, "expiries": [{"expiry": "2027-01-15", "calls": [{"strike": 180.0, "bid": 10.9, "ask": 11.3, "mid": None}], "puts": []}]}
+        m, b, src = tb.option_mark(a, both, 176.13, "2026-11-09")
+        self.assertEqual((m, b, src[:5]), (11.1, 10.9, "chain"))               # the mid from the two sides, sold at the bid
 
     def test_credit_spread_bounds(self):
         bear = {**EOG, "optionStructure": "bear_call_credit", "optionCredit": True, "optionNet": -3.0,

@@ -5402,11 +5402,51 @@ def _write_state(state, msg):
     write_ledger_audit(state)
 
 
+SEC_TICKER_URL = os.environ.get("RUNNER_SEC_TICKER_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/sec/{{}}.json"
+_SEC_EARN = {}           # z250: ticker -> its 8-K Item 2.02 dates (one fetch per ticker per pass)
+
+
+def audit_earnings(state, prev_path=None, fetch=None):
+    """z250: earnings dates for the ledger audit's stop check, for every ticker with a closed option stop: the calendar's
+    last / next (TRAPP2-ANALYTICS data/earnings/calendar.json) and each 8-K Item 2.02 - results of operations - in
+    TRAPP2-ANALYTICS data/sec/<T>.json, merged with what the last audit file kept (earningsSeen: the 8-K list rolls on).
+    GME 12-09: stopped the morning after its 12-08 4:36 PM ET results; the audit had no date and called it a bad quote."""
+    fetch = fetch or fetch_json
+    stopped = sorted({str(t.get("ticker")) for t in (state.get("trades") or []) if isinstance(t, dict)
+                      and t.get("instrument") == "option" and t.get("status") == "closed"
+                      and str(t.get("exitReason") or "").startswith(tb.STOP_EXITS)})
+    if not stopped:
+        return la.seen_earnings(prev_path) if prev_path else {}
+    cal = _CAL or load_catalysts() or {}
+    fresh = {}
+    for tk in stopped:
+        rows = []
+        c = cal.get(tk) or {}
+        if c.get("last"):
+            rows.append({"date": c["last"], "time": "", "src": "calendar (last)"})
+        nx = c.get("next") or {}
+        if nx.get("date"):
+            rows.append({"date": nx["date"], "time": nx.get("time") or "", "src": "calendar (next)"})
+        if tk not in _SEC_EARN:
+            d = fetch(SEC_TICKER_URL.format(tk), timeout=30)
+            _SEC_EARN[tk] = [{"date": e.get("date"), "time": "", "src": f"8-K Item 2.02 ({e.get('acc') or 'no accession'})"}
+                             for e in ((d or {}).get("events") or []) if isinstance(d, dict)
+                             if isinstance(e, dict) and e.get("date") and "2.02" in (e.get("items") or [])]
+        rows += _SEC_EARN[tk]
+        fresh[tk] = rows
+    return la.merge_earnings(la.seen_earnings(prev_path) if prev_path else {}, fresh)
+
+
 def write_ledger_audit(state):
     """z234: every time the journal is written, the whole ledger checked against what can be true -> data/ledger_audit.json
-    (the Market Wrap turns its findings into Review cards). Never fails the pass."""
+    (the Market Wrap turns its findings into Review cards). Never fails the pass. z250: with the earnings dates known."""
     try:
-        doc = la.audit(state, STARTING_BANKROLL, now_iso=ts.now_iso())
+        try:
+            earn = audit_earnings(state, STATE_FILE.parent / "ledger_audit.json")
+        except Exception as e:                            # noqa: BLE001 - the audit runs without them
+            earn = la.seen_earnings(STATE_FILE.parent / "ledger_audit.json")
+            log(f"::warning::ledger audit: earnings dates not read ({type(e).__name__}: {e}) - the last file's kept")
+        doc = la.audit(state, STARTING_BANKROLL, now_iso=ts.now_iso(), earnings=earn)
         w = la.write(doc, STATE_FILE.parent / "ledger_audit.json")
         for line in la.summary(doc):
             log(line)
