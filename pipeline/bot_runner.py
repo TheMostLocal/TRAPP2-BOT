@@ -413,6 +413,36 @@ def merge_fx(live_doc, official_doc):
     return out
 
 
+def fx_log_lines(live_doc, official_doc, src_map, live_at):
+    """z268 (live check #875): which currencies came from the official fixings, and why. Two different things shared one
+    line before - currencies TRAPP2-1's rates.json doesn't carry at all (12-23: ISK and RON from the ECB, LKR from the
+    Fed's H.10, on every pass with the Chromebook up) and currencies whose TRAPP2-1 rate is older than the fixing (the
+    sign that TRAPP2-1 isn't publishing). Each source is named (LKR / TWD are the Fed's, not the ECB's)."""
+    off = (official_doc.get("rates") if isinstance(official_doc, dict) else None) or {}
+
+    def who(c):
+        v = off.get(c) or next((x for k, x in off.items() if str(k).upper() == c), None) or {}
+        s = str(v.get("src") or "")
+        return "ECB" if "ECB" in s else ("Fed H.10" if ("H.10" in s or "FRED" in s) else "official")
+    used = sorted(c for c, v in src_map.items() if v.get("src") == "official")
+    if not used:
+        return []
+    names = lambda cs: ", ".join(f"{c} ({who(c)})" for c in cs)
+    plural = lambda n: "y" if n == 1 else "ies"
+    if not isinstance(live_doc, dict):
+        return [f"FX: {len(used)} currenc{plural(len(used))} from the official fixings - TRAPP2-1's rates.json not read: {names(used)}"]
+    live = {str(k).upper() for k in (live_doc.get("rates") or {})}
+    gap = [c for c in used if c not in live]
+    newer = [c for c in used if c in live]
+    out = []
+    if gap:
+        out.append(f"FX: {len(gap)} currenc{plural(len(gap))} TRAPP2-1's rates.json doesn't carry, from the official fixings: {names(gap)}")
+    if newer:
+        out.append(f"FX: {len(newer)} currenc{plural(len(newer))} from the official fixings because TRAPP2-1's rates.json "
+                   f"({'updated ' + str(live_at) if live_at else 'no date'}) is older - is TRAPP2-1 publishing? {names(newer)}")
+    return out
+
+
 def load_fx():
     """USD-per-unit map from TRAPP2-1/data/fx/rates.json (the file the app uses). z251: and the official ECB fixing
     (TRAPP2-ANALYTICS data/fx/official.json) - the newer dated rate wins per currency."""
@@ -420,10 +450,8 @@ def load_fx():
     FX_ASOF["at"] = d.get("updatedAt") if isinstance(d, dict) else None
     o = fetch_json(FX_OFFICIAL_URL, timeout=30)
     out = merge_fx(d, o)
-    n_off = sum(1 for v in FX_SRC.values() if v["src"] == "official")
-    if n_off:
-        log(f"FX: {n_off} currenc{'y' if n_off == 1 else 'ies'} from the ECB's official fixing "
-            f"(TRAPP2-1 rates.json {'updated ' + str(FX_ASOF['at']) if FX_ASOF['at'] else 'not read'})")
+    for line in fx_log_lines(d, o, FX_SRC, FX_ASOF["at"]):       # z268: what TRAPP2-1 lacks vs where it is behind
+        log(line)
     return out
 
 

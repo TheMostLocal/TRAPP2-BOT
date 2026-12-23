@@ -38,6 +38,29 @@ class FxFallback(unittest.TestCase):
         self.assertEqual(br.merge_fx(None, None), {"USD": 1.0})
         self.assertEqual(br.merge_fx(None, OFF)["EUR"], 1.0449)
 
+    def test_z268_the_log_says_why(self):
+        """Live check #875 (12-23): with the Chromebook up every pass logged 'FX: 3 currencies from the ECB's official fixing'
+        - ISK, RON (ECB) and LKR (the Fed's H.10), which TRAPP2-1's rates.json doesn't carry. The line now says so."""
+        off = {"rates": {"EUR": {"usdPer": 1.0449, "fixedAt": "2026-12-22T13:15:00Z", "src": "ECB euro reference rate (via USD per euro)"},
+                         "ISK": {"usdPer": 0.00786, "fixedAt": "2026-12-22T13:15:00Z", "src": "ECB euro reference rate (via USD per euro)"},
+                         "RON": {"usdPer": 0.1999, "fixedAt": "2026-12-22T13:15:00Z", "src": "ECB euro reference rate (via USD per euro)"},
+                         "LKR": {"usdPer": 0.0030, "fixedAt": "2026-12-18T17:00:00Z", "src": "Federal Reserve H.10 noon rate (FRED DEXSLUS)"}}}
+        live = {"updatedAt": "2026-12-23T12:32:14Z", "rates": {"EUR": {"usdPer": 1.0671}, "JPY": {"usdPer": 0.00618}}}
+        br.merge_fx(live, off)
+        lines = br.fx_log_lines(live, off, br.FX_SRC, live["updatedAt"])
+        self.assertEqual(lines, ["FX: 3 currencies TRAPP2-1's rates.json doesn't carry, from the official fixings: ISK (ECB), LKR (Fed H.10), RON (ECB)"])
+        old = dict(live, updatedAt="2026-12-19T21:00:00Z")            # the local runner off: EUR's fixing is newer
+        br.merge_fx(old, off)
+        lines = br.fx_log_lines(old, off, br.FX_SRC, old["updatedAt"])
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[1], "FX: 1 currency from the official fixings because TRAPP2-1's rates.json (updated 2026-12-19T21:00:00Z) "
+                                   "is older - is TRAPP2-1 publishing? EUR (ECB)")
+        br.merge_fx(None, off)
+        self.assertEqual(br.fx_log_lines(None, off, br.FX_SRC, None),
+                         ["FX: 4 currencies from the official fixings - TRAPP2-1's rates.json not read: EUR (ECB), ISK (ECB), LKR (Fed H.10), RON (ECB)"])
+        br.merge_fx(dict(live, rates={"EUR": {"usdPer": 1.0671}, "ISK": {"usdPer": 0.0079}, "RON": {"usdPer": 0.2}, "LKR": {"usdPer": 0.003}}), off)
+        self.assertEqual(br.fx_log_lines(live, off, br.FX_SRC, live["updatedAt"]), [], "nothing from the fixings - no line")
+
     def test_fx_on_a_fixing_is_priced_not_opened(self):
         old = dict(LIVE, updatedAt="2026-12-19T21:00:00Z")
         fx = br.merge_fx(old, OFF)
