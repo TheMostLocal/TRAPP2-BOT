@@ -50,18 +50,56 @@
 #  counts both. A block only the links cause reads "linked (Business Web): ...". RUNNER_RISK_LINKS=0 turns it off;
 #  RUNNER_RISK_LINK_CONTROL (20) is the stake that makes one business of two. Share classes are one name (GOOG ->
 #  GOOGL, BRK-B -> BRK-A).
+#  z291 (Trading Floor, §1o: VERA owns the limits): every limit below is also in config/risk_limits.json - the same
+#  numbers, as data. Order: a repo Variable (RUNNER_RISK_*) > the file > the default in the code. An unreadable file or
+#  a limit missing from it falls back to the code's default; DD_STEPS can come from the file too. Nothing changes until
+#  someone (Collin, with VERA's case) edits the file.
 # ============================================================
+import json
 import math
 import os
 import re
 from datetime import date, timedelta
+from pathlib import Path
+
+LIMITS_FILE = Path(os.environ.get("RUNNER_RISK_LIMITS_FILE") or Path(__file__).resolve().parent.parent / "config" / "risk_limits.json")
+
+
+def _load_limits(path=None):
+    """{RUNNER_RISK_*: value} and the DD_STEPS from config/risk_limits.json ({}, None when unreadable)."""
+    try:
+        d = json.loads(Path(path or LIMITS_FILE).read_text())
+    except (OSError, ValueError):
+        return {}, None
+    out = {}
+    for k, v in ((d or {}).get("limits") or {}).items():
+        val = v.get("value") if isinstance(v, dict) else v
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            out[str(k)] = float(val)
+    steps = None
+    try:
+        st = [(float(a), float(b)) for a, b in (d or {}).get("DD_STEPS") or []]
+        if st and all(0 < a and 0 < b <= 1 for a, b in st) and [a for a, _ in st] == sorted(a for a, _ in st):
+            steps = tuple(st)
+    except (TypeError, ValueError):
+        steps = None
+    return out, steps
+
+
+_LIMITS, _LIMIT_STEPS = _load_limits()
 
 
 def _envf(name, default):
-    try:
-        return float(os.environ.get(name, default))
-    except (TypeError, ValueError):
-        return float(default)
+    """A Variable (when set and a number) > config/risk_limits.json > the code's default."""
+    v = os.environ.get(name)
+    if v not in (None, ""):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            pass
+    if name in _LIMITS:
+        return _LIMITS[name]
+    return float(default)
 
 
 RISK_PER_TRADE = _envf("RUNNER_RISK_PER_TRADE", 0.40) / 100       # loss at the effective stop, confidence 0.5
@@ -82,7 +120,7 @@ NEW_RISK_PER_DAY = _envf("RUNNER_RISK_NEW_PER_DAY", 2.5) / 100     # sum of new 
 POS_LOSS_CAP = _envf("RUNNER_RISK_POS_LOSS_CAP", 0.75) / 100       # an open position losing more is closed (risk-cap)
 DAY_HALT = _envf("RUNNER_RISK_DAY_HALT", 2.0) / 100                # book down this much on the day -> no new entries
 DD_WINDOW = int(_envf("RUNNER_RISK_DD_WINDOW", 90))                # high-water mark over the last 90 curve points
-DD_STEPS = ((0.04, 1.00), (0.08, 0.70), (0.12, 0.50), (9.99, 0.35))   # drawdown -> scale on new risk
+DD_STEPS = _LIMIT_STEPS or ((0.04, 1.00), (0.08, 0.70), (0.12, 0.50), (9.99, 0.35))   # drawdown -> scale on new risk (z291: the file's)
 MIN_SHORT_PRICE = _envf("RUNNER_RISK_MIN_SHORT_PX", 10)            # no short sales under $10 ...
 MIN_SHORT_CAP = _envf("RUNNER_RISK_MIN_SHORT_CAP", 2e9)            # ... or under a $2B market cap (borrow, squeezes)
 LIQ_PCT = _envf("RUNNER_RISK_LIQ_PCT", 2.0) / 100                  # z205: one position <= 2 % of a day's average dollar volume
