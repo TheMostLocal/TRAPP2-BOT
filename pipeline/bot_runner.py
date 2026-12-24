@@ -75,6 +75,7 @@ import risk_book as rb  # noqa: E402  z186: risk-budgeted sizes, sector / cluste
 import market_tape as mt  # noqa: E402  z202: the market read as known at a session's open (the record of trends)
 import corrections  # noqa: E402  z234: the owner's approved corrections to the journal (append-only, applied once)
 import ledger_audit as la  # noqa: E402  z234: the ledger audit, every time the journal is written
+import floor as fl  # noqa: E402  z291: the Trading Floor (build #10) - desks, the floor overall, the signal registry
 try:
     import t21_mirror as _t21  # noqa: E402  z210: TRAPP2-1's files from the local runner's mirror (the repo is disabled)
 except Exception:              # not committed yet: GitHub only, as before
@@ -5287,6 +5288,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
             "quantSignalsAtEntry": quant_events_card(c["ticker"], today),   # z217: the signal library's live events on the name
             "mgmtAtEntry": management_card(c["ticker"]),        # z228: the management score it was opened on
             "webAtEntry": web_card(c["ticker"]),                # z290: the Business Web on the name - context only, graded
+            "desk": fl.DEFAULT_DESK,                            # z291: the Trading Floor - VAL (the original bot) opened it
         }
         if option and option.get("legs"):
             # z167: a vertical spread - two legs, one expiry; optionNet is the signed entry value per share
@@ -5680,6 +5682,7 @@ def _write_state(state, msg):
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"{msg} · wrote {STATE_FILE}")
     write_ledger_audit(state)
+    write_floor(state)                 # z291: the Trading Floor file, with the journal
 
 
 SEC_TICKER_URL = os.environ.get("RUNNER_SEC_TICKER_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/sec/{{}}.json"
@@ -5715,6 +5718,26 @@ def audit_earnings(state, prev_path=None, fetch=None):
         rows += _SEC_EARN[tk]
         fresh[tk] = rows
     return la.merge_earnings(la.seen_earnings(prev_path) if prev_path else {}, fresh)
+
+
+def write_floor(state):
+    """z291: data/floor/floor.json - the Trading Floor's roster with each desk's book (VAL = this journal), the floor
+    overall, the signal registry, the risk limits' owner. Written with the journal; never fails the pass; changes no
+    decision."""
+    try:
+        roster = fl.load_roster()
+        reg = fl.signal_registry(BASE_WEIGHTS, state.get("learnedWeights") or {}, state.get("signalScores") or [],
+                                 COMPANY_SIGNALS, LONG_TERM_SIGNALS, SWING_SIGNALS, roster)
+        lim = {"file": "config/risk_limits.json", "owner": "VERA", "fromFile": len(getattr(rb, "_LIMITS", {}) or {}),
+               "variablesSet": sorted(k for k in os.environ if k.startswith("RUNNER_RISK_") and os.environ.get(k) not in (None, ""))}
+        doc = fl.floor_doc(state, _trade_pl, lambda t: t.get("notional") or t.get("dollars"), reg, roster, lim, ts.now_iso())
+        w = fl.write(doc, STATE_FILE.parent / "floor" / "floor.json")
+        f = doc["floor"]
+        log(f"trading floor: {sum(1 for m in doc['members'] if m.get('trading'))} of {len(doc['members'])} trading (VAL = this journal) · "
+            f"the floor {f['trades']} trades, {f['open']} open, win rate {f['winRate']}, realized {f['realizedPnl']:,.2f} · "
+            f"{len(reg)} signals in the registry · {'written' if w else 'unchanged'}")
+    except Exception as e:                                # noqa: BLE001
+        log(f"::warning::trading floor file not written ({type(e).__name__}: {e})")
 
 
 def write_ledger_audit(state):
@@ -6060,6 +6083,7 @@ def main():
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"wrote {STATE_FILE}")
     write_ledger_audit(state)          # z238: the session pass writes the journal here - the audit too (z234 hooked _write_state only)
+    write_floor(state)                 # z291: the Trading Floor file, with the journal
 
 
 if __name__ == "__main__":

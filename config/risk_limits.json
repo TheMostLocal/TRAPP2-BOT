@@ -1,0 +1,191 @@
+{
+  "owner": "VERA - the Risk Manager on the Trading Floor (§1o). Changing a limit is Collin's call (§1d: the bot's entry and exit rules are locked).",
+  "note": "z291 - TRAPP2-BOT's risk limits as data, the values the code used until now (so nothing changes). pipeline/risk_book.py reads this file at start: a repo Variable of the same name still wins; a limit missing here, or an unreadable file, falls back to the same number in the code. Values are in the Variable's units: '%' = percent (0.40 = 0.40 % of the book). DD_STEPS: [drawdown below the high-water mark, scale on new risk] in order.",
+  "limits": {
+    "RUNNER_RISK_CLUSTER_CORR": {
+      "value": 0.7,
+      "const": "CLUSTER_CORR",
+      "what": "same-direction names this correlated = one bet"
+    },
+    "RUNNER_RISK_CLUSTER_MAX": {
+      "value": 2,
+      "const": "CLUSTER_MAX",
+      "what": "positions per correlated cluster"
+    },
+    "RUNNER_RISK_DAY_HALT": {
+      "value": 2.0,
+      "const": "DAY_HALT",
+      "unit": "%",
+      "what": "book down this much on the day -> no new entries"
+    },
+    "RUNNER_RISK_DD_WINDOW": {
+      "value": 90,
+      "const": "DD_WINDOW",
+      "what": "high-water mark over the last 90 curve points"
+    },
+    "RUNNER_RISK_DTC_MIN_SO": {
+      "value": 5.0,
+      "const": "DTC_MIN_SO",
+      "unit": "%",
+      "what": "days to cover counts only with 5 %+ of the shares short"
+    },
+    "RUNNER_RISK_GROSS_CAP": {
+      "value": 110,
+      "const": "GROSS_CAP",
+      "unit": "%",
+      "what": "gross shares notional / bankroll"
+    },
+    "RUNNER_RISK_LINKS": {
+      "value": 1,
+      "const": "LINKS_ON",
+      "what": "z214: Business Web links join the cluster check"
+    },
+    "RUNNER_RISK_LINK_CONTROL": {
+      "value": 20,
+      "const": "LINK_CONTROL_PCT",
+      "what": "z214: an owner with this % of a company = one business"
+    },
+    "RUNNER_RISK_LIQ_PCT": {
+      "value": 2.0,
+      "const": "LIQ_PCT",
+      "unit": "%",
+      "what": "z205: one position <= 2 % of a day's average dollar volume"
+    },
+    "RUNNER_RISK_MAX_POS_VOL": {
+      "value": 0.12,
+      "const": "MAX_POS_DAILY_VOL",
+      "unit": "%",
+      "what": "one position's 1-sigma day <= 0.12 % of the book"
+    },
+    "RUNNER_RISK_MAX_SHORT_DTC": {
+      "value": 10.0,
+      "const": "MAX_SHORT_DTC",
+      "what": "... or 10+ days to cover (with DTC_MIN_SO+ short)"
+    },
+    "RUNNER_RISK_MAX_SHORT_SI": {
+      "value": 20.0,
+      "const": "MAX_SHORT_SI",
+      "unit": "%",
+      "what": "z206: no short sale where 20 %+ of the float is short"
+    },
+    "RUNNER_RISK_MAX_SHORT_SO": {
+      "value": 15.0,
+      "const": "MAX_SHORT_SO",
+      "unit": "%",
+      "what": "z207: FINRA - 15 %+ of the shares outstanding short"
+    },
+    "RUNNER_RISK_MIN_DV": {
+      "value": 250000.0,
+      "const": "MIN_DV",
+      "what": "... no new position under $250K traded a day"
+    },
+    "RUNNER_RISK_MIN_SHORT_CAP": {
+      "value": 2000000000.0,
+      "const": "MIN_SHORT_CAP",
+      "what": "... or under a $2B market cap (borrow, squeezes)"
+    },
+    "RUNNER_RISK_MIN_SHORT_DV": {
+      "value": 10000000.0,
+      "const": "MIN_SHORT_DV",
+      "what": "... no short sale under $10M a day"
+    },
+    "RUNNER_RISK_MIN_SHORT_PX": {
+      "value": 10,
+      "const": "MIN_SHORT_PRICE",
+      "what": "no short sales under $10 ..."
+    },
+    "RUNNER_RISK_NET_BETA": {
+      "value": 45,
+      "const": "NET_BETA_CAP[False]",
+      "unit": "%",
+      "what": "|net beta-weighted exposure| / bankroll"
+    },
+    "RUNNER_RISK_NET_BETA_DIALED": {
+      "value": 80,
+      "const": "NET_BETA_CAP[True]",
+      "unit": "%",
+      "what": "... once the regime call is dialed in"
+    },
+    "RUNNER_RISK_NEW_PER_DAY": {
+      "value": 2.5,
+      "const": "NEW_RISK_PER_DAY",
+      "unit": "%",
+      "what": "sum of new trades' risk at the stop, per session"
+    },
+    "RUNNER_RISK_PER_TRADE": {
+      "value": 0.4,
+      "const": "RISK_PER_TRADE",
+      "unit": "%",
+      "what": "loss at the effective stop, confidence 0.5"
+    },
+    "RUNNER_RISK_PER_TRADE_MAX": {
+      "value": 0.6,
+      "const": "RISK_PER_TRADE_MAX",
+      "unit": "%",
+      "what": "... at confidence 1.0"
+    },
+    "RUNNER_RISK_POS_LOSS_CAP": {
+      "value": 0.75,
+      "const": "POS_LOSS_CAP",
+      "unit": "%",
+      "what": "an open position losing more is closed (risk-cap)"
+    },
+    "RUNNER_RISK_SECTOR_CAP": {
+      "value": 15,
+      "const": "SECTOR_CAP",
+      "unit": "%",
+      "what": "one sector's NET <= 15 % of the bankroll"
+    },
+    "RUNNER_RISK_SECTOR_GROSS": {
+      "value": 30,
+      "const": "SECTOR_GROSS_CAP",
+      "unit": "%",
+      "what": "... and its gross (longs + shorts) <= 30 %"
+    },
+    "RUNNER_RISK_SECTOR_NEW": {
+      "value": 2,
+      "const": "SECTOR_NEW_MAX",
+      "what": "new positions per sector per session"
+    },
+    "RUNNER_RISK_SQUEEZE_SHORT_DTC": {
+      "value": 7.0,
+      "const": "SQUEEZE_SHORT_DTC",
+      "what": "... or 7+ days to cover"
+    },
+    "RUNNER_RISK_SQUEEZE_SHORT_SI": {
+      "value": 10.0,
+      "const": "SQUEEZE_SHORT_SI",
+      "unit": "%",
+      "what": "... 10 %+ while shorts are being covered"
+    },
+    "RUNNER_RISK_SQUEEZE_SHORT_SO": {
+      "value": 8.0,
+      "const": "SQUEEZE_SHORT_SO",
+      "unit": "%",
+      "what": "... 8 %+ while shorts are being covered"
+    },
+    "RUNNER_RISK_VOL_STOP_MULT": {
+      "value": 2.5,
+      "const": "VOL_STOP_MULT",
+      "what": "effective stop >= 2.5 daily sigmas (gaps, noise)"
+    }
+  },
+  "DD_STEPS": [
+    [
+      0.04,
+      1.0
+    ],
+    [
+      0.08,
+      0.7
+    ],
+    [
+      0.12,
+      0.5
+    ],
+    [
+      9.99,
+      0.35
+    ]
+  ]
+}

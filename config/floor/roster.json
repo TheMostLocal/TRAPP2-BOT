@@ -1,0 +1,23 @@
+{
+  "note": "z291 - the Virtual Trading Floor's roster (TRAPP2-FIRM ROSTER.md and the blueprint, §1o). Each trader keeps its own book (owner 12-22 1048 ET); the 10th is the floor overall - all the books together, not a trader. VAL is the original bot: the runner's journal is her book. The other eight trade nothing until Collin sets their mandate (ROSTER.md's structured mandate table - horizon, instruments, loss limits, holding period, sizing, shorts, leverage, exits - every cell TBD). 'leans on' is the readiness proposal of 12-18 (which of today's signals each mandate reads first) - a proposal, not a mandate.",
+  "members": [
+    {"id": "VAL", "role": "Rising Star", "desk": "Equities", "mandate": "growth, emerging and underfollowed companies", "trading": true,
+     "book": "the runner's journal (today's bot)", "leansOn": "all of today's signals (the blend)"},
+    {"id": "VANCE", "role": "Institutional Insider", "desk": "Equities", "mandate": "news, earnings, filings, institutional flows - public information only",
+     "trading": false, "leansOn": ["catalyst", "management"]},
+    {"id": "VITO", "role": "High Roller", "desk": "Equities", "mandate": "momentum, speculation, short-term, volatility - inside explicit loss, liquidity and leverage limits",
+     "trading": false, "leansOn": ["trend", "momentum", "pattern"]},
+    {"id": "VAN", "role": "Institutional Veteran", "desk": "Macro & Fixed Income", "mandate": "macro, bonds, ETFs, allocation, capital preservation",
+     "trading": false, "leansOn": ["regimeGrade", "fed", "crossAsset", "credit"]},
+    {"id": "VEX", "role": "Quant Strategist", "desk": "Quant Research", "mandate": "stat arb, factors, model signals - out-of-sample tests, explicit uncertainty",
+     "trading": false, "leansOn": ["quantEvent"]},
+    {"id": "VIO", "role": "Activist Investor", "desk": "Equities", "mandate": "value, governance, special situations",
+     "trading": false, "leansOn": ["fundamentals", "researchGrade", "management"]},
+    {"id": "VON", "role": "Short Seller", "desk": "Equities", "mandate": "forensic accounting, short theses - allegations never stated as fact",
+     "trading": false, "leansOn": ["warning", "credit"]},
+    {"id": "VIK", "role": "Options Specialist", "desk": "Derivatives", "mandate": "options, implied volatility, hedging",
+     "trading": false, "leansOn": ["optionsIV", "optionsMarket"]},
+    {"id": "VERA", "role": "Risk Manager", "desk": "Risk", "mandate": "exposure, limits, stress tests - real authority to pause new exposure, documented",
+     "trading": false, "owns": "config/risk_limits.json (the risk book's limits)", "leansOn": []}
+  ]
+}

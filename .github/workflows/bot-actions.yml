@@ -68,6 +68,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data/bot_training_data.json
           git add -A data/ledger_audit.json 2>/dev/null || true   # z234: the ledger audit, written with the journal
+          git add -A data/floor 2>/dev/null || true             # z291: the Trading Floor file, written with the journal
           git add -A data/app_actions 2>/dev/null || true     # z116: separate - the folder may not exist
           if git diff --staged --quiet; then echo "No state change"; exit 0; fi
           git commit -m "Bot: applied app actions $(date -u +%Y-%m-%dT%H:%M:%SZ)"
