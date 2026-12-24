@@ -11,6 +11,11 @@
 #  Each pass = the same steps the one-shot workflow ran: start from the latest main → runner
 #  (session-gated inside: trades only while the NYSE is open; after the close one review) →
 #  verify → commit the journal (+ app_actions) → Supabase mirror (if configured) → equity point.
+#
+#  z294 (live check #954, 12-24): the runner writes data/floor/floor.json with the journal since z291 (the Trading
+#  Floor), and z291 staged it in bot-runner.yml / bot-actions.yml only - this loop, the path every 30-minute pass takes,
+#  committed the journal without it, so the file never reached GitHub and the app's TRADING FLOOR line could not show.
+#  It is staged here now, in the pass and in the merge-conflict path, like the ledger audit.
 # ============================================================
 set -u
 BUDGET=$(( ${LOOP_BUDGET_MIN:-170} * 60 ))
@@ -33,6 +38,8 @@ push_retry() {
       git add -A data/bot_training_data.json 2>/dev/null || true
       git checkout --ours -- data/ledger_audit.json 2>/dev/null || true   # z234: written with the journal
       git add -A data/ledger_audit.json 2>/dev/null || true
+      git checkout --ours -- data/floor 2>/dev/null || true               # z294: the Trading Floor file, with the journal
+      git add -A data/floor 2>/dev/null || true
       git commit -q --no-edit 2>/dev/null || true
     fi
     sleep $(( i * 3 ))
@@ -48,6 +55,7 @@ one_pass() {
     || { echo "::error::bankroll missing or not numeric - not committing"; git checkout -q -- data 2>/dev/null; return 0; }
   git add -A data/bot_training_data.json                       # z116: one path per git add
   git add -A data/ledger_audit.json 2>/dev/null || true        # z234: the ledger audit, written with every journal write
+  git add -A data/floor 2>/dev/null || true                     # z294: the Trading Floor file (z291), written with the journal
   git add -A data/app_actions/ 2>/dev/null || true
   git add data/corporate_actions.json 2>/dev/null || true      # z166: splits / dividends cache
   if ! git diff --staged --quiet; then
