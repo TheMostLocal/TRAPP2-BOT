@@ -2166,6 +2166,99 @@ def load_links():
     return _LINKS
 
 
+# -------------------------------------------------------------------- z290: the Business Web on every trade (context) ---
+# TRAPP2-ANALYTICS data/web/context.json (web_build, weekdays 09:20 / 18:40 ET): per company, the web in a few numbers -
+# money links and loops, commitments back from companies it funds / one year's revenue, 5%+ holders, 13D filers and one
+# filed in the last 30 days, the largest customer its 10-K names, other 10-Ks naming it as a customer, China / Taiwan
+# revenue (newest 10-Q / 10-K), the share of its stock the books' ETFs hold (N-PORT), supply chains. In the bot:
+#   * every new trade records webAtEntry (that row + the file's as-of; {} = nothing on file) - CONTEXT ONLY: no signal,
+#     size, gate or exit reads it, so §1d's entries and exits are unchanged. The risk book's links (z214) are separate.
+#   * learning_rollups -> state["webScores"]: the closed trades that carry it, split by each condition in WEB_CONDITIONS
+#     (with it vs without: trades, win rate, P/L, mean return) - the evidence a condition needs before Collin gives it
+#     a weight (§1e P5 / P6: "does a propagated signal earn its learned weight").
+# RUNNER_WEB_CONTEXT=0 turns the record off; a file older than RUNNER_WEB_CONTEXT_MAX_AGE_DAYS (7) is recorded as stale.
+WEB_CONTEXT_URL = os.environ.get("RUNNER_WEB_CONTEXT_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/web/context.json"
+WEB_CONTEXT_ON = (os.environ.get("RUNNER_WEB_CONTEXT") or "1").strip().lower() not in ("0", "off", "false", "no")
+WEB_CONTEXT_MAX_AGE_DAYS = _envf("RUNNER_WEB_CONTEXT_MAX_AGE_DAYS", 7)
+_WEBCTX = {"loaded": False, "ok": False, "ctx": {}, "asOf": None, "stale": True}
+WEB_CONDITIONS = (
+    ("loop", "on a money loop", lambda c: (c.get("loops") or 0) > 0),
+    ("d13new", "a 13D filed in the 30 days before", lambda c: bool(c.get("d13new"))),
+    ("d13", "a 13D filer on file", lambda c: (c.get("d13") or 0) > 0),
+    ("held30", "5%+ holders hold 30 % or more", lambda c: (c.get("sum5") or 0) >= 30),
+    ("cust10", "a customer is 10 % or more of revenue", lambda c: isinstance(c.get("cust"), list) and len(c["cust"]) > 2
+                                                             and isinstance(c["cust"][2], (int, float)) and c["cust"][2] >= 10),
+    ("namedBy", "named as a customer in another 10-K", lambda c: (c.get("namedBy") or 0) > 0),
+    ("china20", "China 20 % or more of revenue", lambda c: (c.get("china") or 0) >= 20),
+    ("taiwan10", "Taiwan 10 % or more of revenue", lambda c: (c.get("taiwan") or 0) >= 10),
+    ("etf5", "the books' ETFs hold 5 % or more of it", lambda c: (c.get("etfPct") or 0) >= 5),
+)
+
+
+def load_web_context():
+    """-> _WEBCTX. One read per process. Missing: trades record nothing (None), so they stay out of the grades."""
+    if _WEBCTX["loaded"]:
+        return _WEBCTX
+    _WEBCTX["loaded"] = True
+    if not WEB_CONTEXT_ON:
+        log("Business Web context: off (RUNNER_WEB_CONTEXT = 0)")
+        return _WEBCTX
+    d = fetch_json(WEB_CONTEXT_URL, timeout=30)
+    ctx = (d.get("ctx") or {}) if isinstance(d, dict) else {}
+    if not isinstance(d, dict) or not isinstance(ctx, dict) or not d.get("asOf"):
+        log("Business Web context: none read (TRAPP2-ANALYTICS data/web/context.json) - trades record no webAtEntry")
+        return _WEBCTX
+    age = None
+    try:
+        age = ((NOW_UTC or datetime.now(timezone.utc)).date() - datetime.strptime(str(d["asOf"])[:10], "%Y-%m-%d").date()).days
+    except (TypeError, ValueError):
+        pass
+    _WEBCTX.update(ok=True, ctx={str(k).upper(): v for k, v in ctx.items() if isinstance(v, dict)}, asOf=d.get("asOf"),
+                   stale=(age is None or age > WEB_CONTEXT_MAX_AGE_DAYS))
+    log(f"Business Web context: {len(_WEBCTX['ctx'])} companies as of {d.get('asOf')}"
+        + (f" ({age} day(s) old)" if age is not None else "") + (" - STALE" if _WEBCTX["stale"] else "")
+        + " - recorded on each trade as webAtEntry; context only, nothing decides on it")
+    return _WEBCTX
+
+
+def web_card(tk):
+    """The web as it stood when a trade was opened: the row ({} = nothing on file for the company) + asOf / stale. None
+    when the file wasn't read (or the record is off) - such a trade stays out of the web grades."""
+    w = load_web_context()
+    if not w["ok"]:
+        return None
+    row = dict(w["ctx"].get(str(tk or "").upper()) or {})
+    row["asOf"] = w["asOf"]
+    if w["stale"]:
+        row["stale"] = True
+    return row
+
+
+def web_scores(state):
+    """z290: closed trades that carry webAtEntry, split by each WEB_CONDITIONS condition - with it vs without (trades,
+    win rate, total P/L, mean return % capped at +-TREND_RET_CAP). Conditions no trade had are left out."""
+    rows = []
+    closed = [t for t in trades_list(state) if t.get("status") == "closed" and isinstance(t.get("webAtEntry"), dict)]
+
+    def side(ts_):
+        pls = [_trade_pl(t) for t in ts_]
+        rets = [r for r in (_ret_pct(t, TREND_RET_CAP) for t in ts_) if r is not None]
+        dec = sum(1 for p in pls if p != 0)
+        return {"trades": len(ts_), "winRate": round(sum(1 for p in pls if p > 0) / dec, 3) if dec else None,
+                "totalPnl": round(sum(pls), 2), "avgReturnPct": round(sum(rets) / len(rets), 3) if rets else None}
+    for key, label, fn in WEB_CONDITIONS:
+        yes, no = [], []
+        for t in closed:
+            try:
+                (yes if fn(t["webAtEntry"]) else no).append(t)
+            except Exception:
+                no.append(t)
+        if yes:
+            rows.append({"condition": key, "label": label, "with": side(yes), "without": side(no),
+                         "enough": len(yes) >= 20 and len(no) >= 20})
+    return {"closedWithContext": len(closed), "conditions": rows}
+
+
 # ------------------------------------------------------------------------------------- z228: the management score ---
 # TRAPP2-ANALYTICS data/sec/management/index.json (pipeline/management_score.py, after each SEC run): {T: [score, label,
 # evidence]}, 0-100 from the filings - 8-K 5.02 turnover (24 months), conduct (a 5.02 citing cause / investigation, 4.02
@@ -4035,9 +4128,18 @@ def learning_rollups(state, universe=None):
     state["styleScores"] = sorted(({"style": k, "trades": s["trades"],
                                     "winRate": round(s["wins"] / (s["wins"] + s["losses"]), 3) if (s["wins"] + s["losses"]) else None,
                                     "totalPnl": round(s["pnl"], 2)} for k, s in sty.items()), key=lambda x: -x["totalPnl"])
+    state["webScores"] = web_scores(state)                  # z290: the web's conditions, graded on closed trades
 
 
 def log_learning(state):
+    ws = state.get("webScores") or {}                       # z290
+    if ws.get("closedWithContext"):
+        log("web context grades: " + str(ws["closedWithContext"]) + " closed trades carry webAtEntry · "
+            + (" · ".join(f"{r['condition']} {r['with']['trades']} (win {r['with']['winRate']} vs {r['without']['winRate']})"
+                          + ("" if r["enough"] else "*") for r in ws.get("conditions") or []) or "no condition met yet")
+            + " (* fewer than 20 a side: too few to say)")
+    else:
+        log("web context grades: none yet - no closed trade carries webAtEntry (z290 records it from new trades on)")
     lr = state.get("learning") or {}
     if not lr:
         return
@@ -5184,6 +5286,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
             "trendsAtEntry": trend_card(),                      # z201: the market read (sell-off, S&P run, breadth) that day
             "quantSignalsAtEntry": quant_events_card(c["ticker"], today),   # z217: the signal library's live events on the name
             "mgmtAtEntry": management_card(c["ticker"]),        # z228: the management score it was opened on
+            "webAtEntry": web_card(c["ticker"]),                # z290: the Business Web on the name - context only, graded
         }
         if option and option.get("legs"):
             # z167: a vertical spread - two legs, one expiry; optionNet is the signed entry value per share
@@ -5856,6 +5959,10 @@ def main():
         load_trends()                                   # z201: today's trends - the market read: size, context
     except Exception as e:
         log(f"today's trends unavailable ({type(e).__name__}: {e}) - trades run without them")
+    try:
+        load_web_context()                              # z290: the Business Web on each trade - context only, graded
+    except Exception as e:
+        log(f"Business Web context unavailable ({type(e).__name__}: {e}) - trades record none")
     try:                                                # z202: the record decides the trim (and is logged every pass)
         _TREND["evidence"] = trend_evidence(state)
         ev = _TREND["evidence"]
