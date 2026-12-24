@@ -4,7 +4,7 @@
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:05+00:00"
+   "fetchedAt": "2026-12-24T12:35:05+00:00"
   },
   "CCJ": {
    "splits": [],
@@ -15,7 +15,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:05+00:00"
+   "fetchedAt": "2026-12-24T12:35:05+00:00"
   },
   "UPS": {
    "splits": [],
@@ -38,13 +38,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:06+00:00"
+   "fetchedAt": "2026-12-24T12:35:05+00:00"
   },
   "BZFD": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:06+00:00"
+   "fetchedAt": "2026-12-24T12:35:06+00:00"
   },
   "NOC": {
    "splits": [],
@@ -67,7 +67,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:06+00:00"
+   "fetchedAt": "2026-12-24T12:35:06+00:00"
   },
   "PEG": {
    "splits": [],
@@ -90,19 +90,19 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:06+00:00"
+   "fetchedAt": "2026-12-24T12:35:06+00:00"
   },
   "ZF=F": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:06+00:00"
+   "fetchedAt": "2026-12-24T12:35:06+00:00"
   },
   "FSLR": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:07+00:00"
+   "fetchedAt": "2026-12-24T12:35:06+00:00"
   },
   "SBLK": {
    "splits": [],
@@ -125,19 +125,19 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:07+00:00"
+   "fetchedAt": "2026-12-24T12:35:06+00:00"
   },
   "EU": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:07+00:00"
+   "fetchedAt": "2026-12-24T12:35:07+00:00"
   },
   "AAL": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:07+00:00"
+   "fetchedAt": "2026-12-24T12:35:07+00:00"
   },
   "UMC": {
    "splits": [],
@@ -148,7 +148,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:07+00:00"
+   "fetchedAt": "2026-12-24T12:35:07+00:00"
   },
   "DELL": {
    "splits": [],
@@ -171,7 +171,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:08+00:00"
+   "fetchedAt": "2026-12-24T12:35:07+00:00"
   },
   "TOELY": {
    "splits": [
@@ -188,7 +188,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:08+00:00"
+   "fetchedAt": "2026-12-24T12:35:08+00:00"
   },
   "000660.KS": {
    "splits": [],
@@ -211,7 +211,7 @@
     }
    ],
    "currency": "KRW",
-   "fetchedAt": "2026-12-23T12:35:08+00:00"
+   "fetchedAt": "2026-12-24T12:35:08+00:00"
   },
   "000725.SZ": {
    "splits": [],
@@ -222,7 +222,7 @@
     }
    ],
    "currency": "CNY",
-   "fetchedAt": "2026-12-23T12:35:08+00:00"
+   "fetchedAt": "2026-12-24T12:35:08+00:00"
   },
   "MU": {
    "splits": [],
@@ -245,13 +245,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:09+00:00"
+   "fetchedAt": "2026-12-24T12:35:08+00:00"
   },
   "ARM": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:09+00:00"
+   "fetchedAt": "2026-12-24T12:35:08+00:00"
   },
   "BCAB": {
    "splits": [
@@ -263,19 +263,19 @@
    ],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:09+00:00"
+   "fetchedAt": "2026-12-24T12:35:09+00:00"
   },
   "ZR=F": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:09+00:00"
+   "fetchedAt": "2026-12-24T12:35:09+00:00"
   },
   "INDO": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:09+00:00"
+   "fetchedAt": "2026-12-24T12:35:09+00:00"
   },
   "3231.TW": {
    "splits": [],
@@ -286,7 +286,7 @@
     }
    ],
    "currency": "TWD",
-   "fetchedAt": "2026-12-23T12:35:09+00:00"
+   "fetchedAt": "2026-12-24T12:35:09+00:00"
   },
   "TSM": {
    "splits": [],
@@ -309,7 +309,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:10+00:00"
+   "fetchedAt": "2026-12-24T12:35:09+00:00"
   },
   "LNVGY": {
    "splits": [],
@@ -320,7 +320,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:10+00:00"
+   "fetchedAt": "2026-12-24T12:35:09+00:00"
   },
   "OXY": {
    "splits": [],
@@ -343,7 +343,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:10+00:00"
+   "fetchedAt": "2026-12-24T12:35:10+00:00"
   },
   "PARA": {
    "splits": [
@@ -365,7 +365,7 @@
    ],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:10+00:00"
+   "fetchedAt": "2026-12-24T12:35:10+00:00"
   },
   "SOS": {
    "splits": [
@@ -377,7 +377,7 @@
    ],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:11+00:00"
+   "fetchedAt": "2026-12-24T12:35:10+00:00"
   },
   "MPC": {
    "splits": [],
@@ -400,7 +400,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:11+00:00"
+   "fetchedAt": "2026-12-24T12:35:10+00:00"
   },
   "VLO": {
    "splits": [],
@@ -423,7 +423,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:11+00:00"
+   "fetchedAt": "2026-12-24T12:35:10+00:00"
   },
   "PSX": {
    "splits": [],
@@ -446,7 +446,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:11+00:00"
+   "fetchedAt": "2026-12-24T12:35:11+00:00"
   },
   "SHEL": {
    "splits": [],
@@ -469,7 +469,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:12+00:00"
+   "fetchedAt": "2026-12-24T12:35:11+00:00"
   },
   "EOG": {
    "splits": [],
@@ -492,7 +492,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:12+00:00"
+   "fetchedAt": "2026-12-24T12:35:11+00:00"
   },
   "ACN": {
    "splits": [],
@@ -511,7 +511,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:12+00:00"
+   "fetchedAt": "2026-12-24T12:35:11+00:00"
   },
   "COP": {
    "splits": [],
@@ -534,7 +534,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:12+00:00"
+   "fetchedAt": "2026-12-24T12:35:12+00:00"
   },
   "NEM": {
    "splits": [],
@@ -557,7 +557,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:13+00:00"
+   "fetchedAt": "2026-12-24T12:35:12+00:00"
   },
   "CVX": {
    "splits": [],
@@ -580,7 +580,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:13+00:00"
+   "fetchedAt": "2026-12-24T12:35:12+00:00"
   },
   "META": {
    "splits": [],
@@ -603,19 +603,19 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:13+00:00"
+   "fetchedAt": "2026-12-24T12:35:12+00:00"
   },
   "SHOP": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:13+00:00"
+   "fetchedAt": "2026-12-24T12:35:12+00:00"
   },
   "PLTR": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:14+00:00"
+   "fetchedAt": "2026-12-24T12:35:13+00:00"
   },
   "MSFT": {
    "splits": [],
@@ -638,66 +638,66 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:14+00:00"
+   "fetchedAt": "2026-12-24T12:35:13+00:00"
   },
   "SSNLF": {
    "splits": [],
    "dividends": [
     {
      "exDate": "2025-12-29",
-     "amount": 0.422773
+     "amount": 0.424043
     },
     {
      "exDate": "2026-03-30",
-     "amount": 0.277865
+     "amount": 0.2787
     },
     {
      "exDate": "2026-06-29",
-     "amount": 0.279359
+     "amount": 0.280198
     },
     {
      "exDate": "2026-09-29",
-     "amount": 3.436711
+     "amount": 3.447036
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:14+00:00"
+   "fetchedAt": "2026-12-24T12:35:13+00:00"
   },
   "GME": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:14+00:00"
+   "fetchedAt": "2026-12-24T12:35:13+00:00"
   },
   "TEAM": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:14+00:00"
+   "fetchedAt": "2026-12-24T12:35:13+00:00"
   },
   "GOGO": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:15+00:00"
+   "fetchedAt": "2026-12-24T12:35:14+00:00"
   },
   "TTWO": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:15+00:00"
+   "fetchedAt": "2026-12-24T12:35:14+00:00"
   },
   "SPHR": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:15+00:00"
+   "fetchedAt": "2026-12-24T12:35:14+00:00"
   },
   "ALXO": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:15+00:00"
+   "fetchedAt": "2026-12-24T12:35:14+00:00"
   },
   "XOM": {
    "splits": [],
@@ -720,7 +720,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:16+00:00"
+   "fetchedAt": "2026-12-24T12:35:14+00:00"
   },
   "BP": {
    "splits": [],
@@ -743,7 +743,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:16+00:00"
+   "fetchedAt": "2026-12-24T12:35:15+00:00"
   },
   "DVN": {
    "splits": [],
@@ -766,7 +766,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:16+00:00"
+   "fetchedAt": "2026-12-24T12:35:15+00:00"
   },
   "AMGN": {
    "splits": [],
@@ -789,13 +789,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:16+00:00"
+   "fetchedAt": "2026-12-24T12:35:15+00:00"
   },
   "ESTC": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:17+00:00"
+   "fetchedAt": "2026-12-24T12:35:15+00:00"
   },
   "OKE": {
    "splits": [],
@@ -818,7 +818,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:17+00:00"
+   "fetchedAt": "2026-12-24T12:35:16+00:00"
   },
   "NVDA": {
    "splits": [],
@@ -841,19 +841,19 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:17+00:00"
+   "fetchedAt": "2026-12-24T12:35:16+00:00"
   },
   "PBRG": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:17+00:00"
+   "fetchedAt": "2026-12-24T12:35:16+00:00"
   },
   "BWET": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:17+00:00"
+   "fetchedAt": "2026-12-24T12:35:16+00:00"
   },
   "A": {
    "splits": [],
@@ -876,7 +876,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:18+00:00"
+   "fetchedAt": "2026-12-24T12:35:16+00:00"
   },
   "PFE": {
    "splits": [],
@@ -899,7 +899,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:18+00:00"
+   "fetchedAt": "2026-12-24T12:35:17+00:00"
   },
   "LLY": {
    "splits": [],
@@ -922,7 +922,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:18+00:00"
+   "fetchedAt": "2026-12-24T12:35:17+00:00"
   },
   "REGN": {
    "splits": [],
@@ -945,13 +945,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:18+00:00"
+   "fetchedAt": "2026-12-24T12:35:17+00:00"
   },
   "VRTX": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:19+00:00"
+   "fetchedAt": "2026-12-24T12:35:17+00:00"
   },
   "NUE": {
    "splits": [],
@@ -974,7 +974,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:19+00:00"
+   "fetchedAt": "2026-12-24T12:35:17+00:00"
   },
   "SQQQ": {
    "splits": [],
@@ -994,10 +994,14 @@
     {
      "exDate": "2026-09-23",
      "amount": 0.473
+    },
+    {
+     "exDate": "2026-12-23",
+     "amount": 0.713
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:19+00:00"
+   "fetchedAt": "2026-12-24T12:35:18+00:00"
   },
   "ZSL": {
    "splits": [
@@ -1009,7 +1013,7 @@
    ],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:19+00:00"
+   "fetchedAt": "2026-12-24T12:35:18+00:00"
   },
   "AZN": {
    "splits": [
@@ -1026,13 +1030,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:20+00:00"
+   "fetchedAt": "2026-12-24T12:35:18+00:00"
   },
   "IDXX": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:20+00:00"
+   "fetchedAt": "2026-12-24T12:35:18+00:00"
   },
   "NDAQ": {
    "splits": [],
@@ -1055,7 +1059,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:20+00:00"
+   "fetchedAt": "2026-12-24T12:35:18+00:00"
   },
   "DIS": {
    "splits": [],
@@ -1070,7 +1074,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:20+00:00"
+   "fetchedAt": "2026-12-24T12:35:19+00:00"
   },
   "SPXS": {
    "splits": [],
@@ -1093,7 +1097,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:20+00:00"
+   "fetchedAt": "2026-12-24T12:35:19+00:00"
   },
   "PG": {
    "splits": [],
@@ -1116,7 +1120,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:21+00:00"
+   "fetchedAt": "2026-12-24T12:35:19+00:00"
   },
   "CBOE": {
    "splits": [],
@@ -1139,7 +1143,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:21+00:00"
+   "fetchedAt": "2026-12-24T12:35:19+00:00"
   },
   "IPAR": {
    "splits": [],
@@ -1162,7 +1166,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:21+00:00"
+   "fetchedAt": "2026-12-24T12:35:19+00:00"
   },
   "PPG": {
    "splits": [],
@@ -1185,13 +1189,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:21+00:00"
+   "fetchedAt": "2026-12-24T12:35:20+00:00"
   },
   "BRK-B": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:22+00:00"
+   "fetchedAt": "2026-12-24T12:35:20+00:00"
   },
   "KO": {
    "splits": [],
@@ -1214,13 +1218,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:22+00:00"
+   "fetchedAt": "2026-12-24T12:35:20+00:00"
   },
   "EW": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:22+00:00"
+   "fetchedAt": "2026-12-24T12:35:20+00:00"
   },
   "JPM": {
    "splits": [],
@@ -1243,7 +1247,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:22+00:00"
+   "fetchedAt": "2026-12-24T12:35:21+00:00"
   },
   "SOXL": {
    "splits": [],
@@ -1254,49 +1258,49 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:21+00:00"
   },
   "WGMI": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:21+00:00"
   },
   "TAN": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:21+00:00"
   },
   "BEAM": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:21+00:00"
   },
   "GLD": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "CC=F": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "HO=F": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "STETH-USD": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:23+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "VALE": {
    "splits": [],
@@ -1307,13 +1311,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "COIN": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "MOS": {
    "splits": [],
@@ -1336,13 +1340,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "GC=F": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:22+00:00"
   },
   "EWZ": {
    "splits": [],
@@ -1361,31 +1365,31 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "BNB-USD": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "XRP-USD": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "DOGE-USD": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:24+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "BA": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:25+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "SH": {
    "splits": [],
@@ -1405,52 +1409,56 @@
     {
      "exDate": "2026-09-23",
      "amount": 0.296
+    },
+    {
+     "exDate": "2026-12-23",
+     "amount": 0.326
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:25+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "INTC": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:25+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "ENPH": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:25+00:00"
+   "fetchedAt": "2026-12-24T12:35:23+00:00"
   },
   "TEM": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:26+00:00"
+   "fetchedAt": "2026-12-24T12:35:24+00:00"
   },
   "FIG": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:26+00:00"
+   "fetchedAt": "2026-12-24T12:35:24+00:00"
   },
   "NOW": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:26+00:00"
+   "fetchedAt": "2026-12-24T12:35:24+00:00"
   },
   "SNOW": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:26+00:00"
+   "fetchedAt": "2026-12-24T12:35:24+00:00"
   },
   "PDD": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:27+00:00"
+   "fetchedAt": "2026-12-24T12:35:24+00:00"
   },
   "TSLL": {
    "splits": [],
@@ -1473,13 +1481,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:27+00:00"
+   "fetchedAt": "2026-12-24T12:35:25+00:00"
   },
   "SPOT": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:27+00:00"
+   "fetchedAt": "2026-12-24T12:35:25+00:00"
   },
   "POOL": {
    "splits": [],
@@ -1502,7 +1510,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:27+00:00"
+   "fetchedAt": "2026-12-24T12:35:25+00:00"
   },
   "STZ": {
    "splits": [],
@@ -1525,7 +1533,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:28+00:00"
+   "fetchedAt": "2026-12-24T12:35:25+00:00"
   },
   "BUG": {
    "splits": [],
@@ -1536,7 +1544,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:28+00:00"
+   "fetchedAt": "2026-12-24T12:35:25+00:00"
   },
   "IBB": {
    "splits": [],
@@ -1559,13 +1567,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:28+00:00"
+   "fetchedAt": "2026-12-24T12:35:26+00:00"
   },
   "QLYS": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:28+00:00"
+   "fetchedAt": "2026-12-24T12:35:26+00:00"
   },
   "YUM": {
    "splits": [],
@@ -1588,7 +1596,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:28+00:00"
+   "fetchedAt": "2026-12-24T12:35:26+00:00"
   },
   "EXPD": {
    "splits": [],
@@ -1603,7 +1611,7 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:29+00:00"
+   "fetchedAt": "2026-12-24T12:35:26+00:00"
   },
   "JETS": {
    "splits": [],
@@ -1614,13 +1622,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:29+00:00"
+   "fetchedAt": "2026-12-24T12:35:26+00:00"
   },
   "AI": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:29+00:00"
+   "fetchedAt": "2026-12-24T12:35:27+00:00"
   },
   "HEI": {
    "splits": [],
@@ -1635,13 +1643,13 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:29+00:00"
+   "fetchedAt": "2026-12-24T12:35:27+00:00"
   },
   "LCID": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:30+00:00"
+   "fetchedAt": "2026-12-24T12:35:27+00:00"
   },
   "ETHA": {
    "splits": [
@@ -1653,25 +1661,25 @@
    ],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:30+00:00"
+   "fetchedAt": "2026-12-24T12:35:27+00:00"
   },
   "STLA": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:30+00:00"
+   "fetchedAt": "2026-12-24T12:35:27+00:00"
   },
   "ZW=F": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:30+00:00"
+   "fetchedAt": "2026-12-24T12:35:27+00:00"
   },
   "DJT": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:30+00:00"
+   "fetchedAt": "2026-12-24T12:35:27+00:00"
   },
   "MCHI": {
    "splits": [],
@@ -1686,31 +1694,26 @@
     }
    ],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:30+00:00"
+   "fetchedAt": "2026-12-24T12:35:28+00:00"
   },
   "CT=F": {
    "splits": [],
    "dividends": [],
    "currency": null,
-   "fetchedAt": "2026-12-23T12:35:30+00:00"
+   "fetchedAt": "2026-12-24T12:35:28+00:00"
   },
   "UUP": {
    "splits": [],
-   "dividends": [
-    {
-     "exDate": "2025-12-22",
-     "amount": 0.927
-    }
-   ],
+   "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:31+00:00"
+   "fetchedAt": "2026-12-24T12:35:28+00:00"
   },
   "CSIQ": {
    "splits": [],
    "dividends": [],
    "currency": "USD",
-   "fetchedAt": "2026-12-23T12:35:31+00:00"
+   "fetchedAt": "2026-12-24T12:35:28+00:00"
   }
  },
- "asOf": "2026-12-23T12:35:31+00:00"
+ "asOf": "2026-12-24T12:35:28+00:00"
 }
