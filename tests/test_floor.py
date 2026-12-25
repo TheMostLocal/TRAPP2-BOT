@@ -97,6 +97,21 @@ class FloorFile(unittest.TestCase):
         for wf in ("bot-runner.yml", "bot-actions.yml"):
             self.assertIn("git add -A data/floor", (ROOT / ".github" / "workflows" / wf).read_text())
 
+    def test_every_journal_commit_stages_the_floor_file(self):
+        """z294 (live check #954): the 30-minute loop (pipeline/bot_loop.sh) committed the journal without
+        data/floor/floor.json - z291 staged it in the two workflows only. Every place that runs the runner and stages the
+        journal stages the floor file as often (each commit and each merge-conflict path)."""
+        import re
+        places = sorted(ROOT.glob(".github/workflows/*.yml")) + sorted(ROOT.glob("pipeline/*.sh"))
+        runs = [p for p in places if re.search(r"^(?!\s*#).*\bpipeline/bot_runner\.py\b", p.read_text(), re.M)]
+        self.assertTrue({"bot-runner.yml", "bot-actions.yml", "bot_loop.sh"} <= {p.name for p in runs}, runs)
+        for p in runs:
+            live = [ln for ln in p.read_text().splitlines() if not ln.lstrip().startswith("#")]
+            journal = sum("git add -A data/bot_training_data.json" in ln for ln in live)
+            floor = sum("git add -A data/floor" in ln for ln in live)
+            self.assertGreater(journal, 0, p.name)
+            self.assertEqual(floor, journal, f"{p.name}: the journal is staged {journal}x, the floor file {floor}x")
+
 
 class Limits(unittest.TestCase):
     def test_file_equals_the_code_defaults(self):
