@@ -5738,6 +5738,27 @@ def write_floor(state):
             f"{len(reg)} signals in the registry · {'written' if w else 'unchanged'}")
     except Exception as e:                                # noqa: BLE001
         log(f"::warning::trading floor file not written ({type(e).__name__}: {e})")
+    write_decisions(state)
+
+
+def write_decisions(state):
+    """z295 (§1o chip 4): data/floor/decisions.json - the decision log, one record per trade kept as first written, a
+    closed trade's review against the market (TRAPP2-1's SPY and sector ETF histories) added once. Written with the
+    journal; never fails the pass; changes no decision."""
+    try:
+        path = STATE_FILE.parent / "floor" / "decisions.json"
+        try:
+            prev = json.loads(path.read_text())
+        except (OSError, ValueError):
+            prev = None
+        doc, n = fl.decisions_doc(state, prev, lambda tk: load_history_dated(tk, "TRAPP2-1"), ts.now_iso(),
+                                  lambda t: SECTOR_TO_ETF.get(t.get("sector")), _trade_pl)
+        w = fl.write(doc, path)
+        c = doc["counts"]
+        log(f"decision log: {c['records']} records ({n['new']} new this pass, {c['atEntry']} written at entry) · "
+            f"{c['withReview']} closed trades reviewed against the market ({n['reviewed']} this pass) · {'written' if w else 'unchanged'}")
+    except Exception as e:                                # noqa: BLE001
+        log(f"::warning::decision log not written ({type(e).__name__}: {e})")
 
 
 def write_ledger_audit(state):

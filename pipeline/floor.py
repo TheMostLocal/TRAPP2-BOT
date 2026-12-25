@@ -13,9 +13,22 @@
 #      long-term or swing, how often it leaned the trade's way and won, and which trader the 12-18 proposal says leans
 #      on it (the mandate table's raw material)
 #    * floor_doc() -> data/floor/floor.json (written with the journal; the Bets tab's Trading Floor card reads it)
+#  z295 - chip (4), THE DECISION LOG (the blueprint's decision history, §10): decisions_doc() -> data/floor/decisions.json,
+#  one record per trade - its desk, the thesis in the bot's own words, the evidence (each signal at entry and whether it
+#  leaned the trade's way), the context it had (credit, management, the web, early warning, valuation, the earnings
+#  date …) each labelled fact / sourced / model estimate / opinion (§1o's core rule), conviction as confidence - not a
+#  probability, the sizing and why, the exit plan, and what it knew when (each input's as-of time). A record is built
+#  the first time a pass sees the trade and then kept as first written: no pass rewrites its entry part (the original
+#  thesis is kept for audit) and none is ever dropped. Trades already in the journal at the first build are written from
+#  their entry fields and marked atEntry false (their stop and target read as they stand then - a review may have moved
+#  the stop since). At close the post-trade review is added once: the stock's move entry -> exit, in the trade's
+#  direction, against the market (SPY) and the sector's ETF over the same days, beside the bot's own lesson (what it
+#  validated, what misled it). One trade can't separate skill from luck; a desk's run of reviews can. No decision
+#  changes.
 # ============================================================
 import json
-from datetime import datetime, timezone
+import math
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -156,3 +169,264 @@ def write(doc, path):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(doc, indent=1, ensure_ascii=False))
     return True
+
+
+# ---------------------------------------------------------------------------------------------------------- z295
+DECISIONS_VER = 1
+FACT, SOURCED, MODEL, OPINION = "fact", "sourced", "model estimate", "opinion"
+LABELS = {FACT: "a price, a date or a filed number", SOURCED: "read from an outside source as published (SEC filings, the "
+          "earnings calendar, a rating)", MODEL: "the system's own estimate (a signal, a score, a regime read)",
+          OPINION: "the desk's call - its thesis"}
+AT_ENTRY_S = 2 * 3600            # a record first written within two hours of the entry is the entry's own
+EXIT_NOTE = ("the runner's exit rules (§1d, locked) review every open trade each pass; asStood = the stop and target as they "
+             "stood when the record was first written (a review may have moved the stop since the entry)")
+REVIEW_BASIS = ("daily closes: SPY and the sector's ETF from the last close before the entry day to the exit day's close; the "
+                "stock from the trade's own entry to its exit price (intraday), in the trade's direction - or its booked return "
+                "where an older exit kept no price (stockFrom)")
+
+
+def _f(x):
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def _sign(t):
+    """+1 for a long trade, -1 for a short one (a signal 'leans its way' when its value has the trade's sign)."""
+    return -1 if str((t or {}).get("direction") or "").lower() == "short" else 1
+
+
+def _when(s):
+    try:
+        d = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _day(s):
+    try:
+        return date.fromisoformat(str(s or "")[:10])
+    except ValueError:
+        return None
+
+
+def _n(x, nd=2):
+    v = _f(x)
+    return None if v is None else (f"{v:,.{nd}f}".rstrip("0").rstrip(".") if nd else f"{v:,.0f}")
+
+
+def context_at_entry(t):
+    """What the desk had beside its signals when it opened the trade - [{what, value, kind, asOf}], each labelled."""
+    out = []
+
+    def add(what, value, kind, as_of=None):
+        if value:
+            out.append({"what": what, "value": value, "kind": kind, **({"asOf": as_of} if as_of else {})})
+    e = _f(t.get("entryPrice"))
+    if e is not None:
+        add("price", f"{_n(e, 4)} {t.get('currency') or ''}".strip(), FACT, t.get("entryQuoteAt"))
+    v = t.get("valuation") if isinstance(t.get("valuation"), dict) else {}
+    vv = [f"{lab} {_n(v.get(k), 1)} vs {_n(v.get(k + 'Median'), 1)}" for k, lab in (("pe", "P/E"), ("ps", "P/S"), ("pb", "P/B"))
+          if _f(v.get(k)) is not None and _f(v.get(k + "Median")) is not None]
+    add("valuation (vs the sector's median)", " · ".join(vv), FACT)
+    c = t.get("creditAtEntry") if isinstance(t.get("creditAtEntry"), dict) else {}
+    if c.get("r"):
+        add("credit", f"{c['r']}" + (f" {c['o']}" if c.get("o") else "") + (f" ({c['src']})" if c.get("src") else ""),
+            MODEL if c.get("src") == "model" else SOURCED, c.get("asOf"))
+    m = t.get("mgmtAtEntry") if isinstance(t.get("mgmtAtEntry"), dict) else {}
+    if m.get("score") is not None:
+        add("management (SEC filings)", f"{m['score']} ({m.get('label') or '-'})" + (f", {m['evidence']} filings" if m.get("evidence") else ""),
+            MODEL, m.get("asOf"))
+    w = t.get("webAtEntry") if isinstance(t.get("webAtEntry"), dict) else {}
+    ww = [f"{lab} {w[k]}" for k, lab in (("links", "money links"), ("chains", "supply chains"), ("loops", "loops")) if w.get(k)]
+    if w.get("etfPct") is not None:
+        ww.append(f"the books' ETFs hold {_n(w['etfPct'], 2)} %")
+    add("Business Web (SEC filings)", " · ".join(ww) or ("nothing on file" if w.get("asOf") else ""), SOURCED, w.get("asOf"))
+    k = t.get("warningAtEntry") if isinstance(t.get("warningAtEntry"), dict) else {}
+    if k.get("risk") is not None:
+        add("early warning", f"risk {_n(k['risk'], 1)} ({k.get('level') or '-'})" + (f" · {k['regime']}" if k.get("regime") else ""), MODEL)
+    r = t.get("regimeContext") if isinstance(t.get("regimeContext"), dict) else {}
+    if r.get("regime"):
+        add("regime", f"{r['regime']}" + (f" · quad {r['quad']}" if r.get("quad") is not None else "") + (f" · bot {r['botMode']}" if r.get("botMode") else ""), MODEL)
+    tr = t.get("trendsAtEntry") if isinstance(t.get("trendsAtEntry"), dict) else {}
+    if tr.get("label") or tr.get("state"):
+        add("today's tape", str(tr.get("label") or tr.get("state")), MODEL)
+    ca = t.get("catalyst") if isinstance(t.get("catalyst"), dict) else {}
+    if ca.get("date"):
+        add("next catalyst", f"{ca.get('type') or 'event'} {ca['date']}" + (f" ({ca['days']} days)" if ca.get("days") is not None else ""), SOURCED)
+    fi = t.get("filings") if isinstance(t.get("filings"), dict) else {}
+    fx = []
+    if fi.get("red30"):
+        fx.append(f"red flags (30 d): {', '.join(map(str, fi['red30']))[:120]}")
+    if fi.get("insiderBuyers90") is not None or fi.get("insiderSellers90") is not None:
+        fx.append(f"insiders 90 d: {fi.get('insiderBuyers90') or 0} buying, {fi.get('insiderSellers90') or 0} selling")
+    add("SEC filings", " · ".join(fx), SOURCED)
+    lq = t.get("liquidity") if isinstance(t.get("liquidity"), dict) else {}
+    if _f(lq.get("dv20")):
+        add("liquidity", f"${_n(lq['dv20'] / 1e6, 1)}M a day (20 d)", FACT)
+    return out
+
+
+def decision_record(t, now_iso=None):
+    """z295: one trade's decision, from its own entry fields. -> dict (kept as first written)."""
+    sg = _sign(t)
+    ev = []
+    for k, v in (t.get("components") or {}).items():
+        v = _f(v)
+        if v:
+            ev.append({"signal": k, "value": round(v, 3), "leaned": "its way" if v * sg > 0 else "against", "kind": MODEL})
+    ev.sort(key=lambda e: (-abs(e["value"]), e["signal"]))
+    at, now = _when(t.get("entryAt")), _when(now_iso)
+    at_entry = bool(at and now and 0 <= (now - at).total_seconds() <= AT_ENTRY_S)
+    rk = t.get("risk") if isinstance(t.get("risk"), dict) else {}
+    knew = {k: v for k, v in (("decided", t.get("entryAt")), ("quote", t.get("entryQuoteAt")), ("session", t.get("entrySession")),
+                              ("credit", (t.get("creditAtEntry") or {}).get("asOf") if isinstance(t.get("creditAtEntry"), dict) else None),
+                              ("management", (t.get("mgmtAtEntry") or {}).get("asOf") if isinstance(t.get("mgmtAtEntry"), dict) else None),
+                              ("web", (t.get("webAtEntry") or {}).get("asOf") if isinstance(t.get("webAtEntry"), dict) else None)) if v}
+    rat = t.get("rationale") if isinstance(t.get("rationale"), list) else []
+    return {
+        "id": t.get("id"), "ticker": t.get("ticker"), "name": t.get("name"), "desk": desk_of(t),
+        "at": t.get("entryAt") or t.get("entryDate"), "recordedAt": now_iso, "atEntry": at_entry,
+        "direction": t.get("direction"), "instrument": t.get("instrument"), "style": t.get("style"), "mode": t.get("mode"),
+        "thesis": {"text": rat[0] if rat else None, "more": rat[1:3], "trigger": t.get("primaryTrigger"), "reason": t.get("entryReason"),
+                   "horizon": t.get("horizonReason"), "kind": OPINION},
+        "evidence": ev,
+        "context": context_at_entry(t),
+        "conviction": {"score": _f(t.get("conviction")), "confidence": _f(t.get("confidence")), "longTermLean": _f(t.get("longTermLean")),
+                       "note": "confidence in the call - not a probability of winning"},
+        "sizing": {"notional": _f(t.get("notional")), "allocationPct": _f(t.get("allocationPct")), "riskPct": _f(rk.get("riskPct")),
+                   "sizedBy": rk.get("sizedBy"), "stopDistPct": _f(rk.get("effStopPct")), "leverage": _f(t.get("leverage")),
+                   "fees": _f(t.get("fees"))},
+        "exit": {"entryPrice": _f(t.get("entryPrice")), "stop": _f(t.get("stopPrice")), "target": _f(t.get("targetPrice")),
+                 "minHoldDays": t.get("minHoldDays"), "plannedDays": t.get("horizonDaysPlanned"), "plannedExitBy": t.get("plannedExitBy"),
+                 "horizon": t.get("horizonClass"), "asStood": not at_entry},   # True: stop / target as when first written
+        "knew": knew,
+        "status": t.get("status"),
+        "review": None,
+    }
+
+
+def _close_before(dated, day):
+    """The last close strictly before day ([(YYYY-MM-DD, close)] oldest first)."""
+    best = None
+    for d, c in dated or []:
+        if str(d)[:10] < day:
+            best = c
+        else:
+            break
+    return best
+
+
+def _close_on(dated, day):
+    """The last close on or before day."""
+    best = None
+    for d, c in dated or []:
+        if str(d)[:10] <= day:
+            best = c
+        else:
+            break
+    return best
+
+
+def move_pct(dated, d0, d1):
+    """% move from the last close before d0 to the close on (or last before) d1; None without both."""
+    a, b = _f(_close_before(dated, d0)), _f(_close_on(dated, d1))
+    return round((b / a - 1) * 100, 2) if a and b else None
+
+
+def post_trade_review(t, closes, sector_etf=None, pl=None):
+    """z295: a closed trade against the market over the same days. closes(ticker) -> [(date, close)] oldest first (or
+    None); pl = the trade's realized P/L as the ledger counts it (exit + trims - the floor's won / lost), else its own.
+    -> dict, or None when the trade isn't closed or SPY has no closes for those days (asked again next pass)."""
+    if (t or {}).get("status") != "closed":
+        return None
+    d0, d1 = str(t.get("entryDate") or "")[:10], str(t.get("exitDate") or "")[:10]
+    if not (_day(d0) and _day(d1)):
+        return None
+    spy = move_pct(closes("SPY") or [], d0, d1)
+    if spy is None:
+        return None
+    sg = _sign(t)
+    e, x = _f(t.get("entryPrice")), _f(t.get("exitPrice"))
+    stock = round((x / e - 1) * 100 * sg, 2) if e and x else None          # the stock's move, in the trade's direction
+    stock_from = "prices" if stock is not None else None
+    if stock is None and t.get("instrument") == "shares" and _f(t.get("returnPct")):
+        stock, stock_from = round(_f(t.get("returnPct")), 2), "booked return"   # an older exit with no price kept (rebalance-cash)
+    sec = move_pct(closes(sector_etf) or [], d0, d1) if sector_etf and sector_etf != t.get("ticker") else None
+    vs = round(stock - sg * spy, 2) if stock is not None else None
+    vs_sec = round(stock - sg * sec, 2) if stock is not None and sec is not None else None
+    if _f(pl) is not None:
+        won = _f(pl) > 0                                   # the ledger's P/L - the floor's won / lost count
+    else:
+        pl = _f(t.get("realizedPL")) if _f(t.get("realizedPL")) is not None else _f(t.get("pnl"))
+        won = bool(t.get("won")) if isinstance(t.get("won"), bool) else (pl or 0) > 0
+    if vs is None:
+        read = "no stock move on file - the market's move only"
+    elif won:
+        read = "won and beat the market" if vs > 0 else "won, but the market did as well or better - its move more than the pick"
+    else:
+        read = "lost, but less than the market moved against it - the market's move" if vs >= 0 else "lost and trailed the market"
+    le = t.get("lesson") if isinstance(t.get("lesson"), dict) else {}
+    nu = le.get("nudges") if isinstance(le.get("nudges"), dict) else {}
+    return {"at": t.get("exitAt") or d1, "exitReason": t.get("exitReason"), "holdDays": (_day(d1) - _day(d0)).days,
+            "pl": round(_f(pl), 2) if _f(pl) is not None else None, "tradePct": _f(t.get("returnPct")), "stockPct": stock, "stockFrom": stock_from, "marketPct": spy,
+            "sectorEtf": sector_etf if sec is not None else None,
+            "sectorPct": sec, "vsMarketPts": vs, "vsSectorPts": vs_sec, "won": won, "read": read,
+            "lesson": {"verdict": le.get("verdict"), "validated": sorted(k for k, v in nu.items() if (_f(v) or 0) > 0),
+                       "misled": sorted(k for k, v in nu.items() if (_f(v) or 0) < 0)} if le else None,
+            "kind": FACT}
+
+
+def decisions_doc(state, prev=None, closes=None, now_iso=None, sector_etf=None, pl_fn=None):
+    """z295: data/floor/decisions.json - the previous file's records kept as they are (none dropped, no entry part
+    rewritten), a record added for each trade first seen, each record's status kept current, a void trade's reason
+    added once and a closed trade's review added once. closes(ticker) -> dated closes; sector_etf(trade) -> its ETF;
+    pl_fn(trade) -> its realized P/L as the ledger counts it (the floor's won / lost). -> (doc, {"new": n, "reviewed": m})"""
+    recs = dict((prev or {}).get("records") or {}) if isinstance((prev or {}).get("records"), dict) else {}
+    n_new = n_rev = 0
+    for t in state.get("trades") or []:
+        tid = t.get("id") if isinstance(t, dict) else None
+        if not tid:
+            continue
+        r = recs.get(tid)
+        if not isinstance(r, dict):
+            r = decision_record(t, now_iso)
+            n_new += 1
+        else:
+            r = dict(r)
+        r["status"] = t.get("status")
+        if t.get("status") == "void" and not r.get("void"):
+            r["void"] = str(t.get("exitReason") or "void")[:400]
+        if t.get("status") == "closed" and not r.get("review") and closes is not None:
+            try:
+                rv = post_trade_review(t, closes, sector_etf(t) if sector_etf else None, pl_fn(t) if pl_fn else None)
+            except Exception:                              # noqa: BLE001 - a history read never stops the log
+                rv = None
+            if rv:
+                r["review"] = rv
+                n_rev += 1
+        recs[tid] = r
+    vals = list(recs.values())
+    desks = {}
+    for r in vals:
+        d = desks.setdefault(r.get("desk") or DEFAULT_DESK, {"records": 0, "open": 0, "closed": 0, "reviewed": 0, "beatMarket": 0})
+        d["records"] += 1
+        d["open"] += r.get("status") == "open"
+        d["closed"] += r.get("status") == "closed"
+        rv = r.get("review") or {}
+        d["reviewed"] += bool(rv)
+        d["beatMarket"] += bool(rv) and (rv.get("vsMarketPts") or 0) > 0
+    doc = {"asOf": now_iso or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "build": "z295", "version": DECISIONS_VER,
+           "note": ("The decision log (§1o chip 4): one record per trade, kept as first written - the thesis, the evidence, the "
+                    "context it had, conviction, sizing, the exit plan and what it knew when; at close, the review against the "
+                    "market over the same days. One trade can't separate skill from luck; a desk's run of reviews can. Nothing "
+                    "here changes how the bot trades."),
+           "labels": LABELS, "exitNote": EXIT_NOTE, "reviewBasis": REVIEW_BASIS, "desks": dict(sorted(desks.items())),
+           "counts": {"records": len(vals), "atEntry": sum(1 for r in vals if r.get("atEntry")),
+                      "withReview": sum(1 for r in vals if r.get("review"))},
+           "records": recs}
+    return doc, {"new": n_new, "reviewed": n_rev}
+
