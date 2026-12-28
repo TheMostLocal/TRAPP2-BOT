@@ -1,0 +1,412 @@
+{
+ "asOf": "2026-12-28T14:35:37+00:00",
+ "build": "z291",
+ "note": "The Virtual Trading Floor (§1o). Each trader keeps its own book; the floor is all of them added up. Today only VAL - the original bot - trades: her book is the runner's journal. The other eight wait on their mandates. Nothing here changes how the bot trades.",
+ "members": [
+  {
+   "id": "VAL",
+   "role": "Rising Star",
+   "desk": "Equities",
+   "mandate": "growth, emerging and underfollowed companies",
+   "trading": true,
+   "book": "the runner's journal (today's bot)",
+   "leansOn": "all of today's signals (the blend)",
+   "score": {
+    "trades": 154,
+    "open": 40,
+    "closed": 114,
+    "won": 45,
+    "lost": 64,
+    "realizedPnl": 2449.11,
+    "openAtCost": 78294.84,
+    "winRate": 0.413
+   },
+   "status": "trading"
+  },
+  {
+   "id": "VANCE",
+   "role": "Institutional Insider",
+   "desk": "Equities",
+   "mandate": "news, earnings, filings, institutional flows - public information only",
+   "trading": false,
+   "leansOn": [
+    "catalyst",
+    "management"
+   ],
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  },
+  {
+   "id": "VITO",
+   "role": "High Roller",
+   "desk": "Equities",
+   "mandate": "momentum, speculation, short-term, volatility - inside explicit loss, liquidity and leverage limits",
+   "trading": false,
+   "leansOn": [
+    "trend",
+    "momentum",
+    "pattern"
+   ],
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  },
+  {
+   "id": "VAN",
+   "role": "Institutional Veteran",
+   "desk": "Macro & Fixed Income",
+   "mandate": "macro, bonds, ETFs, allocation, capital preservation",
+   "trading": false,
+   "leansOn": [
+    "regimeGrade",
+    "fed",
+    "crossAsset",
+    "credit"
+   ],
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  },
+  {
+   "id": "VEX",
+   "role": "Quant Strategist",
+   "desk": "Quant Research",
+   "mandate": "stat arb, factors, model signals - out-of-sample tests, explicit uncertainty",
+   "trading": false,
+   "leansOn": [
+    "quantEvent"
+   ],
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  },
+  {
+   "id": "VIO",
+   "role": "Activist Investor",
+   "desk": "Equities",
+   "mandate": "value, governance, special situations",
+   "trading": false,
+   "leansOn": [
+    "fundamentals",
+    "researchGrade",
+    "management"
+   ],
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  },
+  {
+   "id": "VON",
+   "role": "Short Seller",
+   "desk": "Equities",
+   "mandate": "forensic accounting, short theses - allegations never stated as fact",
+   "trading": false,
+   "leansOn": [
+    "warning",
+    "credit"
+   ],
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  },
+  {
+   "id": "VIK",
+   "role": "Options Specialist",
+   "desk": "Derivatives",
+   "mandate": "options, implied volatility, hedging",
+   "trading": false,
+   "leansOn": [
+    "optionsIV",
+    "optionsMarket"
+   ],
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  },
+  {
+   "id": "VERA",
+   "role": "Risk Manager",
+   "desk": "Risk",
+   "mandate": "exposure, limits, stress tests - real authority to pause new exposure, documented",
+   "trading": false,
+   "leansOn": [],
+   "owns": "config/risk_limits.json (the risk book's limits)",
+   "score": null,
+   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+  }
+ ],
+ "floor": {
+  "trades": 154,
+  "open": 40,
+  "closed": 114,
+  "won": 45,
+  "lost": 64,
+  "realizedPnl": 2449.11,
+  "openAtCost": 78294.84,
+  "winRate": 0.413
+ },
+ "deskOrphans": [],
+ "bankroll": 106970.11,
+ "signals": [
+  {
+   "signal": "fundamentals",
+   "source": "runner - the books' rows and SEC facts (valuation, growth, margins)",
+   "base": 0.26,
+   "learned": 0.6,
+   "scope": "company",
+   "horizon": "long-term",
+   "lean": {
+    "n": 54,
+    "winRate": 0.241
+   },
+   "traders": [
+    "VIO"
+   ]
+  },
+  {
+   "signal": "trend",
+   "source": "runner - price history (moving averages)",
+   "base": 0.18,
+   "learned": 0.554,
+   "scope": "market / price",
+   "horizon": "swing",
+   "lean": {
+    "n": 76,
+    "winRate": 0.355
+   },
+   "traders": [
+    "VITO"
+   ]
+  },
+  {
+   "signal": "researchGrade",
+   "source": "runner - the research grade on the books' rows",
+   "base": 0.16,
+   "learned": 0.723,
+   "scope": "company",
+   "horizon": "long-term",
+   "lean": {
+    "n": 50,
+    "winRate": 0.28
+   },
+   "traders": [
+    "VIO"
+   ]
+  },
+  {
+   "signal": "momentum",
+   "source": "runner - price history (returns over weeks to months)",
+   "base": 0.14,
+   "learned": 0.454,
+   "scope": "market / price",
+   "horizon": "swing",
+   "lean": {
+    "n": 82,
+    "winRate": 0.341
+   },
+   "traders": [
+    "VITO"
+   ]
+  },
+  {
+   "signal": "regimeGrade",
+   "source": "runner - the regime / quad call (used only when dialed in, §1b)",
+   "base": 0.14,
+   "learned": null,
+   "scope": "market / price",
+   "horizon": "long-term",
+   "lean": {
+    "n": 4,
+    "winRate": 0.0
+   },
+   "traders": [
+    "VAN"
+   ]
+  },
+  {
+   "signal": "health",
+   "source": "runner - the financial health score",
+   "base": 0.12,
+   "learned": 0.596,
+   "scope": "company",
+   "horizon": "long-term",
+   "lean": {
+    "n": 53,
+    "winRate": 0.245
+   },
+   "traders": []
+  },
+  {
+   "signal": "peerGrade",
+   "source": "runner - the name against its peers",
+   "base": 0.12,
+   "learned": 0.521,
+   "scope": "company",
+   "horizon": "long-term",
+   "lean": {
+    "n": 49,
+    "winRate": 0.245
+   },
+   "traders": []
+  },
+  {
+   "signal": "credit",
+   "source": "TRAPP2-CREDIT data/ratings.json - rating level and trend (z194)",
+   "base": 0.12,
+   "learned": 0.981,
+   "scope": "market / price",
+   "horizon": "long-term",
+   "lean": {
+    "n": 6,
+    "winRate": 0.167
+   },
+   "traders": [
+    "VAN",
+    "VON"
+   ]
+  },
+  {
+   "signal": "crossAsset",
+   "source": "runner - cross-asset market read (rates, dollar, commodities, credit)",
+   "base": 0.1,
+   "learned": 1.02,
+   "scope": "market / price",
+   "horizon": "long-term",
+   "lean": {
+    "n": 50,
+    "winRate": 0.42
+   },
+   "traders": [
+    "VAN"
+   ]
+  },
+  {
+   "signal": "pattern",
+   "source": "TRAPP2-ANALYTICS - the chart-patterns engine",
+   "base": 0.1,
+   "learned": 0.622,
+   "scope": "market / price",
+   "horizon": "either",
+   "lean": {
+    "n": 23,
+    "winRate": 0.217
+   },
+   "traders": [
+    "VITO"
+   ]
+  },
+  {
+   "signal": "quantEvent",
+   "source": "TRAPP2-ANALYTICS data/signals/active.json - the signal library's supported events (z217)",
+   "base": 0.1,
+   "learned": null,
+   "scope": "market / price",
+   "horizon": "either",
+   "lean": null,
+   "traders": [
+    "VEX"
+   ]
+  },
+  {
+   "signal": "fed",
+   "source": "runner - the Fed read",
+   "base": 0.08,
+   "learned": 0.966,
+   "scope": "market / price",
+   "horizon": "long-term",
+   "lean": {
+    "n": 13,
+    "winRate": 0.231
+   },
+   "traders": [
+    "VAN"
+   ]
+  },
+  {
+   "signal": "warning",
+   "source": "TRAPP2-ANALYTICS early warning - market risk and the sector's exposure (z196)",
+   "base": 0.08,
+   "learned": 1.017,
+   "scope": "market / price",
+   "horizon": "either",
+   "lean": {
+    "n": 1,
+    "winRate": 0.0
+   },
+   "traders": [
+    "VON"
+   ]
+  },
+  {
+   "signal": "management",
+   "source": "TRAPP2-ANALYTICS data/sec/management - the management score from the filings (z228)",
+   "base": 0.08,
+   "learned": null,
+   "scope": "company",
+   "horizon": "long-term",
+   "lean": null,
+   "traders": [
+    "VANCE",
+    "VIO"
+   ]
+  },
+  {
+   "signal": "optionsIV",
+   "source": "TRAPP2-OPTIONS - the name's implied volatility",
+   "base": 0.07,
+   "learned": 0.869,
+   "scope": "market / price",
+   "horizon": "swing",
+   "lean": {
+    "n": 12,
+    "winRate": 0.25
+   },
+   "traders": [
+    "VIK"
+   ]
+  },
+  {
+   "signal": "meanReversion",
+   "source": "runner - price history (stretch from the average)",
+   "base": 0.06,
+   "learned": 0.997,
+   "scope": "market / price",
+   "horizon": "swing",
+   "lean": {
+    "n": 2,
+    "winRate": 0.0
+   },
+   "traders": []
+  },
+  {
+   "signal": "optionsMarket",
+   "source": "TRAPP2-OPTIONS - market-wide options positioning",
+   "base": 0.05,
+   "learned": 0.648,
+   "scope": "market / price",
+   "horizon": "swing",
+   "lean": {
+    "n": 28,
+    "winRate": 0.143
+   },
+   "traders": [
+    "VIK"
+   ]
+  },
+  {
+   "signal": "catalyst",
+   "source": "runner - dated catalysts (earnings and events) on the name",
+   "base": null,
+   "learned": 0.912,
+   "scope": "company",
+   "horizon": "either",
+   "lean": {
+    "n": 22,
+    "winRate": 0.273
+   },
+   "traders": [
+    "VANCE"
+   ]
+  }
+ ],
+ "limits": {
+  "file": "config/risk_limits.json",
+  "owner": "VERA",
+  "fromFile": 30,
+  "variablesSet": []
+ }
+}
