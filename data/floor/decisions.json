@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-28T14:35:37+00:00",
+ "asOf": "2026-12-28T15:07:18+00:00",
  "build": "z295",
  "version": 1,
  "note": "The decision log (§1o chip 4): one record per trade, kept as first written - the thesis, the evidence, the context it had, conviction, sizing, the exit plan and what it knew when; at close, the review against the market over the same days. One trade can't separate skill from luck; a desk's run of reviews can. Nothing here changes how the bot trades.",
@@ -13,17 +13,17 @@
  "reviewBasis": "daily closes: SPY and the sector's ETF from the last close before the entry day to the exit day's close; the stock from the trade's own entry to its exit price (intraday), in the trade's direction - or its booked return where an older exit kept no price (stockFrom)",
  "desks": {
   "VAL": {
-   "records": 157,
+   "records": 158,
    "open": 40,
-   "closed": 114,
-   "reviewed": 114,
+   "closed": 115,
+   "reviewed": 115,
    "beatMarket": 46
   }
  },
  "counts": {
-  "records": 157,
-  "atEntry": 0,
-  "withReview": 114
+  "records": 158,
+  "atEntry": 1,
+  "withReview": 115
  },
  "records": {
   "PLCE-2026-06-22-1782098049706-0": {
@@ -11630,8 +11630,40 @@
     "quote": "2026-11-09T14:50:15+00:00",
     "session": "regular"
    },
-   "status": "open",
-   "review": null
+   "status": "closed",
+   "review": {
+    "at": "2026-12-28T15:05:00+00:00",
+    "exitReason": "credit-target (50 % of the credit kept)",
+    "holdDays": 49,
+    "pl": 134.4,
+    "tradePct": 5.97,
+    "stockPct": -0.64,
+    "stockFrom": "prices",
+    "marketPct": 0.67,
+    "sectorEtf": "XLE",
+    "sectorPct": 0.75,
+    "vsMarketPts": -1.31,
+    "vsSectorPts": -1.39,
+    "won": true,
+    "read": "won, but the market did as well or better - its move more than the pick",
+    "lesson": {
+     "verdict": "win",
+     "validated": [
+      "catalyst",
+      "crossAsset",
+      "fundamentals",
+      "health",
+      "momentum",
+      "peerGrade",
+      "researchGrade",
+      "trend"
+     ],
+     "misled": [
+      "optionsIV"
+     ]
+    },
+    "kind": "fact"
+   }
   },
   "IPAR-2026-11-09-runner-1794236975": {
    "id": "IPAR-2026-11-09-runner-1794236975",
@@ -22017,6 +22049,170 @@
     "credit": "2026-12-23",
     "management": "2026-12-24T12:35:24Z",
     "web": "2026-12-24T14:22:30Z"
+   },
+   "status": "open",
+   "review": null
+  },
+  "ATI-2026-12-28-runner-1798470437": {
+   "id": "ATI-2026-12-28-runner-1798470437",
+   "ticker": "ATI",
+   "name": "ATI Inc.",
+   "desk": "VAL",
+   "at": "2026-12-28T15:05:00+00:00",
+   "recordedAt": "2026-12-28T15:07:18+00:00",
+   "atEntry": true,
+   "direction": "long",
+   "instrument": "shares",
+   "style": "core",
+   "mode": "explore",
+   "thesis": {
+    "text": "CORE · conf 0.88 · score 0.39. Triggers: trend +0.77, crossAsset +0.72, momentum +0.56, catalyst +0.45",
+    "more": [
+     "LONG horizon (~180 sessions, min hold 15): conf 0.88 on slow signals (lean 0.56) · earnings 2027-02-02 (36d, beat rate 1.0)"
+    ],
+    "trigger": "trend",
+    "reason": "blend",
+    "horizon": "conf 0.88 on slow signals (lean 0.56)",
+    "kind": "opinion"
+   },
+   "evidence": [
+    {
+     "signal": "trend",
+     "value": 0.774,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "crossAsset",
+     "value": 0.723,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "momentum",
+     "value": 0.557,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "catalyst",
+     "value": 0.45,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "health",
+     "value": 0.318,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "peerGrade",
+     "value": 0.311,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "fundamentals",
+     "value": 0.273,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "researchGrade",
+     "value": 0.09,
+     "leaned": "its way",
+     "kind": "model estimate"
+    }
+   ],
+   "context": [
+    {
+     "what": "price",
+     "value": "223.795 USD",
+     "kind": "fact",
+     "asOf": "2026-12-28T14:50:05+00:00"
+    },
+    {
+     "what": "valuation (vs the sector's median)",
+     "value": "P/E 56 vs 25.3 · P/S 6.1 vs 1.8 · P/B 15.2 vs 2.9",
+     "kind": "fact"
+    },
+    {
+     "what": "credit",
+     "value": "BBB stable (model)",
+     "kind": "model estimate",
+     "asOf": "2026-12-26"
+    },
+    {
+     "what": "management (SEC filings)",
+     "value": "60 (steady), 33 filings",
+     "kind": "model estimate",
+     "asOf": "2026-12-28T12:18:39Z"
+    },
+    {
+     "what": "Business Web (SEC filings)",
+     "value": "supply chains 3 · the books' ETFs hold 3.28 %",
+     "kind": "sourced",
+     "asOf": "2026-12-28T14:22:57Z"
+    },
+    {
+     "what": "early warning",
+     "value": "risk 49.9 (moderate) · late cycle (debt-fuelled)",
+     "kind": "model estimate"
+    },
+    {
+     "what": "regime",
+     "value": "neutral · quad 4 · bot risk-on",
+     "kind": "model estimate"
+    },
+    {
+     "what": "today's tape",
+     "value": "sell-off",
+     "kind": "model estimate"
+    },
+    {
+     "what": "next catalyst",
+     "value": "earnings 2027-02-02 (36 days)",
+     "kind": "sourced"
+    },
+    {
+     "what": "liquidity",
+     "value": "$354.2M a day (20 d)",
+     "kind": "fact"
+    }
+   ],
+   "conviction": {
+    "score": 0.391,
+    "confidence": 0.878,
+    "longTermLean": 0.563,
+    "note": "confidence in the call - not a probability of winning"
+   },
+   "sizing": {
+    "notional": 956.39,
+    "allocationPct": 0.89,
+    "riskPct": 0.223,
+    "sizedBy": "risk budget · warning x0.90 (risk 50 (moderate) · lab: X3de4f621, X33777d05, X52c49700 on) · trends x0.90 (S&P 500 sell-off, 3 of 7 · a prior - the record: not yet)",
+    "stopDistPct": 25.0,
+    "leverage": 1.0,
+    "fees": 0.48
+   },
+   "exit": {
+    "entryPrice": 223.795,
+    "stop": 167.8462,
+    "target": null,
+    "minHoldDays": 15,
+    "plannedDays": 180,
+    "plannedExitBy": "2027-09-06",
+    "horizon": "long",
+    "asStood": false
+   },
+   "knew": {
+    "decided": "2026-12-28T15:05:00+00:00",
+    "quote": "2026-12-28T14:50:05+00:00",
+    "session": "regular",
+    "credit": "2026-12-26",
+    "management": "2026-12-28T12:18:39Z",
+    "web": "2026-12-28T14:22:57Z"
    },
    "status": "open",
    "review": null
