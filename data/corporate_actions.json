@@ -1709,7 +1709,13 @@
    "dividends": [],
    "currency": "USD",
    "fetchedAt": "2026-12-28T12:35:14+00:00"
+  },
+  "ATI": {
+   "splits": [],
+   "dividends": [],
+   "currency": "USD",
+   "fetchedAt": "2026-12-28T15:07:44+00:00"
   }
  },
- "asOf": "2026-12-28T12:35:14+00:00"
+ "asOf": "2026-12-28T15:07:44+00:00"
 }
