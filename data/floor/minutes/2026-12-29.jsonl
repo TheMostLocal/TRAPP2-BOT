@@ -71,3 +71,4 @@
 {"t":"2026-12-29T15:05:34+00:00","who":"VERA","kind":"limit","text":"risk: shares 69% of the book (cap 110%) · options at risk 1.6% (cap 6%) · net +49% · net beta +25% (cap ±45%, long side +34% - S&P 500 sell-off) · top sectors Healthcare 26%, Consumer Defensive 9%, Unknown 6%, Energy 3% · beyond the ±15% sector cap: Healthcare (only trades that shrink them) · shorts on"}
 {"t":"2026-12-29T15:05:34+00:00","who":"VAL","kind":"scan","text":"entries: 2343 tickers with a fresh quote whose home market is open now"}
 {"t":"2026-12-29T15:05:34+00:00","who":"VERA","kind":"limit","text":"at max positions (40/40) — no new entries"}
+{"t":"2026-12-29T15:35:13+00:00","who":"VAL","kind":"scan","text":"entries: today's entry scan already ran (10:05 ET) - one scan per session; exits and requests still run every pass"}
