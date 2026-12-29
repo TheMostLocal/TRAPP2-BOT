@@ -76,6 +76,7 @@ import market_tape as mt  # noqa: E402  z202: the market read as known at a sess
 import corrections  # noqa: E402  z234: the owner's approved corrections to the journal (append-only, applied once)
 import ledger_audit as la  # noqa: E402  z234: the ledger audit, every time the journal is written
 import floor as fl  # noqa: E402  z291: the Trading Floor (build #10) - desks, the floor overall, the signal registry
+import minutes as mn  # noqa: E402  z296: the session minutes (§1o chip 5)
 try:
     import t21_mirror as _t21  # noqa: E402  z210: TRAPP2-1's files from the local runner's mirror (the repo is disabled)
 except Exception:              # not committed yet: GitHub only, as before
@@ -281,8 +282,28 @@ UNWIND_UNSHORTABLE = os.environ.get("RUNNER_UNWIND_UNSHORTABLE", "1").strip().lo
 FEE_BPS = 0.0005  # ~5bps/side, matches the app's estimate
 
 
+_MINUTES = []           # z296: this pass's log lines - the session minutes (data/floor/minutes) are written from them
+_MIN_DONE = [0]
+
+
 def log(*a):
     print("[bot_runner]", *a, flush=True)
+    _MINUTES.append(" ".join(str(x) for x in a))
+
+
+def write_minutes(state):
+    """z296 (§1o chip 5): data/floor/minutes/<session date, ET>.jsonl - this pass's own log lines sorted by who said them
+    (VAL, VERA, the floor), a line that only repeats the session's earlier words (numbers aside) left out, appended to the
+    day's file. Written with the journal; never fails the pass; changes no decision."""
+    try:
+        lines, _MIN_DONE[0] = _MINUTES[_MIN_DONE[0]:], len(_MINUTES)
+        day = mh.et_now().strftime("%Y-%m-%d")                 # the session's date in New York (market_hours' DST rule)
+        path = STATE_FILE.parent / "floor" / "minutes" / f"{day}.jsonl"
+        n = mn.append_minutes(path, lines, ts.now_iso(), mn.refs_of(state, day))
+        log(f"session minutes: {n['added']} lines added to data/floor/minutes/{path.name} ({n['skipped']} said already this session) - "
+            f"VAL {n['VAL']}, VERA {n['VERA']}, the floor {n['floor']}")
+    except Exception as e:                                # noqa: BLE001
+        log(f"::warning::session minutes not written ({type(e).__name__}: {e})")
 
 
 # z239 SR-TOP: XTRAPP and TRAPP2-PORT are key-only (the owner's corrections, theses, portfolio - §1r entry 22) and go
@@ -5683,6 +5704,7 @@ def _write_state(state, msg):
     log(f"{msg} · wrote {STATE_FILE}")
     write_ledger_audit(state)
     write_floor(state)                 # z291: the Trading Floor file, with the journal
+    write_minutes(state)               # z296: the session minutes, with the journal
 
 
 SEC_TICKER_URL = os.environ.get("RUNNER_SEC_TICKER_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/sec/{{}}.json"
@@ -6105,6 +6127,7 @@ def main():
     log(f"wrote {STATE_FILE}")
     write_ledger_audit(state)          # z238: the session pass writes the journal here - the audit too (z234 hooked _write_state only)
     write_floor(state)                 # z291: the Trading Floor file, with the journal
+    write_minutes(state)               # z296: the session minutes, with the journal
 
 
 if __name__ == "__main__":
