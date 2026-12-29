@@ -72,3 +72,5 @@
 {"t":"2026-12-29T15:05:34+00:00","who":"VAL","kind":"scan","text":"entries: 2343 tickers with a fresh quote whose home market is open now"}
 {"t":"2026-12-29T15:05:34+00:00","who":"VERA","kind":"limit","text":"at max positions (40/40) — no new entries"}
 {"t":"2026-12-29T15:35:13+00:00","who":"VAL","kind":"scan","text":"entries: today's entry scan already ran (10:05 ET) - one scan per session; exits and requests still run every pass"}
+{"t":"2026-12-29T19:35:12+00:00","who":"VAL","kind":"review","text":"review NUE long · long (day 38 of ~180) · +2.0% · score +0.23 (entry +0.35) · earnings 2027-01-27 (29d) · stop 207.705 / target None → HOLD: signal faded to +0.23 - exits at the stop / target or the 180-session horizon · credit A- (was BBB+)","ticker":"NUE","ref":"NUE-2026-11-03-runner-1793718445"}
+{"t":"2026-12-29T19:35:12+00:00","who":"VAL","kind":"review","text":"review JETS long · long (day 14 of ~180, min hold 15) · +0.9% · score -0.04 (entry +0.34) · stop 20.5688 / target None → HOLD: minimum hold (14/15 sessions) - only a −25% move closes it · credit BB+","ticker":"JETS","ref":"JETS-2026-12-08-runner-1796742534"}
