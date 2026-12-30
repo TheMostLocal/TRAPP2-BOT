@@ -1,5 +1,5 @@
 {
-  "note": "z291 - the Virtual Trading Floor's roster (TRAPP2-FIRM ROSTER.md and the blueprint, §1o). Each trader keeps its own book (owner 12-22 1048 ET); the 10th is the floor overall - all the books together, not a trader. VAL is the original bot: the runner's journal is her book. The other eight trade nothing until Collin sets their mandate (ROSTER.md's structured mandate table - horizon, instruments, loss limits, holding period, sizing, shorts, leverage, exits - every cell TBD). 'leans on' is the readiness proposal of 12-18 (which of today's signals each mandate reads first) - a proposal, not a mandate.",
+  "note": "z291, z360 - the Virtual Trading Floor's roster (TRAPP2-FIRM ROSTER.md and the blueprint, §1o). Each trader keeps its own book (owner 12-22 1048 ET); the floor overall is all the books together, not a trader. VAL is the original bot: the runner's journal is her book. 'trading' is the switch, and only Collin moves it: true = the trader opens paper trades from the next pass on, false = it opens nothing (what it still holds keeps its exits). VINCE and VIRGIL have their rules in mandates.json and code to trade them; the other eight have rules in ROSTER.md and no code yet. 'leans on' is the readiness proposal of 12-18 (which of VAL's signals each mandate reads first) - a proposal, not a mandate. This file is public: roles only.",
   "members": [
     {"id": "VAL", "role": "Rising Star", "desk": "Equities", "mandate": "growth, emerging and underfollowed companies", "trading": true,
      "book": "the runner's journal (today's bot)", "leansOn": "all of today's signals (the blend)"},
@@ -18,6 +18,10 @@
     {"id": "VIK", "role": "Options Specialist", "desk": "Derivatives", "mandate": "options, implied volatility, hedging",
      "trading": false, "leansOn": ["optionsIV", "optionsMarket"]},
     {"id": "VERA", "role": "Risk Manager", "desk": "Risk", "mandate": "exposure, limits, stress tests - real authority to pause new exposure, documented",
-     "trading": false, "owns": "config/risk_limits.json (the risk book's limits)", "leansOn": []}
+     "trading": false, "owns": "config/risk_limits.json (the risk book's limits)", "leansOn": []},
+    {"id": "VINCE", "role": "Founder", "desk": "Equities", "mandate": "US regional banks and tech with good numbers, bought after a change at the top",
+     "trading": false, "leansOn": []},
+    {"id": "VIRGIL", "role": "Crash Trader", "desk": "Macro & Fixed Income", "mandate": "whole markets through funds: long with the trend, short only when banks and the Fed are both weak",
+     "trading": false, "leansOn": []}
   ]
 }

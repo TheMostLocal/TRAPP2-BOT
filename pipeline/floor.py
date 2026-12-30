@@ -6,6 +6,7 @@
 #  all have their own book … the 10th … the floor overall, how it's performed" (12-22 1048 ET).
 #    * the roster (config/floor/roster.json): the nine; VAL is the original bot - the runner's journal is her book; the
 #      other eight trade nothing until Collin sets their mandates (TRAPP2-FIRM ROSTER.md - every cell TBD)
+#      (z360: eleven since 12-30, the rules of all but VAL are set, VINCE and VIRGIL have code - all but VAL switched off)
 #    * desk_of(trade): every trade's desk ('VAL' when none was recorded - all of today's trades are hers)
 #    * desk_scores(): each desk's book (trades, open, closed, won / lost, win rate, realized P/L, open at cost) and the
 #      10th - the floor overall - the desks added up: not a trader, not a shared pot
@@ -25,6 +26,10 @@
 #  direction, against the market (SPY) and the sector's ETF over the same days, beside the bot's own lesson (what it
 #  validated, what misled it). One trade can't separate skill from luck; a desk's run of reviews can. No decision
 #  changes.
+#  z360 - OTHER TRADERS' BOOKS: floor_doc() takes the books of traders that have one (data/floor/books/<ID>.json,
+#  floor_book.py). Their trades count on their desk and on the floor overall, and a member shows what its book is worth. A
+#  switched-off trader says what it waits for: "built" when it has code and rules (config/floor/mandates.json), else "not
+#  built". A trade that carries `facts` (the numbers a rule-based trader acted on) shows them in its decision record.
 # ============================================================
 import json
 import math
@@ -33,8 +38,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ROSTER_FILE = ROOT / "config" / "floor" / "roster.json"
+MANDATES_FILE = ROOT / "config" / "floor" / "mandates.json"
 DEFAULT_DESK = "VAL"
-BUILD = "z291"
+BUILD = "z360"
 
 # Where each signal's read comes from (the loaders' own comments in bot_runner.py). 'runner' = computed in the runner
 # from the books' rows and price histories.
@@ -67,6 +73,14 @@ def load_roster(path=None):
         return [m for m in d.get("members") or [] if isinstance(m, dict) and m.get("id")]
     except (OSError, ValueError):
         return []
+
+
+def with_rules(path=None):
+    """The traders whose rules are in config/floor/mandates.json - the ones that have code."""
+    try:
+        return set((json.loads(Path(path or MANDATES_FILE).read_text()).get("traders") or {}))
+    except (OSError, ValueError, AttributeError):
+        return set()
 
 
 def desk_of(t):
@@ -137,22 +151,55 @@ def signal_registry(base_weights, learned=None, signal_scores=None, company=(), 
     return sorted(out, key=lambda x: -(x["base"] or 0))
 
 
-def floor_doc(state, pl_fn, notional_fn, registry, roster=None, limits=None, now_iso=None):
-    """data/floor/floor.json: the roster with each member's book (VAL: the journal; the eight: not trading - mandate
-    TBD), the floor overall, the signal registry, the risk limits' owner and count."""
+def load_books(folder):
+    """z360: {trader: his book} from data/floor/books (an unreadable file is left out). Read here and not through the traders'
+    own modules: a fault in one of those must not cost VAL her floor file."""
+    out = {}
+    for p in sorted(Path(folder).glob("*.json")):
+        try:
+            d = json.loads(p.read_text())
+            if isinstance(d, dict) and isinstance(d.get("trades"), list) and d.get("trader") == p.stem:
+                out[p.stem] = d
+        except (OSError, ValueError):
+            pass
+    return out
+
+
+def book_line(b):
+    """What a trader's own book is worth, for floor.json."""
+    r = b.get("risk") or {}
+    return {"start": b.get("startingMoney"), "value": b.get("value"), "cash": b.get("cash"), "returnPct": b.get("returnPct"), "open": (b.get("counts") or {}).get("open"),
+            "drawdownPct": r.get("drawdownPct"), "opensNothing": r.get("opensNothing"), "openedAt": b.get("openedAt"), "asOf": b.get("asOf"),
+            "reviews": len(b.get("reviews") or []), "file": f"data/floor/books/{b.get('trader')}.json"}
+
+
+def status_of(m, built, book=None):
+    """A member's state in words. The switch is `trading` in roster.json, and it is Collin's."""
+    has_code = m["id"] == DEFAULT_DESK or m["id"] in built
+    if m.get("trading"):
+        return "trading" if has_code else "switched on, but has no trading code yet"
+    if (book or {}).get("counts", {}).get("open"):
+        return "switched off - opens nothing, what it holds keeps its exits"
+    return "switched off - built, waits for Collin" if has_code else "switched off - rules set, not built"
+
+
+def floor_doc(state, pl_fn, notional_fn, registry, roster=None, limits=None, now_iso=None, books=None):
+    """data/floor/floor.json: the roster with each member's book (VAL: the journal; z360: another trader's own book once it
+    has one), the floor overall, the signal registry, the risk limits' owner and count."""
     roster = roster if roster is not None else load_roster()
-    sc = desk_scores(state.get("trades") or [], pl_fn, notional_fn)
+    books, built = books or {}, with_rules()
+    sc = desk_scores((state.get("trades") or []) + [t for b in books.values() for t in b.get("trades") or []], pl_fn, notional_fn)
     members = []
     for m in roster or [{"id": DEFAULT_DESK, "trading": True}]:
-        b = sc["desks"].get(m["id"])
+        b, own = sc["desks"].get(m["id"]), books.get(m["id"])
         members.append(dict({k: m.get(k) for k in ("id", "role", "desk", "mandate", "trading", "book", "leansOn", "owns") if m.get(k) is not None},
-                            score=b, status=("trading" if m.get("trading") else "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)")))
+                            score=b, status=status_of(m, built, own), **({"money": book_line(own)} if own else {})))
     known = {m["id"] for m in roster or []}
     stray = sorted(d for d in sc["desks"] if d not in known and roster)
     return {"asOf": now_iso or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "build": BUILD,
-            "note": ("The Virtual Trading Floor (§1o). Each trader keeps its own book; the floor is all of them added up. Today only "
-                     "VAL - the original bot - trades: her book is the runner's journal. The other eight wait on their mandates. "
-                     "Nothing here changes how the bot trades."),
+            "note": ("The Virtual Trading Floor (§1o), paper only. Each trader keeps its own book; the floor is all of them added up. "
+                     "VAL is the original bot: her book is the runner's journal. The others trade only when Collin switches them on, "
+                     "after her pass and in books of their own (data/floor/books). Nothing here changes how VAL trades."),
             "members": members, "floor": sc["floor"], "deskOrphans": stray, "bankroll": state.get("bankroll"),
             "signals": registry, "limits": limits}
 
@@ -267,6 +314,9 @@ def context_at_entry(t):
     lq = t.get("liquidity") if isinstance(t.get("liquidity"), dict) else {}
     if _f(lq.get("dv20")):
         add("liquidity", f"${_n(lq['dv20'] / 1e6, 1)}M a day (20 d)", FACT)
+    for x in t.get("facts") if isinstance(t.get("facts"), list) else []:      # z360: what a rule-based trader acted on
+        if isinstance(x, dict) and x.get("what"):
+            add(x["what"], x.get("value"), x.get("kind") if x.get("kind") in LABELS else MODEL, x.get("asOf"))
     return out
 
 

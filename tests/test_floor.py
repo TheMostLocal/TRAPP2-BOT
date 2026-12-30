@@ -5,6 +5,8 @@
 #  when none), each desk's book and the floor overall (the desks added up), the signal registry, the floor file -
 #  and VERA's risk limits as data: config/risk_limits.json holds exactly the numbers the code used, a repo Variable
 #  still wins, an unreadable file changes nothing. Nothing here changes how the bot trades.
+#  z360: eleven on the roster (VINCE and VIRGIL, approved 12-30), VAL still the only one switched on. The code that trades
+#  the other two: test_floor_traders.py, test_vince.py, test_virgil.py.
 #  Run: python -m unittest discover -s tests
 # ============================================================
 import importlib
@@ -23,10 +25,10 @@ import risk_book as rb  # noqa: E402
 
 
 class Roster(unittest.TestCase):
-    def test_nine_val_trades_the_rest_wait(self):
+    def test_eleven_val_trades_the_rest_wait(self):
         r = fl.load_roster()
-        self.assertEqual([m["id"] for m in r], ["VAL", "VANCE", "VITO", "VAN", "VEX", "VIO", "VON", "VIK", "VERA"])
-        self.assertEqual([m["id"] for m in r if m.get("trading")], ["VAL"])        # mandates are Collin's (ROSTER.md)
+        self.assertEqual([m["id"] for m in r], ["VAL", "VANCE", "VITO", "VAN", "VEX", "VIO", "VON", "VIK", "VERA", "VINCE", "VIRGIL"])
+        self.assertEqual([m["id"] for m in r if m.get("trading")], ["VAL"])        # the switch is Collin's (ROSTER.md)
         self.assertIn("risk_limits.json", next(m for m in r if m["id"] == "VERA")["owns"])
         self.assertEqual(fl.load_roster("/no/such/file.json"), [])
 
@@ -79,8 +81,8 @@ class FloorFile(unittest.TestCase):
                            {"owner": "VERA"}, "2026-12-24T15:00:00Z")
         val = doc["members"][0]
         self.assertEqual((val["id"], val["status"], val["score"]["realizedPnl"], val["score"]["openAtCost"]), ("VAL", "trading", 50.0, 1200.0))
-        self.assertTrue(all(m["status"].startswith("not trading") and m["score"] is None for m in doc["members"][1:]))
-        self.assertEqual((doc["floor"]["trades"], doc["deskOrphans"], doc["limits"], doc["build"]), (2, [], {"owner": "VERA"}, "z291"))
+        self.assertTrue(all(m["status"].startswith("switched off - ") and m["score"] is None and "money" not in m for m in doc["members"][1:]))
+        self.assertEqual((doc["floor"]["trades"], doc["deskOrphans"], doc["limits"], doc["build"]), (2, [], {"owner": "VERA"}, "z360"))
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "floor" / "floor.json"
             self.assertTrue(fl.write(doc, p))
@@ -93,7 +95,7 @@ class FloorFile(unittest.TestCase):
     def test_runner_opens_trades_on_vals_desk_and_writes_the_file(self):
         src = (ROOT / "pipeline" / "bot_runner.py").read_text()
         self.assertIn('"desk": fl.DEFAULT_DESK,', src)
-        self.assertEqual(src.count("    write_floor(state)"), 2)                         # both journal writes
+        self.assertEqual(src.count("    write_floor(state)"), 3)                         # both journal writes, and the other traders' closing marks (z360)
         for wf in ("bot-runner.yml", "bot-actions.yml"):
             self.assertIn("git add -A data/floor", (ROOT / ".github" / "workflows" / wf).read_text())
 

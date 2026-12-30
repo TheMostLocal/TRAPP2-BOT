@@ -175,7 +175,7 @@ class Doc(unittest.TestCase):
 class Runner(unittest.TestCase):
     def test_written_with_the_floor_file_and_staged(self):
         src = (ROOT / "pipeline" / "bot_runner.py").read_text()
-        self.assertIn("    write_decisions(state)\n", src)                                   # after write_floor's own file
+        self.assertIn("    write_decisions(dict(state, trades=", src)                         # after write_floor's own file; z360: with the other traders' trades
         self.assertIn('STATE_FILE.parent / "floor" / "decisions.json"', src)
         self.assertIn('load_history_dated(tk, "TRAPP2-1")', src)
         self.assertIn('lambda t: SECTOR_TO_ETF.get(t.get("sector")), _trade_pl)', src)                # the floor's P/L

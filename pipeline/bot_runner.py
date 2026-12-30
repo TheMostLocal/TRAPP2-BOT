@@ -309,7 +309,7 @@ def write_minutes(state):
         lines, _MIN_DONE[0] = _MINUTES[_MIN_DONE[0]:], len(_MINUTES)
         day = mh.et_now().strftime("%Y-%m-%d")                 # the session's date in New York (market_hours' DST rule)
         path = STATE_FILE.parent / "floor" / "minutes" / f"{day}.jsonl"
-        n = mn.append_minutes(path, lines, ts.now_iso(), mn.refs_of(state, day))
+        n = mn.append_minutes(path, lines, ts.now_iso(), mn.refs_of(state, day, floor_books()))
         log(f"session minutes: {n['added']} lines added to data/floor/minutes/{path.name} ({n['skipped']} said already this session) - "
             f"VAL {n['VAL']}, VERA {n['VERA']}, the floor {n['floor']}")
     except Exception as e:                                # noqa: BLE001
@@ -589,6 +589,10 @@ def load_universe():
                 "industry": r.get("industry") or "",
                 "nameWas": r.get("nameWas"),
                 "nameChangedAt": r.get("nameChangedAt"),
+                # z360: for the floor's other traders (run_traders); VAL reads none of the three
+                "country": r.get("country") or "",
+                "closeYest": _f(r.get("closeyest")),
+                "pbYahoo": _f(r.get("priceToBookYahoo")),
             }
     n_scan = sum(1 for v in rows.values() if v["scan"])
     n_conv = sum(1 for v in rows.values() if v["fxRate"] != 1.0)
@@ -5704,7 +5708,7 @@ def stamp_execution(state, ids_before, open_before, sess, universe, now_utc):
                 t["exitPriceBasis"] = "last available price (home market not in the NYSE session)"
 
 
-def _write_state(state, msg):
+def _write_state(state, msg, then=None):
     if DRY_RUN:
         log(f"DRY RUN - not writing state ({msg}).")
         return
@@ -5713,6 +5717,8 @@ def _write_state(state, msg):
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"{msg} · wrote {STATE_FILE}")
     write_ledger_audit(state)
+    if then:
+        then()                         # z360: the floor's other traders, once VAL's journal is on disk
     write_floor(state)                 # z291: the Trading Floor file, with the journal
     write_minutes(state)               # z296: the session minutes, with the journal
 
@@ -5752,17 +5758,78 @@ def audit_earnings(state, prev_path=None, fetch=None):
     return la.merge_earnings(la.seen_earnings(prev_path) if prev_path else {}, fresh)
 
 
+# ------------------------------------------------------------------------------- the floor's other traders (z360) ---
+# Build order #10: every trader keeps its own book. VAL's is this journal. The others run after her pass, on the prices
+# she just traded on, in books of their own (data/floor/books/<ID>.json, pipeline/floor_traders.py) - her journal is
+# already on disk, they can't reach it, and a fault of theirs is a line in the log. Everyone but VAL switched off (config/
+# floor/roster.json) and no book on disk: not even the module is loaded.
+def trader_market(universe, fresh, sess, now_utc):
+    """What this pass gives the other traders: the prices, and this file's own readers (what they cached is used again)."""
+    import floor_book as fb
+    ok, why = entry_window(sess, {})                          # VAL's window for new trades; each has its own look a day
+
+    def price_missing(doc):                                   # a name they hold that no book prices: Yahoo's own quote
+        got = price_orphans(universe, doc, now_utc)
+        if sess["open"] or FORCE_SESSION:
+            fresh.update(fresh_universe({t: universe[t] for t in got}, now_utc))
+
+    def direct(t):
+        """A fund no book prices this pass (SH while the laptop's book is off): Yahoo's own quote, as for a held name (z207),
+        with the average dollar volume of its last full sessions, so the 2 % rule holds for it too. -> a fresh row or None."""
+        res = _yahoo_chart(t)
+        row, _ = orphan_row(t, res, now_utc)
+        if not row:
+            return None
+        q = (((res.get("indicators") or {}).get("quote") or [{}])[0] or {})
+        dv = [c * v for at, c, v in zip(res.get("timestamp") or [], q.get("close") or [], q.get("volume") or [])
+              if _f(c) and _f(v) and datetime.fromtimestamp(int(at), tz=timezone.utc).date().isoformat() < row["asOf"][:10]]
+        row["dv20USD"] = sum(dv) / len(dv) if dv else None
+        universe.setdefault(t, row)
+        fresh.update(fresh_universe({t: row}, now_utc))
+        return fresh.get(t)
+    return fb.Market(
+        universe=universe, fresh=fresh, sess=sess, date=sess["date"], now=now_utc, raw=RAW, log=log, fetch_json=fetch_json,
+        history=load_history_dated, chain=_load_option_chain, day_status=mh.day_status, price_missing=price_missing, direct=direct,
+        filings=lambda t: _SEC.get(str(t).upper()) or {}, filings_card=filings_of, no_long_items=NO_LONG_ITEMS,
+        management=lambda t: None if _MGMT["stale"] else management_of(t), management_card=management_card,
+        catalyst=lambda t: tb.catalyst_info(_CAL, t, sess["date"]), renamed=lambda u: recently_renamed(u, sess["date"]),
+        realized_pnl=realized_pnl, fee_bps=FEE_BPS, fx_of=lambda c: usd_factor(c, CA_STATE["fx"] or {}),
+        actions=ca.Store(STATE_FILE.parent / "floor" / "corporate_actions.json"),
+        entries_open=bool(ok and (sess["open"] or FORCE_SESSION)), entries_why=why)
+
+
+def run_traders(universe, fresh, sess, now_utc, kind="session"):
+    """-> True when one of their books changed. kind: "session" (a pass while the market is open) or "close" (the day's last
+    prices, no trades). Never fails VAL's pass."""
+    try:
+        folder = STATE_FILE.parent / "floor" / "books"
+        if not any(m.get("trading") is True and m["id"] != fl.DEFAULT_DESK for m in fl.load_roster()) and not folder.exists():
+            return False
+        import floor_traders as ft
+        return bool(ft.run(trader_market(universe, fresh, sess, now_utc), kind, folder, dry=DRY_RUN))
+    except Exception as e:                                # noqa: BLE001
+        log(f"::warning::the floor's other traders didn't run ({type(e).__name__}: {e}) - VAL's journal is written, their books stay as they were")
+        return False
+
+
+def floor_books():
+    """z360: {trader: book} of the other traders ({} while nobody but VAL has traded)."""
+    return fl.load_books(STATE_FILE.parent / "floor" / "books")
+
+
 def write_floor(state):
     """z291: data/floor/floor.json - the Trading Floor's roster with each desk's book (VAL = this journal), the floor
     overall, the signal registry, the risk limits' owner. Written with the journal; never fails the pass; changes no
-    decision."""
+    decision. z360: the other traders' books are in it once they have one."""
+    books = {}
     try:
+        books = floor_books()
         roster = fl.load_roster()
         reg = fl.signal_registry(BASE_WEIGHTS, state.get("learnedWeights") or {}, state.get("signalScores") or [],
                                  COMPANY_SIGNALS, LONG_TERM_SIGNALS, SWING_SIGNALS, roster)
         lim = {"file": "config/risk_limits.json", "owner": "VERA", "fromFile": len(getattr(rb, "_LIMITS", {}) or {}),
                "variablesSet": sorted(k for k in os.environ if k.startswith("RUNNER_RISK_") and os.environ.get(k) not in (None, ""))}
-        doc = fl.floor_doc(state, _trade_pl, lambda t: t.get("notional") or t.get("dollars"), reg, roster, lim, ts.now_iso())
+        doc = fl.floor_doc(state, _trade_pl, lambda t: t.get("notional") or t.get("dollars"), reg, roster, lim, ts.now_iso(), books)
         w = fl.write(doc, STATE_FILE.parent / "floor" / "floor.json")
         f = doc["floor"]
         log(f"trading floor: {sum(1 for m in doc['members'] if m.get('trading'))} of {len(doc['members'])} trading (VAL = this journal) · "
@@ -5770,7 +5837,7 @@ def write_floor(state):
             f"{len(reg)} signals in the registry · {'written' if w else 'unchanged'}")
     except Exception as e:                                # noqa: BLE001
         log(f"::warning::trading floor file not written ({type(e).__name__}: {e})")
-    write_decisions(state)
+    write_decisions(dict(state, trades=trades_list(state) + [t for b in books.values() for t in b["trades"]]) if books else state)
 
 
 def write_decisions(state):
@@ -5910,10 +5977,14 @@ def main():
                 log(f"risk report unavailable ({type(e).__name__}: {e})")
             finalize_state(state, sig_before)
             recompute(state, universe, today)
-            _write_state(state, "after-close review of open positions (no trades)")
+            _write_state(state, "after-close review of open positions (no trades)",
+                         lambda: run_traders(universe, {}, sess, now_utc, "close"))
             return
         if not app_done and not ca_done and not corr_done:
             log("market closed - no trades; journal unchanged (nothing written)")
+            if eod and run_traders(universe, {}, sess, now_utc, "close"):      # z360: the others' closing marks
+                write_floor(state)
+                write_minutes(state)
             return
         finalize_state(state, sig_before)
         recompute(state, universe, today)
@@ -6125,6 +6196,7 @@ def main():
         f"bankroll ${state['bankroll']:,.2f} · book ${state['equityCurve'][-1]['value']:,.2f}")
 
     if DRY_RUN:
+        run_traders(universe, fresh, sess, now_utc)          # z360: what the others would do, written nowhere either
         log("DRY RUN — not writing state.")
         return
     if not opened and not closed:
@@ -6136,6 +6208,7 @@ def main():
     STATE_FILE.write_text(json.dumps(state, separators=(",", ":")))
     log(f"wrote {STATE_FILE}")
     write_ledger_audit(state)          # z238: the session pass writes the journal here - the audit too (z234 hooked _write_state only)
+    run_traders(universe, fresh, sess, now_utc)              # z360: the floor's other traders, in their own books
     write_floor(state)                 # z291: the Trading Floor file, with the journal
     write_minutes(state)               # z296: the session minutes, with the journal
 
