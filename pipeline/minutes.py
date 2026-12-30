@@ -17,6 +17,8 @@
 #  Record: {"t": when the pass said it, "who", "kind", "ticker"?, "text", "ref"?}
 #  Kinds - VAL: scan, candidate, take, pass, note, review, close, trim, rotate, learning · VERA: limits, limit, veto ·
 #  floor: snapshot, data, summary.
+#  z360: the floor's other traders speak for themselves: "VINCE · take PNC: …" (floor_book.Book.say) is VINCE's line, with
+#  the trade's id in HIS book as `ref`. Their kinds: scan, take, trim, close, note, limit.
 # ============================================================
 import json
 import re
@@ -55,6 +57,8 @@ RULES = [
                 r"Business Web (?:context|links): |IPO calendar: |filings / short: |patterns: |quant signals: |state: bankroll )"),
      "floor", "snapshot", None),
 ]
+# z360: a line another trader said: "<ID> · <kind>[ <ticker>]: <words>"
+OTHER = re.compile(r"^([A-Z][A-Z0-9]{2,11}) · (scan|take|trim|close|note|limit)(?: " + _TK + r")?: (.+)$", re.S)
 # said once a session unless the words change (numbers aside); the rest - takes, passes, vetoes, exits - every time
 ONCE = {"review", "snapshot", "limit", "limits", "learning", "data", "scan"}
 _NUM = re.compile(r"[-+−]?\$?\d[\d,]*(?:\.\d+)?%?")
@@ -67,6 +71,9 @@ def minute_of(line):
         return None
     if s.startswith("summary: +0 opened · 0 closed"):
         return None                                        # nothing done this pass
+    m = OTHER.match(s)
+    if m:
+        return {"who": m.group(1), "kind": m.group(2), "text": (f"{m.group(3)}: " if m.group(3) else "") + m.group(4), **({"ticker": m.group(3)} if m.group(3) else {})}
     for rx, who, kind, g in RULES:
         m = rx.match(s)
         if m:
@@ -82,9 +89,16 @@ def key_of(rec):
     return (rec.get("who"), rec.get("kind"), rec.get("ticker"), _NUM.sub("#", rec.get("text") or ""))
 
 
-def refs_of(state, day):
+def refs_of(state, day, books=None):
     """{ticker: id} - the trade a line about a ticker means: the newest trade of that ticker opened, open or closed on
-    the session day (the journal's own id, the decision log's key)."""
+    the session day (the journal's own id, the decision log's key). z360: another trader's under "<ID> <ticker>"."""
+    out = _refs(state, day)
+    for who, b in (books or {}).items():
+        out.update({f"{who} {k}": v for k, v in _refs(b, day).items()})
+    return out
+
+
+def _refs(state, day):
     best = {}
     for t in (state or {}).get("trades") or []:
         if not isinstance(t, dict) or not t.get("id") or not t.get("ticker") or t.get("status") == "void":
@@ -131,11 +145,11 @@ def append_minutes(path, lines, now_iso, refs=None):
             said.add(k)
         out = {"t": now_iso, **rec}
         if rec.get("ticker") and refs and rec["kind"] in ("take", "close", "trim", "review", "rotate"):
-            ref = refs.get(rec["ticker"].upper())
+            ref = refs.get(rec["ticker"].upper() if rec["who"] in WHO else f"{rec['who']} {rec['ticker'].upper()}")
             if ref:
                 out["ref"] = ref
         new.append(out)
-    n = {"added": len(new), "skipped": skipped, **{w: sum(1 for r in new if r["who"] == w) for w in WHO}}
+    n = {"added": len(new), "skipped": skipped, **{w: sum(1 for r in new if r["who"] == w) for w in WHO + tuple(sorted({r["who"] for r in new} - set(WHO)))}}
     if new:
         p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "a", encoding="utf-8") as f:
