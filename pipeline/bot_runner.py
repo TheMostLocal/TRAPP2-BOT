@@ -187,6 +187,16 @@ SECTOR_TO_ETF = {
 STARTING_BANKROLL = 100000.0
 
 # ---- safety knobs ----
+def _sb_auth(key):
+    """z345 (STATUS ⏰ 168 (a)): Supabase's new keys (sb_secret_... / sb_publishable_...) are not JWTs and go on the `apikey`
+    header only. A legacy JWT key also goes on `Authorization: Bearer`, exactly as before - today's requests don't change,
+    and a new key works the day it is swapped into the secret."""
+    h = {"apikey": key}
+    if isinstance(key, str) and key.startswith("eyJ") and key.count(".") == 2:
+        h["Authorization"] = f"Bearer {key}"
+    return h
+
+
 def _envf(name, default):
     try:
         return float(os.environ.get(name, default))
@@ -3333,7 +3343,7 @@ def pull_supabase_trades(state):
     try:
         while True:
             req = urllib.request.Request(f"{url}/rest/v1/bot_trades?select=id,trade,updated_at&order=id&limit=1000&offset={offset}",
-                                         headers={"apikey": key, "Authorization": f"Bearer {key}"})
+                                         headers=_sb_auth(key))
             with urllib.request.urlopen(req, timeout=30) as r:
                 page = json.loads(r.read().decode())
             rows += page

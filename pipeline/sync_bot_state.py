@@ -22,6 +22,16 @@ JOURNAL = ROOT / "data" / "bot_training_data.json"
 STATE = Path(os.environ.get("RUNNER_TEMP") or "/tmp") / "bot_state_pushed.txt"
 
 
+def _sb_auth(key):
+    """z345 (STATUS ⏰ 168 (a)): Supabase's new keys (sb_secret_... / sb_publishable_...) are not JWTs and go on the `apikey`
+    header only. A legacy JWT key also goes on `Authorization: Bearer`, exactly as before - today's requests don't change,
+    and a new key works the day it is swapped into the secret."""
+    h = {"apikey": key}
+    if isinstance(key, str) and key.startswith("eyJ") and key.count(".") == 2:
+        h["Authorization"] = f"Bearer {key}"
+    return h
+
+
 def row(doc, gen, now=None):
     """z254: the upserted row. updated_at is set on every push - the column's default only fills it on insert, so the row
     read 2026-10-26 while generated_at (what the app's head check reads) moved every pass."""
@@ -55,7 +65,7 @@ def main():
     clean = sb._sb_finite(doc) if hasattr(sb, "_sb_finite") else doc     # NaN / inf never reach JSON
     body = json.dumps([row(clean, gen)], allow_nan=False).encode()
     req = urllib.request.Request(f"{url}/rest/v1/bot_state?on_conflict=id", method="POST", data=body,
-                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                 headers={**_sb_auth(key), "Content-Type": "application/json",
                                           "Prefer": "resolution=merge-duplicates,return=minimal"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
