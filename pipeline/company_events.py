@@ -17,7 +17,8 @@
 #    cash and shares       the cash part is booked as a sale at the deal's value that day, the rest becomes the buyer's shares
 #    an option there       the contract now delivers that package (OCC's rule): marked by the model on the package's price,
 #                          no stop or target on it, settled at expiry
-#    delisted, bankrupt    frozen and flagged. It carries over to its over-the-counter symbol when that has a real quote
+#    delisted              frozen and flagged. It carries over to its over-the-counter symbol when that has a real quote
+#    a bankruptcy filing   flagged, and managed at its quote while it still trades
 #    the ticker is another company's now   frozen and flagged: that price is not this trade's
 #  A SHORT goes the same way with its sign turned.
 #  NOTHING IS SETTLED ON A GUESS. The terms must come from the filing or the company's own release (basis), be in dollars,
@@ -40,8 +41,9 @@ FIT = 0.15                                    # the deal's value against the las
 RENAME_FIT = 0.35                             # a new ticker nobody checked: its price against the last mark
 DEAL = {"acquired", "merged"}
 ENDED = {"renamed", "acquired", "merged", "delisted"}                         # its trading under this ticker ended that day
+SOFT = {"dropped", "otc", "bankruptcy"}                                       # flagged only: it may still trade, and its quote decides
 STOPPED = ENDED | {"dropped", "otc"}                                          # ... or it left the SEC's list / its exchange
-QUIET = {"form", "not-listed", "company-renamed"}                             # nothing happened to a holder
+QUIET = {"form", "not-listed", "company-renamed", "returned"}                 # nothing happened to a holder
 MAX_AGE_DAYS = 10                             # a record older than this is still used, and the log says so
 PRICE_KEYS = ("entryPrice", "entryPriceLocal", "stopPrice", "targetPrice", "peakPrice", "troughPrice", "trailStop", "lastPrice", "lastPriceLocal")
 _WORDS = {"inc", "incorporated", "corp", "corporation", "co", "company", "companies", "ltd", "limited", "plc", "lp", "l", "p", "llc", "sa", "nv",
@@ -90,9 +92,15 @@ class Events:
             if isinstance(p, dict) and p.get("symbol"):
                 self.pending[str(p["symbol"]).upper()] = p
 
+    def _live(self, sym, day):
+        """A ticker's events up to `day`, without a 'left the SEC's list' that was taken back when it returned."""
+        got = [e for e in self.by.get(str(sym or "").upper(), []) if str(e["date"])[:10] <= day]
+        back = max((str(e["date"])[:10] for e in got if e["type"] == "returned"), default="")
+        return [e for e in got if not (e["type"] in ("dropped", "otc") and str(e["date"])[:10] <= back)]
+
     def last(self, sym, day):
         """The newest event of a ticker on or before `day` that says whose ticker it is."""
-        got = [e for e in self.by.get(str(sym or "").upper(), []) if str(e["date"])[:10] <= day and e["type"] not in QUIET]
+        got = [e for e in self._live(sym, day) if e["type"] not in QUIET and e["type"] != "bankruptcy"]
         return got[-1] if got else None
 
     def stopped(self, sym, day):
@@ -101,13 +109,12 @@ class Events:
         return what(e) if e and e["type"] in STOPPED else None
 
     def during(self, sym, since, day, inclusive):
-        """The first event that touches a holder of `sym` from `since` to `day`."""
-        for e in self.by.get(str(sym or "").upper(), []):
-            d = str(e["date"])[:10]
-            if e["type"] in QUIET or d > day or d < since or (d == since and (not inclusive or e["type"] == "reassigned")):
-                continue
-            return e
-        return None
+        """The first event that touches a holder of `sym` from `since` to `day`. One that only flags the trade (a bankruptcy
+        filing, a ticker that left the SEC's list) gives way to one that ends its trading, whichever came first."""
+        got = [e for e in self._live(sym, day) if e["type"] not in QUIET and str(e["date"])[:10] >= since
+               and not (str(e["date"])[:10] == since and (not inclusive or e["type"] == "reassigned"))]
+        hard = [e for e in got if e["type"] not in SOFT]
+        return (hard or got[-1:] or [None])[0]
 
 
 def what(e):
@@ -122,6 +129,8 @@ def what(e):
         return f"{n} stopped trading on {e.get('exchange') or 'its exchange'} on {d}"
     if t == "reassigned":
         return f"{e.get('symbol')} is {n} since {d}" + (f", it was {e['was']}" if e.get("was") else "")
+    if t == "bankruptcy":
+        return f"{n} filed for {'Chapter ' + str(e['chapter']) + ' ' if e.get('chapter') else ''}bankruptcy on {d}"
     if t == "otc":
         return f"{n} left its exchange for the over-the-counter market by {d}"
     if t == "dropped":
@@ -148,6 +157,8 @@ def terms(e):
     d = e.get("deal")
     if not isinstance(d, dict):
         return None, "its terms are not on record yet"
+    if d.get("unclear"):
+        return None, str(d["unclear"])
     cash, ratio = num(d.get("cash")), num(d.get("ratio"))
     if (cash is None or cash <= 0) and (ratio is None or ratio <= 0):
         return None, "its terms are not on record yet"
@@ -343,6 +354,8 @@ def _one(t, e, today, now, price):
         if otc and price and price(otc, None) is not None and (t.get("instrument") or "shares") == "shares":
             return _carry(t, e, otc, None, today, now)
         return _freeze(t, e, "there is no market price to mark it at" + (f" ({otc} has no quote either)" if otc else ""), today, now)
+    if kind == "bankruptcy":                                          # its shares can go on trading: managed at their quote
+        return _freeze(t, e, "still managed at its quote; its shares are often worth nothing in the end", today, now, hold=False)
     return _freeze(t, e, "what happened to it is not confirmed yet", today, now, hold=False)      # dropped, otc: the quote still decides
 
 
@@ -371,8 +384,7 @@ def apply(doc, events, today, price=None, log=print, now_iso=None):
                     break
                 e = events.during(sym, since, today, inclusive=not moved)
                 while e is not None and (_done(t, e) or (e["type"] == "reassigned" and same_company(e.get("was"), e.get("name")))):
-                    later = [x for x in events.by.get(sym, []) if str(x["date"])[:10] > str(e["date"])[:10] and str(x["date"])[:10] <= today and x["type"] not in QUIET]
-                    e = later[0] if later else None
+                    e = events.during(sym, str(e["date"])[:10], today, inclusive=False)
                 if e is None:
                     if t.get("companyEvent"):                         # taken back or corrected in the record
                         out.append(f"{sym}: no company event on record any more - managed as usual")

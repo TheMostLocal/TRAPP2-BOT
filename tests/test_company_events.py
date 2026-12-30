@@ -66,6 +66,49 @@ def bank(doc):
     return ts.ledger_bankroll(doc, 100000.0)
 
 
+class FlaggedOnly(unittest.TestCase):
+    BANK = ev("OLDC", "bankruptcy", day="2026-12-10", chapter="11")
+
+    def test_a_bankruptcy_is_flagged_and_goes_on_at_its_quote(self):
+        doc, out = go(shares(), reg(self.BANK))
+        t = doc["trades"][0]
+        self.assertEqual(t["status"], "open")
+        self.assertFalse(ce.frozen(t))
+        self.assertIn("filed for Chapter 11 bankruptcy on 2026-12-10", t["companyEvent"]["why"])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(go(doc["trades"], reg(self.BANK))[1], [])                # said once
+        self.assertIsNone(reg(self.BANK).stopped("OLDC", DAY))                    # still trading: the traders' own rules decide
+
+    def test_a_delisting_after_the_bankruptcy_freezes_it(self):
+        e = reg(self.BANK, ev("OLDC", "delisted", day="2026-12-20", exchange="Nasdaq"))
+        doc, _ = go(shares(), e)
+        self.assertTrue(ce.frozen(doc["trades"][0]))
+        self.assertEqual(doc["trades"][0]["companyEvent"]["type"], "delisted")
+        self.assertIn("stopped trading on Nasdaq", e.stopped("OLDC", DAY))
+
+    def test_the_secs_list_catching_up_later_changes_nothing(self):
+        """OGN: bought 12-11, gone from the SEC's list 12-28."""
+        e = reg(ev("OLDC", "acquired", day="2026-12-11", by="Buyer Inc.", deal={"cash": 50.0}), ev("OLDC", "dropped", day="2026-12-28"))
+        doc, _ = go(shares(), e)
+        self.assertEqual((doc["trades"][0]["status"], doc["trades"][0]["exitPrice"]), ("closed", 50.0))
+
+    def test_a_ticker_that_came_back_is_open_again(self):
+        gone, back = ev("OLDC", "dropped", day="2026-12-20"), ev("OLDC", "returned", day="2026-12-23")
+        self.assertTrue(reg(gone).stopped("OLDC", DAY))
+        self.assertIsNone(reg(gone, back).stopped("OLDC", DAY))
+        doc, _ = go(shares(), reg(gone))
+        self.assertIn("companyEvent", doc["trades"][0])
+        doc, out = go(doc["trades"], reg(gone, back))
+        self.assertNotIn("companyEvent", doc["trades"][0])
+        self.assertEqual(len(out), 1)
+
+    def test_terms_that_need_a_person_freeze_it_with_the_reason(self):
+        why = "the buyer has two classes of shares and the filing's class is not settled"
+        doc, _ = go(shares(), reg(ev("OLDC", "acquired", by="Buyer Inc.", byTicker="NEWC", deal={"cash": 10.0, "ratio": 0.8, "unclear": why})), {"NEWC": 50.0})
+        self.assertTrue(ce.frozen(doc["trades"][0]))
+        self.assertIn(why, doc["trades"][0]["companyEvent"]["why"])
+
+
 class Bought(unittest.TestCase):
     CASH = ev("OLDC", "acquired", by="Buyer Inc.", deal={"cash": 50.0})
 
