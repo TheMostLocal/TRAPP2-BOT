@@ -100,3 +100,6 @@
 {"t":"2026-12-30T15:08:42+00:00","who":"VERA","kind":"limit","text":"risk: skipped cluster 1 · new risk today 0.17% of the book (cap 2.5%)"}
 {"t":"2026-12-30T15:08:42+00:00","who":"VAL","kind":"take","text":"opened HII long shares · medium · $1,477 (score 0.28)","ticker":"HII","ref":"HII-2026-12-30-runner-1798643320"}
 {"t":"2026-12-30T15:08:42+00:00","who":"floor","kind":"summary","text":"summary: +1 opened · 0 closed · bankroll $106,916.87 · book $107,075.76"}
+{"t":"2026-12-30T15:35:21+00:00","who":"floor","kind":"snapshot","text":"today's trends: under pressure (2 of 7) · S&P 500 -0.046% (provisional 10:03) · run -2 through 2026-12-29 · no size change · positioning: no signal · FINRA settled 2026-12-15: the 50 most-shorted +2.9% dollars short · dealer gamma (SPY) +3.3B per 1%, flip -0.2%"}
+{"t":"2026-12-30T15:35:21+00:00","who":"VAL","kind":"review","text":"review HII long · medium (day 0 of ~40, min hold 5) · -0.0% · score +0.28 (entry +0.28) · earnings 2027-02-04 (36d) · stop 287.4608 / target 408.325 → HOLD: minimum hold (0/5 sessions) - only a −18% move closes it · credit BBB","ticker":"HII","ref":"HII-2026-12-30-runner-1798643320"}
+{"t":"2026-12-30T15:35:21+00:00","who":"VAL","kind":"scan","text":"entries: today's entry scan already ran (10:05 ET) - one scan per session; exits and requests still run every pass"}
