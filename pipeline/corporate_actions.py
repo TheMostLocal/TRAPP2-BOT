@@ -236,8 +236,10 @@ def process(state, store, today, restate_fn=None, fx_of=None, log=print, window_
         open_ = t.get("status") == "open"
         if not open_ and str(t.get("exitDate") or "")[:10] < cutoff:
             continue
+        if (t.get("companyEvent") or {}).get("frozen"):            # z371: that ticker may be another company's by now
+            continue
         ev = store.get(tk)
-        entry = str(t.get("entryDate") or "")[:10]
+        entry = max(str(t.get("entryDate") or "")[:10], str(t.get("tickerSince") or "")[:10])   # z371: the buyer's shares from the merger's day on
         last = today if open_ else str(t.get("exitDate") or today)[:10]
         for s in ev.get("splits") or []:
             if entry < s["exDate"] <= last and not _applied(t, "split", s["exDate"]) and not _applied(t, "split-flag", s["exDate"]):

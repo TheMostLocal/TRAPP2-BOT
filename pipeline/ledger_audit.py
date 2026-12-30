@@ -50,6 +50,12 @@
 #    calendar also gives takes over that row's label (the calendar's release time stays when it has one - an 8-K carries
 #    a date only). Live check #871: GME 12-08 read 'calendar (last)' - the calendar's row came first in the runner's list
 #    and in the kept file, and the merge kept the first source. Now '8-K Item 2.02 (0001326380-26-000074)'.
+#  z371 - a company that was bought, merged, renamed or delisted while a trade was open (company_events.py):
+#    company-event (error)     the trade is frozen: the deal's terms aren't confirmed, or there is no market price for it
+#    opened-after-stop (error) the trade was opened after its company had stopped trading (PBRG 10-28) - no such fill
+#    company-watch (watch)     its ticker left the SEC's list or its exchange, and nothing says why yet
+#    deal-announced (watch)    a deal for a held company is announced and not closed: what it pays, when, the filing
+#    a trade those terms settled isn't held against the option model: it was closed at the deal's value, not at a quote.
 #  A trade the owner corrected (config/trade_corrections.json - corrections.py) isn't raised for what was corrected; a
 #  busted (void) trade is counted, not checked.
 # ============================================================
@@ -64,7 +70,7 @@ import risk_book as rb       # noqa: E402
 import trade_book as tb      # noqa: E402
 import trade_sync as ts      # noqa: E402
 
-BUILD = "z259"
+BUILD = "z371"
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "bot_training_data.json"
 OUT = ROOT / "data" / "ledger_audit.json"
@@ -275,7 +281,7 @@ def check_option(t, out, earnings=None):
                              f"Exit {exit_v}/sh x {c} contract(s) x 100 against the entry {t.get('optionNet') or t.get('optionPremium')}/sh "
                              f"with entry + exit commissions gives {_money(exp)}.",
                              "Find which number is wrong; correct it through config/trade_corrections.json.", pnl=pl, expected=exp))
-    if repriced:
+    if repriced or settled_by_deal(t):
         return
     reason = str(t.get("exitReason") or "")
     mid_x, ex_x = _model(t, t.get("exitPrice"), t.get("exitDate"))
@@ -365,6 +371,38 @@ def check_option(t, out, earnings=None):
                                      earningsKnown=[k["date"] for k in known] or None))
 
 
+def settled_by_deal(t):
+    """z371: closed by a deal's terms, not by a quote."""
+    return str(t.get("exitReason") or "") == "bought out" or any(a.get("type") == "settled" for a in (t.get("corporateActions") or []))
+
+
+def check_company(t, out):
+    """z371: every open trade, shares or option, whose company was bought, merged, renamed or delisted - or is about to be."""
+    c, p, tk = t.get("companyEvent") or {}, t.get("pendingDeal") or {}, t.get("ticker")
+    cost = _money(_f(t.get("dollars") or t.get("notional")) or 0)
+    src = f" Source: {c['source']}." if c.get("source") else ""
+    if c.get("dead"):
+        out.append(_find("opened-after-stop", "error", t, f"{tk} was bought on {t.get('entryDate')}, after it had stopped trading",
+                         f"{c.get('why')}. Cost {cost}.{src}", "Bust it (config/trade_corrections.json, kind bust): no fill was possible.", event=c.get("event")))
+    elif c.get("frozen"):
+        out.append(_find("company-event", "error", t, f"{tk} is frozen at its last price: {c.get('why')}",
+                         f"Open since {t.get('entryDate')}, cost {cost}, last marked at {t.get('lastPrice')}. No stop, target or sale acts on it.{src}",
+                         ("It settles by itself at expiry." if c.get("settles") else
+                          "Add the terms with their filing (deal: cash a share, the buyer's shares a share, basis, source) to "
+                          "TRAPP2-ANALYTICS config/symbol_events.json - the next pass settles it. No terms to add: bust it or close it (a correction)."),
+                         event=c.get("event")))
+    elif c:
+        out.append(_find("company-watch", "watch", t, f"{tk}: {c.get('why')}", f"Open since {t.get('entryDate')}, cost {cost}. It is still managed at its quote.{src}",
+                         "Find out what happened; add it to TRAPP2-ANALYTICS config/symbol_events.json.", event=c.get("event")))
+    if p:
+        gives = " and ".join(x for x in (f"${p['cash']:g} in cash" if _f(p.get("cash")) else "", f"{p['ratio']:g} {p.get('byTicker') or 'of the buyer'} shares" if _f(p.get("ratio")) else "") if x)
+        out.append(_find("deal-announced", "watch", t, f"{tk}: a deal to buy the company is announced and not closed",
+                         " · ".join(x for x in (p.get("text"), f"by {p['by']}" if p.get("by") else "", f"pays {gives} a share" if gives else "the terms are not read yet",
+                                                f"announced {p['announced']}" if p.get("announced") else "", f"expected {p['expected']}" if p.get("expected") else "",
+                                                f"last price {t.get('lastPrice')}", p.get("source")) if x),
+                         "Nothing to do: the trade keeps its plan and settles on the deal's terms when it closes."))
+
+
 def check_shares(t, today, out):
     if t.get("status") == "closed":
         e, x = _f(t.get("entryPrice")), _f(t.get("exitPrice"))
@@ -390,6 +428,8 @@ def check_shares(t, today, out):
         return
     if t.get("status") != "open":
         return
+    if (t.get("companyEvent") or {}).get("frozen"):
+        return                                           # z371: check_company says it
     since = t.get("unpricedSince")
     if since:
         n = tb.sessions_between(since, today)
@@ -498,6 +538,8 @@ def audit(state, start=START, now_iso=None, earnings=None, dv_now=None):
                              f"exitDate {t.get('exitDate')}, exitPrice {t.get('exitPrice')}, pnl {t.get('pnl')}.", "Fix the record."))
             continue
         try:
+            if st == "open":
+                check_company(t, out)
             if t.get("instrument") == "option":
                 if st == "closed":
                     check_option(t, out, earnings)
@@ -543,7 +585,8 @@ def audit(state, start=START, now_iso=None, earnings=None, dv_now=None):
             "note": "Every trade in the bot's journal checked against what can be true (pipeline/ledger_audit.py). Errors: a loss "
                     "beyond what the position could lose, an option exit at an impossible value, a stop on a quote the stock "
                     "doesn't explain, a P/L that doesn't follow from its own numbers, a round trip or an open position on a quote "
-                    "nobody trades, a position with no price, a bankroll that isn't the ledger, an option sold into no bid (z250). "
+                    "nobody trades, a position with no price, a bankroll that isn't the ledger, an option sold into no bid (z250), "
+                    "a trade frozen because its company was bought or delisted and the terms aren't confirmed (z371). "
                     "Watch: an option exit far from the model or priced from an earlier day's chain, a stop after earnings. "
                     "Corrections are the owner's (config/trade_corrections.json)."}
 

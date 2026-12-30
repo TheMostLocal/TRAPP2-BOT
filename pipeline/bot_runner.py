@@ -50,6 +50,9 @@ LEDGER CHECKS AND BALANCES (z234)
   * no new position on a quote nobody trades, and a held one on such a quote is frozen (risk_book.dead_quote);
   * an option exit trades on this session's quotes, and a stop needs two independent quotes (trade_book.stop_gate);
   * every journal write also writes data/ledger_audit.json (ledger_audit.py) - the Market Wrap turns it into Review cards.
+  * z371: a held company that is bought, merged, renamed or delisted (company_events.py, TRAPP2-ANALYTICS data/symbols/
+    registry.json): the trade settles on the deal's confirmed terms, carries over to the new ticker, or is frozen and raised
+    by the ledger audit; no new trade in a ticker its company no longer trades under. Before anything is priced, every pass.
 
 Stdlib only (urllib + json + math). No pip installs.
 """
@@ -69,7 +72,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alt_research  # noqa: E402  research-driven gate for crypto & futures
 import corporate_actions as ca  # noqa: E402  z166: splits and dividends
+import company_events as ce  # noqa: E402  z371: companies bought, merged, renamed, delisted - open trades and the gate on new ones
 CA_STATE = {"store": None, "fx": None}
+CE_STATE = {"events": None}          # z371: the record of company changes, read once a pass
 import trade_book as tb  # noqa: E402  z138: horizons (short / medium / long), options, catalysts, position reviews
 import risk_book as rb  # noqa: E402  z186: risk-budgeted sizes, sector / cluster / beta caps, drawdown throttle
 import market_tape as mt  # noqa: E402  z202: the market read as known at a session's open (the record of trends)
@@ -907,9 +912,11 @@ def apply_short_interest(rows, doc=None, today=None):
     return out
 
 
-def _yahoo_chart(t):
+def _yahoo_chart(t, rng=None):
     """Yahoo's v8 chart result for one symbol (5 sessions of daily bars and the live meta), or None."""
     url = YAHOO_CHART.format(t=urllib.parse.quote(t, safe="=^-."))
+    if rng:
+        url = url.replace("range=5d", f"range={rng}")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (valuatio-bot-runner)", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
         doc = json.loads(r.read().decode("utf-8", "replace"))
@@ -986,6 +993,53 @@ def price_orphans(universe, state, now_utc, fetch=None):
         elif not p.get("unpricedSince"):
             p["unpricedSince"] = today
     return got
+
+
+SYMBOLS_URL = os.environ.get("RUNNER_SYMBOLS_URL") or f"{RAW}/TRAPP2-ANALYTICS/main/data/symbols/registry.json"
+
+
+def load_company_events(today, fetch=None):
+    """z371: the dated record of companies bought, merged, renamed and delisted (TRAPP2-ANALYTICS). Unreadable: nothing is
+    applied this pass, and the log says so."""
+    CE_STATE["events"] = ce.Events((fetch or fetch_json)(SYMBOLS_URL, timeout=30), today)
+    return CE_STATE["events"]
+
+
+def company_price(universe, now_utc, chart=None):
+    """z371: price(ticker, day) for company_events - the last close on or before `day` (at most a week older), or with no day
+    the price now; from the books, else Yahoo's own chart. None when neither has one."""
+    memo = {}
+
+    def bars(t):
+        if t not in memo:
+            try:
+                memo[t] = (chart or _yahoo_chart)(t, "6mo")
+            except Exception:                                   # noqa: BLE001 - no price is an answer here
+                memo[t] = None
+        return memo[t]
+
+    def price(ticker, day=None):
+        t = str(ticker or "").upper()
+        u = universe.get(t)
+        if not day:
+            if u:
+                return _f(u.get("price"))
+            row, _ = orphan_row(t, bars(t), now_utc)
+            return _f((row or {}).get("price"))
+        rows = list(load_history_dated(t, u.get("repo")) or []) if u and u.get("repo") else []
+        if not rows or rows[-1][0] < day:
+            res = bars(t) or {}
+            if str((res.get("meta") or {}).get("currency") or "") == "USD":
+                q = (((res.get("indicators") or {}).get("quote") or [{}])[0] or {}).get("close") or []
+                rows = rows + [(datetime.fromtimestamp(int(at), tz=timezone.utc).date().isoformat(), _f(c))
+                               for at, c in zip(res.get("timestamp") or [], q) if _f(c)]
+        got = max((r for r in rows if r[0] <= day and r[1]), default=None)
+        if got and (datetime.fromisoformat(day) - datetime.fromisoformat(got[0])).days <= 7:
+            return got[1]
+        if u and (now_utc.date() - datetime.fromisoformat(day).date()).days <= 1:
+            return _f(u.get("price"))
+        return None
+    return price
 
 
 def load_grades():
@@ -4260,7 +4314,7 @@ def _rotation_pool(state, today):
     (legacy positions: 5 sessions) - weakest first, as (aligned score, position)."""
     out = []
     for p in trades_list(state):
-        if p.get("status") != "open" or p.get("instrument", "shares") != "shares":
+        if p.get("status") != "open" or p.get("instrument", "shares") != "shares" or ce.frozen(p):
             continue
         r = p.get("lastReview") or {}
         if r.get("at") != today or r.get("scoreNow") is None or r.get("decision") not in ("hold", None):
@@ -4302,6 +4356,9 @@ def manage_open_positions(state, universe, today, ctx=None, review_only=False):
     now_iso = ts.now_iso()                                # z234: when a stop was armed / confirmed
     for pos in trades_list(state):
         if pos.get("status") != "open":
+            continue
+        if ce.frozen(pos):                      # z371: the company was bought / delisted and its terms aren't confirmed
+            review_lines.append(ce.line(pos))
             continue
         u = universe.get((pos.get("ticker") or "").upper())
         if not u:
@@ -4825,6 +4882,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
     bear_pool = []                                     # z186: tradable bearish ideas (bar applied after the scan)
     renamed = []                                       # z187: the company behind the symbol changed - not traded for 30 days
     dead = []                                          # z234: quotes that aren't trading - never a new position
+    stopped = []                                       # z371: the company no longer trades under this ticker
     for tk, u in universe.items():
         if tk in held:
             continue
@@ -4837,6 +4895,10 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
             continue   # price-only book (TRAPP2-3 / TRAPP2-4): managed when held, never scanned
         if recently_renamed(u, today):
             renamed.append(f"{tk} (was '{u.get('nameWas')}')")
+            continue
+        gone = CE_STATE["events"].stopped(tk, today) if CE_STATE["events"] is not None else None
+        if gone:                                        # z371: PBRG was bought nine days after its fund stopped trading
+            stopped.append(f"{tk} ({gone})")
             continue
         dq = rb.dead_quote(u, load_history_dated(tk, u.get("repo")), today) if hasattr(rb, "dead_quote") else None
         if dq:                                          # z234: no position on a quote nobody trades (SSNLF, PBRG)
@@ -4943,6 +5005,8 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
     if renamed:
         log(f"  {len(renamed)} not traded - the company behind the symbol changed in the last 30 days (renamed or reassigned): "
             + ", ".join(renamed[:10]))
+    if stopped:
+        log(f"  {len(stopped)} not traded - the company no longer trades under that ticker (z371): " + "; ".join(stopped[:10]))
     if dead:
         log(f"  {len(dead)} not traded - the quote isn't trading (z234: no volume, the same close {rb.DEAD_SESSIONS} sessions "
             f"running, or no daily bar for {rb.STALE_SESSIONS}+ sessions): " + "; ".join(dead[:10]))
@@ -5795,6 +5859,7 @@ def trader_market(universe, fresh, sess, now_utc):
         catalyst=lambda t: tb.catalyst_info(_CAL, t, sess["date"]), renamed=lambda u: recently_renamed(u, sess["date"]),
         realized_pnl=realized_pnl, fee_bps=FEE_BPS, fx_of=lambda c: usd_factor(c, CA_STATE["fx"] or {}),
         actions=ca.Store(STATE_FILE.parent / "floor" / "corporate_actions.json"),
+        company=CE_STATE["events"], company_price=company_price(universe, now_utc),
         entries_open=bool(ok and (sess["open"] or FORCE_SESSION)), entries_why=why)
 
 
@@ -5898,6 +5963,12 @@ def main():
     if not universe:
         log("✗ no universe data — aborting (won't write empty state)")
         sys.exit(1)
+    ev_done = []
+    try:                                       # z371: companies bought, merged, renamed or delisted - before anything is priced
+        ev_done = ce.apply(state, load_company_events(today), today, company_price(universe, now_utc), log=log)
+        log(ce.summary(CE_STATE["events"], state))
+    except Exception as e:
+        log(f"::warning::company events not applied this pass ({type(e).__name__}: {e})")
     try:                                       # z207: held names no book priced (the macro book out) - Yahoo direct
         price_orphans(universe, state, now_utc)
     except Exception as e:
@@ -5980,7 +6051,7 @@ def main():
             _write_state(state, "after-close review of open positions (no trades)",
                          lambda: run_traders(universe, {}, sess, now_utc, "close"))
             return
-        if not app_done and not ca_done and not corr_done:
+        if not app_done and not ca_done and not corr_done and not ev_done:
             log("market closed - no trades; journal unchanged (nothing written)")
             if eod and run_traders(universe, {}, sess, now_utc, "close"):      # z360: the others' closing marks
                 write_floor(state)
@@ -5989,7 +6060,7 @@ def main():
         finalize_state(state, sig_before)
         recompute(state, universe, today)
         _write_state(state, f"closed-market pass: {len(app_done)} bookkeeping action(s), {len(ca_done)} corporate action(s), "
-                            f"{len(corr_done)} correction(s), no trades")
+                            f"{len(corr_done)} correction(s), {len(ev_done)} company event(s), no trades")
         return
 
     if ACTIONS_ONLY:
