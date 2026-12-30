@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-28T15:07:18+00:00",
+ "asOf": "2026-12-30T14:35:44+00:00",
  "build": "z291",
  "note": "The Virtual Trading Floor (§1o). Each trader keeps its own book; the floor is all of them added up. Today only VAL - the original bot - trades: her book is the runner's journal. The other eight wait on their mandates. Nothing here changes how the bot trades.",
  "members": [
@@ -13,13 +13,13 @@
    "leansOn": "all of today's signals (the blend)",
    "score": {
     "trades": 155,
-    "open": 40,
-    "closed": 115,
+    "open": 39,
+    "closed": 116,
     "won": 46,
-    "lost": 64,
-    "realizedPnl": 2583.51,
-    "openAtCost": 77001.23,
-    "winRate": 0.418
+    "lost": 65,
+    "realizedPnl": 2395.87,
+    "openAtCost": 72601.49,
+    "winRate": 0.414
    },
    "status": "trading"
   },
@@ -131,27 +131,27 @@
  ],
  "floor": {
   "trades": 155,
-  "open": 40,
-  "closed": 115,
+  "open": 39,
+  "closed": 116,
   "won": 46,
-  "lost": 64,
-  "realizedPnl": 2583.51,
-  "openAtCost": 77001.23,
-  "winRate": 0.418
+  "lost": 65,
+  "realizedPnl": 2395.87,
+  "openAtCost": 72601.49,
+  "winRate": 0.414
  },
  "deskOrphans": [],
- "bankroll": 107104.51,
+ "bankroll": 106916.87,
  "signals": [
   {
    "signal": "fundamentals",
    "source": "runner - the books' rows and SEC facts (valuation, growth, margins)",
    "base": 0.26,
-   "learned": 0.615,
+   "learned": 0.604,
    "scope": "company",
    "horizon": "long-term",
    "lean": {
-    "n": 55,
-    "winRate": 0.255
+    "n": 56,
+    "winRate": 0.25
    },
    "traders": [
     "VIO"
@@ -161,12 +161,12 @@
    "signal": "trend",
    "source": "runner - price history (moving averages)",
    "base": 0.18,
-   "learned": 0.555,
+   "learned": 0.535,
    "scope": "market / price",
    "horizon": "swing",
    "lean": {
-    "n": 77,
-    "winRate": 0.364
+    "n": 78,
+    "winRate": 0.359
    },
    "traders": [
     "VITO"
@@ -176,12 +176,12 @@
    "signal": "researchGrade",
    "source": "runner - the research grade on the books' rows",
    "base": 0.16,
-   "learned": 0.742,
+   "learned": 0.733,
    "scope": "company",
    "horizon": "long-term",
    "lean": {
-    "n": 51,
-    "winRate": 0.294
+    "n": 52,
+    "winRate": 0.288
    },
    "traders": [
     "VIO"
@@ -191,12 +191,12 @@
    "signal": "momentum",
    "source": "runner - price history (returns over weeks to months)",
    "base": 0.14,
-   "learned": 0.461,
+   "learned": 0.446,
    "scope": "market / price",
    "horizon": "swing",
    "lean": {
-    "n": 83,
-    "winRate": 0.349
+    "n": 84,
+    "winRate": 0.345
    },
    "traders": [
     "VITO"
@@ -221,12 +221,12 @@
    "signal": "health",
    "source": "runner - the financial health score",
    "base": 0.12,
-   "learned": 0.609,
+   "learned": 0.597,
    "scope": "company",
    "horizon": "long-term",
    "lean": {
-    "n": 54,
-    "winRate": 0.259
+    "n": 55,
+    "winRate": 0.255
    },
    "traders": []
   },
@@ -234,12 +234,12 @@
    "signal": "peerGrade",
    "source": "runner - the name against its peers",
    "base": 0.12,
-   "learned": 0.537,
+   "learned": 0.514,
    "scope": "company",
    "horizon": "long-term",
    "lean": {
-    "n": 50,
-    "winRate": 0.26
+    "n": 51,
+    "winRate": 0.255
    },
    "traders": []
   },
@@ -263,7 +263,7 @@
    "signal": "crossAsset",
    "source": "runner - cross-asset market read (rates, dollar, commodities, credit)",
    "base": 0.1,
-   "learned": 1.026,
+   "learned": 1.077,
    "scope": "market / price",
    "horizon": "long-term",
    "lean": {
@@ -278,12 +278,12 @@
    "signal": "pattern",
    "source": "TRAPP2-ANALYTICS - the chart-patterns engine",
    "base": 0.1,
-   "learned": 0.622,
+   "learned": 0.607,
    "scope": "market / price",
    "horizon": "either",
    "lean": {
-    "n": 23,
-    "winRate": 0.217
+    "n": 24,
+    "winRate": 0.208
    },
    "traders": [
     "VITO"
@@ -363,7 +363,7 @@
    "signal": "meanReversion",
    "source": "runner - price history (stretch from the average)",
    "base": 0.06,
-   "learned": 0.997,
+   "learned": 1.007,
    "scope": "market / price",
    "horizon": "swing",
    "lean": {
@@ -391,12 +391,12 @@
    "signal": "catalyst",
    "source": "runner - dated catalysts (earnings and events) on the name",
    "base": null,
-   "learned": 0.918,
+   "learned": 0.91,
    "scope": "company",
    "horizon": "either",
    "lean": {
-    "n": 23,
-    "winRate": 0.304
+    "n": 24,
+    "winRate": 0.292
    },
    "traders": [
     "VANCE"

@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-28T15:07:18+00:00",
+ "asOf": "2026-12-30T14:35:44+00:00",
  "build": "z295",
  "version": 1,
  "note": "The decision log (§1o chip 4): one record per trade, kept as first written - the thesis, the evidence, the context it had, conviction, sizing, the exit plan and what it knew when; at close, the review against the market over the same days. One trade can't separate skill from luck; a desk's run of reviews can. Nothing here changes how the bot trades.",
@@ -14,16 +14,16 @@
  "desks": {
   "VAL": {
    "records": 158,
-   "open": 40,
-   "closed": 115,
-   "reviewed": 115,
+   "open": 39,
+   "closed": 116,
+   "reviewed": 116,
    "beatMarket": 46
   }
  },
  "counts": {
   "records": 158,
   "atEntry": 1,
-  "withReview": 115
+  "withReview": 116
  },
  "records": {
   "PLCE-2026-06-22-1782098049706-0": {
@@ -9409,8 +9409,41 @@
     "quote": "2026-11-02T15:00:13+00:00",
     "session": "regular"
    },
-   "status": "open",
-   "review": null
+   "status": "closed",
+   "review": {
+    "at": "2026-12-30T14:35:01+00:00",
+    "exitReason": "horizon",
+    "holdDays": 58,
+    "pl": -187.64,
+    "tradePct": -4.26,
+    "stockPct": -4.21,
+    "stockFrom": "prices",
+    "marketPct": -2.57,
+    "sectorEtf": "XLV",
+    "sectorPct": -1.71,
+    "vsMarketPts": -1.64,
+    "vsSectorPts": -2.5,
+    "won": false,
+    "read": "lost and trailed the market",
+    "lesson": {
+     "verdict": "loss",
+     "validated": [
+      "crossAsset",
+      "meanReversion"
+     ],
+     "misled": [
+      "catalyst",
+      "fundamentals",
+      "health",
+      "momentum",
+      "pattern",
+      "peerGrade",
+      "researchGrade",
+      "trend"
+     ]
+    },
+    "kind": "fact"
+   }
   },
   "REGN-2026-11-02-runner-1793632279": {
    "id": "REGN-2026-11-02-runner-1793632279",
