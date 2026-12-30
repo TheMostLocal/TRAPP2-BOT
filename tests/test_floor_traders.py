@@ -326,7 +326,7 @@ class WholePass(unittest.TestCase):
             out = fp.run_pass(d, w)
             got = {t["ticker"]: t["entryPrice"] for t in fp.books(d)["VINCE"]["trades"]}
             self.assertEqual(got, {"TCHA": 100.0, "BNKA": 40.0}, new)
-            self.assertIn("(6 scannable, 3 price-only", out)                                           # VAL's own list doesn't grow by it
+            self.assertIn("(9 scannable, 0 price-only", out)                                           # z367: VAL searches them too
 
     def test_on_trades_in_books_of_their_own_and_vals_journal_is_the_same_bytes(self):
         d = fp.tree(self.dir / "on", JOURNAL, on=("VINCE", "VIRGIL"))
