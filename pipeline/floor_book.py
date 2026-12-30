@@ -8,8 +8,14 @@
 #    * the fills and the arithmetic are VAL's: shares at the pass's fresh quote, 5 bps on the way in, the runner's own
 #      realized_pnl() at the exit, a spread's long leg at the ask and short leg at the bid, $0.65 a contract a leg a side,
 #      and the same ledger rule (trade_sync.ledger_bankroll: start + trims + exits + dividends)
-#    * a trade never spends money the book doesn't have; only longs and debit spreads exist here, so the most the book can
-#      lose on one is what it paid
+#    * a trade never uses money the book doesn't have. Bought shares, options and spreads can lose what they cost; a sold spread
+#      puts up the most it can lose; a short sale puts up its full value, as in VAL's book, and only in a stock VAL could
+#      short (risk_book.shortable). No borrowing fee is charged on shorts, as in hers.
+#    * EVERY BOOK IS OPEN, EACH TRADER KEEPS TO HIS FIELD (owner 12-30 1414 ET: "Open all books to all of the traders, some
+#      should know not to trade what they are not guided into"): z366. A trader may look at every row of every book; outside()
+#      holds each trade against his field - what he may do and in what (mandates.json, "field") - in one place, before the
+#      money. A rule of his own that strays is refused here and written down.
+#    * the floor's limits, when VERA is switched on, are asked before the money too (Market.gate, floor_risk.py)
 #    * splits and dividends come from Yahoo's record through VAL's corporate_actions, in a file of the floor's own
 #      (data/floor/corporate_actions.json), so her cache is not touched
 #    * a held name with a split-like jump nobody confirms, or a quote that isn't trading, is FROZEN: no exit at that price
@@ -30,6 +36,9 @@ import trade_sync as ts
 
 SCHEMA = "valuatio-floor-book/v1"
 MIN_TRADE = 200.0                 # dollars: a smaller order is not worth a line in the book
+CHAIN_MAX_MIN = 30                # an option trades on a chain read this session, at most this many minutes ago (the guard for every quote)
+# what a trader may do (the "may" of his field)
+BUY, SHORT, CALL, PUT, DEBIT, CREDIT = "buy shares", "short shares", "buy calls", "buy puts", "buy spreads", "sell spreads"
 MAX_NOTES, MAX_REVIEWS = 60, 40
 
 
@@ -43,6 +52,51 @@ def num(v):
 
 def pct(x, nd=1):
     return "-" if x is None else f"{x * 100:.{nd}f} %"
+
+
+def side_of(t):
+    """-1 for a short sale of shares, else 1 (an option's or a spread's own numbers carry its direction)."""
+    return -1 if t.get("instrument") != "option" and t.get("direction") == "short" else 1
+
+
+def kind_of(u):
+    """What a row of a book is: "stock", "fund", "leveraged fund", or "other" (a future, a currency, a coin, an index)."""
+    if not rb.equity_like(u):
+        return "other"
+    x = rb.etp_exposure(u)
+    if x and abs(x["lev"]) != 1:
+        return "leveraged fund"
+    return "fund" if x or rb.fund_reason(u) else "stock"
+
+
+def outside(field, tk, u, how):
+    """Why this trade is outside a trader's field, or None. field (config/floor/mandates.json): may - what he may do; kinds -
+    stock / fund / leveraged fund; country; of - for a stock: one of these industries or sectors; funds - for a fund: one of
+    these tickers; leverage - for a leveraged fund: these multiples, on the stock market only."""
+    f = field or {}
+    if how not in (f.get("may") or []):
+        return f"to {how} is not something this trader does"
+    if u.get("repo") and f.get("books") and u["repo"] not in f["books"]:
+        return f"the book {u['repo']} is closed to the traders"
+    if how in (CREDIT, DEBIT) and f.get("spreadsOn") == "any full chain":
+        return None if kind_of(u) != "other" else "not a stock or a fund"
+    k = kind_of(u)
+    if k not in (f.get("kinds") or []):
+        return f"a {k} is outside this trader's field" if k != "other" else "a future, a currency, a coin or an index is outside this trader's field"
+    if k == "stock":
+        if f.get("country") and str(u.get("country") or "") != f["country"]:
+            return f"not a {f['country']} company"
+        of = f.get("of")
+        if of and not any(all(str(u.get(a) or "") == b for a, b in x.items()) for x in of):
+            return f"{u.get('industry') or u.get('sector') or 'its business'} is outside this trader's field"
+    elif k == "fund":
+        if tk not in (f.get("funds") or []):
+            return "a fund that is not on this trader's list"
+    else:
+        x = rb.etp_exposure(u) or {}
+        if x.get("lev") not in (f.get("leverage") or []) or x.get("underlying") != "equity":
+            return "a leveraged fund outside this trader's field"
+    return None
 
 
 class Market:
@@ -62,6 +116,14 @@ class Market:
         self.management = lambda ticker: None                  # [score, label, evidence] - None when stale or unknown
         self.management_card = lambda ticker: None
         self.catalyst = lambda ticker: None
+        self.earnings = lambda ticker: None                    # the calendar's row: {"next": ..., "q": the last report ...}
+        self.multiples = lambda u: {}                          # a company's {pe, ps, pb, evEbitda}, as VAL reads them
+        self.sector_mid = lambda sector: {}                    # the same four: the middle of a sector's prices
+        self.files = None                                      # floor_read.files_of(): what was read this pass, for everyone
+        self.covering = False                                  # the tape shows shorts being covered (VAL's z206 reading)
+        self.val = None                                        # () -> VAL's journal as it is on disk: read, never written
+        self.gate = None                                       # VERA's limits: (book, ticker, row, dollars, signed exposure) -> (dollars, why)
+        self.floor = None                                      # floor_risk.Floor: every book added up
         self.no_long_items = {}
         self.renamed = lambda u: False
         self.realized_pnl = None
@@ -84,6 +146,20 @@ class Market:
         """The row a trade may use now (a quote at most 30 minutes old); closing: the day's last price, to mark with."""
         t = str(ticker or "").upper()
         return self.fresh.get(t) or (self.universe.get(t) if closing else None)
+
+    def live_chain(self, ticker, price):
+        """The option chain, when it was read in this session, at most CHAIN_MAX_MIN minutes ago, and belongs to today's price:
+        the only kind a new option trade may use. -> (chain or None, why not)"""
+        c = self.chain(ticker)
+        if not isinstance(c, dict):
+            return None, "no option chain on file"
+        at = read_iso(c.get("asOf"))
+        if tb.chain_day(c) != self.date or at is None:
+            return None, "its option quotes are from an earlier session"
+        old = (self.now - at).total_seconds() / 60
+        if old > CHAIN_MAX_MIN:
+            return None, f"its option quotes are {old:.0f} minutes old"
+        return (c, "") if tb.chain_usable(c, price) else (None, "its option chain doesn't match the stock's price")
 
     def sessions(self, d0, d1):
         """NYSE sessions after d0 up to and including d1."""
@@ -113,6 +189,7 @@ class Book:
             self.doc.setdefault(k, v)
         self.opened, self.closed, self.trimmed, self.said = [], [], [], []
         self.path, self._told = None, 0                              # path: where checkpoint() may save (None: a dry run)
+        self.field, self.refused = None, []                          # his field (None: no guard - a test), what it refused this pass
 
     # ------------------------------------------------------------------------------------------------ file
     @classmethod
@@ -206,7 +283,14 @@ class Book:
         line = (num(self.limits.get("pauseDrawdownPct")) or 0) / 100
         if line and dd >= line:
             return f"the book is {dd * 100:.1f} % below its high of ${high:,.0f} (the limit is {line * 100:.0f} %) - it adds nothing"
+        if self.held_back():
+            return f"the book was {line * 100:.0f} % below its high on {self.state['pausedOn']} - it adds nothing until Collin lifts the pause"
         return ""
+
+    def held_back(self):
+        """A pause that stays once it began (limits' pauseHolds), until highFrom is set to that day or later."""
+        on = self.state.get("pausedOn")
+        return bool(self.limits.get("pauseHolds") and on and str(self.limits.get("highFrom") or "")[:10] < on)
 
     # ------------------------------------------------------------------------------------------------ marking
     def settle(self):
@@ -216,9 +300,23 @@ class Book:
             was = {t["id"] for t in self.open()}
             ce.apply(self.doc, self.m.company, self.m.date, self.m.company_price, log=lambda s: self.say("note", str(s).strip()), now_iso=self.m.now_iso)
             self.closed += [t for t in self.trades if t["id"] in was and t.get("status") == "closed"]
+            self._strays()
         if self.m.actions is not None and self.trades:
             ca.process(self.doc, self.m.actions, self.m.date, restate_fn=ts.arith_exit_pl, fx_of=self.m.fx_of,
                        log=lambda s: self.say("note", str(s).strip()))
+
+    def _strays(self):
+        """A merger or a new ticker can turn a position into something outside his field (a regional bank bought by a national one):
+        it is sold at the first live quote. He holds only what he may trade."""
+        for t in self.open():
+            tk = str(t.get("ticker") or "").upper()
+            u = self.m.quote(tk) if t.get("formerTickers") and self.field is not None and t.get("instrument") != "option" else None
+            px = num((u or {}).get("price"))
+            why = outside(self.field, tk, u, SHORT if t.get("direction") == "short" else BUY) if px and not ce.frozen(t) and not self._frozen(t, u, px) else None
+            if why:
+                r = self.sell(t, "not his field", f"{t['formerTickers'][-1].get('ticker')} became {tk}: {why}")
+                if r is not None:
+                    self.say("close", f"{'bought back' if side_of(t) < 0 else 'sold'} at ${px:,.2f}, {t['returnPct']:+.1f} % (${r:+,.2f}): {t['exitNote']}", tk)
 
     def mark(self, closing=False):
         """Every open position at this pass's quote. A position with no quote keeps its last mark and says so in `unpricedSince`
@@ -248,19 +346,59 @@ class Book:
                 continue
             t.pop("frozen", None)
             t["lastPrice"], t["lastPriceAt"] = px, u.get("asOf") or m.now_iso
+            e = num(t.get("entryPrice")) or px
             if t.get("instrument") == "option":
-                v, _, src = tb.spread_value(t, m.chain(tk), px, m.date)
+                v, _, src = self.option_value(t, px)
                 if v is None:
                     no_exit.add(t["id"])
                     continue
                 t["optionMark"], t["optionMarkAt"], t["optionMarkSource"] = v, m.date, src
-                t["pnl"] = tb.spread_pnl(t, v)
+                t["pnl"] = self.option_gain(t, v)
                 t["returnPct"] = round(t["pnl"] / (num(t.get("notional")) or 1) * 100, 2)
+                view = -1 if t.get("direction") == "short" else 1
             else:
-                e, sh = num(t.get("entryPrice")) or px, num(t.get("shares")) or 0
-                t["pnl"] = round((px - e) * sh, 2)
-                t["returnPct"] = round((px / e - 1) * 100, 2)
+                view, sh = side_of(t), num(t.get("shares")) or 0
+                t["pnl"] = round(view * (px - e) * sh, 2)
+                t["returnPct"] = round(view * (px / e - 1) * 100, 2)
+            t["movePct"] = round(view * (px / e - 1) * 100, 2)      # the stock's own move his way since the entry
+            t["bestMovePct"] = max(num(t.get("bestMovePct")) or 0.0, t["movePct"])
         return no_exit
+
+    def option_value(self, t, px, live=False):
+        """(mark, what an exit would get, source) per share of an option or a spread. live: for an exit - a chain from an earlier
+        session is not traded on, the model at today's price stands in (VAL's z234)."""
+        c = self.m.chain(t["ticker"])
+        c = tb.chain_for_exit(c, self.m.date) if live and c else c
+        if not t.get("optionLegs"):
+            return tb.option_mark(t, c, px, self.m.date)
+        v, out, src = tb.spread_value(t, c, px, self.m.date)
+        w = num(t.get("optionWidth"))
+        if out is not None and w:                            # two legs' bid-ask spreads can add up to more than the strikes are apart; the legs
+            out = max(-w, min(0.0, out)) if t.get("optionCredit") else max(0.0, min(w, out))          # can be exercised against each other for that
+        return v, out, src
+
+    @staticmethod
+    def option_gain(t, per_share, sides=1):
+        return (tb.spread_pnl if t.get("optionLegs") else tb.option_pnl)(t, per_share, fee_sides=sides)
+
+    def option_exit(self, t, decide):
+        """An exit rule on an option, with VAL's two safeguards: it acts on this session's quotes only, and a stop needs a second,
+        independent quote. decide(value per share) -> a reason or None. -> the reason when it is time to go."""
+        m = self.m
+        px = num((m.quote(t["ticker"]) or {}).get("price"))
+        if px is None:
+            return None
+        v, _, src = self.option_value(t, px, live=True)
+        if v is None:
+            return None
+        why = decide(v)
+        chain = m.chain(t["ticker"])
+        qid, agrees = tb.quote_id(src, chain, m.now_iso), None
+        if why and str(why).startswith(tb.STOP_EXITS) and (t.get("stopPending") or {}).get("quote") == qid:
+            mv = (tb.spread_value if t.get("optionLegs") else tb.option_mark)(t, None, px, m.date)[0]
+            agrees = mv is not None and str(decide(mv) or "").startswith(tb.STOP_EXITS)
+        fire, _ = tb.stop_gate(t, why, qid, m.now_iso, agrees)
+        return why if why and fire else None
 
     def _frozen(self, t, u, px):
         """Why today's price is not one to sell a held position at, or None (VAL's z166 and z234 rules)."""
@@ -303,21 +441,35 @@ class Book:
             self.say("note", f"not opened - {why}", tk)
         return why
 
-    def buy(self, tk, u, dollars, reason, **extra):
-        """Buy shares for at most `dollars` (never more than the cash there is) at this pass's quote. -> the trade or None."""
-        px = num(u.get("price"))
+    def _allowed(self, tk, u, how, dollars, exposure):
+        """The one gate of every new trade: the company still trades under this ticker (z371), it is in his field, and the floor's
+        limits have room. -> how much of `dollars` this trade may be (0: none, and it is said once)."""
         if self._gone(tk):
-            return None
+            return 0.0
+        why = outside(self.field, tk, u, how) if self.field is not None else None
+        if why:
+            self.refused.append((tk, how, why))
+            self.say("limit", f"refused, {how}: {why}", tk)
+            return 0.0
+        if self.m.gate:
+            dollars, why = self.m.gate(self, tk, u, dollars, exposure)
+            if why:
+                self.say("limit", why, tk)
+        return dollars
+
+    def _shares(self, tk, u, dollars, reason, direction, extra):
+        px = num(u.get("price"))
         room = min(float(dollars), self.cash)
         if not px or px <= 0 or room < MIN_TRADE:
             return None
+        room = min(room, self._allowed(tk, u, SHORT if direction == "short" else BUY, room, -room if direction == "short" else room))
         shares = int(room / px * 1e4) / 1e4                          # cut, not rounded: never a cent over the cash
         notional = round(shares * px, 2)
         if shares <= 0 or notional < MIN_TRADE:
             return None
         value = self.value
         t = self._entry(tk, u)
-        t.update({"instrument": "shares", "shares": shares, "notional": notional, "dollars": notional,
+        t.update({"instrument": "shares", "direction": direction, "shares": shares, "notional": notional, "dollars": notional,
                   "fees": round(notional * self.m.fee_bps, 2), "allocationPct": round(notional / value * 100, 2) if value else None,
                   "entryReason": reason, "primaryTrigger": reason})
         t.update(extra)
@@ -328,17 +480,54 @@ class Book:
         self.opened.append(t)
         return t
 
+    def buy(self, tk, u, dollars, reason, **extra):
+        """Buy shares for at most `dollars` (never more than the cash there is) at this pass's quote. -> the trade or None."""
+        return self._shares(tk, u, dollars, reason, "long", extra)
+
+    def short(self, tk, u, dollars, reason, **extra):
+        """Sell short, in a stock VAL could short today: big and liquid enough, not a fund, not already a crowded short."""
+        ok, why = rb.shortable(u, covering=self.m.covering)
+        if not ok:
+            self.say("note", f"can't be sold short: {why}", tk)
+            return None
+        return self._shares(tk, u, dollars, reason, "short", extra)
+
+    def buy_option(self, tk, u, c, budget, reason, **extra):
+        """Buy calls or puts (trade_book.pick_contract's c) at the ask, for at most `budget`: the premium is all it can lose."""
+        view, unit = 1 if c["type"] == "call" else -1, c["ask"] * 100
+        room = min(float(budget), self.cash)
+        n = int(room // unit)
+        n = min(n, int(self._allowed(tk, u, CALL if view > 0 else PUT, n * unit, view * n * unit) // unit)) if n else 0
+        cost = round(n * unit, 2)
+        if n < 1:
+            return None
+        value = self.value
+        t = self._entry(tk, u, "-opt")
+        t.update({"instrument": "option", "direction": "long" if view > 0 else "short", "optionStructure": f"long_{c['type']}", "optionType": c["type"],
+                  "optionStrike": c["strike"], "optionExpiry": c["expiry"], "optionContracts": n, "optionPremium": c["ask"], "optionMark": c.get("mid"),
+                  "optionMarkAt": self.m.date, "optionDelta": c.get("delta"), "optionIV": c.get("iv"), "optionChainAsOf": c.get("chainAsOf"), "multiplier": 100,
+                  "shares": 0, "notional": cost, "dollars": cost, "maxLoss": cost, "fees": round(tb.OPT_FEE * n, 2),
+                  "allocationPct": round(cost / value * 100, 2) if value else None, "entryReason": reason, "primaryTrigger": reason})
+        t.update(extra)
+        self.trades.append(t)
+        self.opened.append(t)
+        return t
+
     def buy_spread(self, tk, u, sp, contracts, reason, **extra):
-        """Buy a debit put spread: the long leg at the ask, the short leg at the bid; the debit is the most it can lose."""
-        cost = round(contracts * sp["maxLoss"] * 100, 2)
-        if contracts < 1 or cost > self.cash or self._gone(tk):
+        """Open a two-leg spread: the long leg at the ask, the short leg at the bid. Bought (a debit) or sold (a credit), it puts
+        up the most it can lose."""
+        view, unit = {"bull_call_debit": 1, "bull_put_credit": 1}.get(sp["structure"], -1), sp["maxLoss"] * 100
+        n = min(int(contracts), int(self.cash // unit)) if unit > 0 else 0
+        n = min(n, int(self._allowed(tk, u, CREDIT if sp.get("credit") else DEBIT, n * unit, view * n * unit) // unit + 1e-9)) if n else 0
+        contracts, cost = n, round(n * unit, 2)
+        if contracts < 1:
             return None
         value = self.value
         t = self._entry(tk, u, "-opt")
         lo, sh = (next(x for x in sp["legs"] if x["side"] == s) for s in ("long", "short"))
-        t.update({"instrument": "option", "direction": "short", "optionStructure": sp["structure"], "optionLegs": sp["legs"],
-                  "optionType": sp["type"], "optionStrike": lo["strike"], "optionExpiry": sp["expiry"], "optionContracts": contracts,
-                  "optionNet": sp["net"], "optionPremium": round(abs(sp["net"]), 4), "optionCredit": False, "multiplier": 100,
+        t.update({"instrument": "option", "direction": "long" if view > 0 else "short", "optionStructure": sp["structure"], "optionLegs": sp["legs"],
+                  "optionType": sp["type"], "optionStrike": (sh if sp.get("credit") else lo)["strike"], "optionExpiry": sp["expiry"], "optionContracts": contracts,
+                  "optionNet": sp["net"], "optionPremium": round(abs(sp["net"]), 4), "optionCredit": bool(sp.get("credit")), "multiplier": 100,
                   "optionMark": round((lo.get("mid") or lo["price"]) - (sh.get("mid") or sh["price"]), 4), "optionMarkAt": self.m.date,
                   "optionDelta": sp.get("delta"), "optionIV": sp.get("iv"), "optionWidth": sp["width"], "maxLossPerShare": sp["maxLoss"],
                   "maxGainPerShare": sp["maxGain"], "maxGain": round(sp["maxGain"] * 100 * contracts, 2), "breakeven": sp["breakeven"],
@@ -351,18 +540,17 @@ class Book:
         return t
 
     def sell(self, t, reason, note=None):
-        """Close a position at this pass's quote. -> its realized P/L, or None when there is no price to sell at."""
+        """Close a position at this pass's quote (buy a short back). -> its realized P/L, or None when there is no price."""
         m, tk = self.m, str(t.get("ticker") or "").upper()
         u = m.quote(tk)
         px = num((u or {}).get("price"))
         if px is None or ce.frozen(t):
             return None
         if t.get("instrument") == "option":
-            chain = m.chain(tk)
-            _, out, src = tb.spread_value(t, tb.chain_for_exit(chain, m.date) if chain else None, px, m.date)
+            _, out, src = self.option_value(t, px, live=True)
             if out is None:
                 return None
-            r = tb.spread_pnl(t, out, fee_sides=2)
+            r = self.option_gain(t, out, sides=2)
             t.update(optionExit=round(out, 4), optionMarkSource=src, returnPct=round(r / (num(t.get("notional")) or 1) * 100, 2))
             total = r
         else:
@@ -375,6 +563,7 @@ class Book:
         if note:
             t["exitNote"] = note
         t.pop("frozen", None)
+        t.pop("stopPending", None)
         self.closed.append(t)
         return total
 
@@ -387,12 +576,12 @@ class Book:
             return None
         if have - shares < 1e-4 or (have - shares) * px < 1.0:
             return self.sell(t, reason)
-        got = round((px - e) * shares - px * shares * self.m.fee_bps, 2)
+        got = round(side_of(t) * (px - e) * shares - px * shares * self.m.fee_bps, 2)
         t["shares"] = round(have - shares, 4)
         t["notional"] = round(t["shares"] * e, 2)
         t.setdefault("trims", []).append({"date": self.m.date, "at": self.m.now_iso, "shares": shares, "price": px, "realized": got, "reason": reason})
         t["realizedTrim"] = round((num(t.get("realizedTrim")) or 0) + got, 2)
-        t["pnl"] = round((px - e) * t["shares"], 2)
+        t["pnl"] = round(side_of(t) * (px - e) * t["shares"], 2)
         t["updatedAt"] = self.m.now_iso
         self.trimmed.append((t, shares, got))
         return got
@@ -403,6 +592,8 @@ class Book:
         dd, high = self.drawdown()
         line = (num(self.limits.get("pauseDrawdownPct")) or 0) / 100
         st = self.state
+        if line and dd >= line and self.limits.get("pauseHolds") and not self.held_back():
+            st["pausedOn"] = self.m.date
         if not line or dd < line:
             if st.get("reviewedAt") is not None and dd < line * 0.8:
                 st.pop("reviewedAt", None)
@@ -413,9 +604,9 @@ class Book:
         done = [t for t in self.trades if t.get("status") == "closed"]
         worst = sorted(done + self.open(), key=lambda t: num(t.get("pnl")) or 0)[:5]
         by = sorted(self.memory()["bySetup"].items(), key=lambda kv: kv[1]["pl"])
-        text = [f"{self.id}'s book is ${self.value:,.0f}, {dd * 100:.1f} % below its high of ${high:,.0f}. He adds nothing until it is back "
-                f"above the {line * 100:.0f} % line, or until Collin lifts the pause (highFrom in config/floor/mandates.json: the day the high counts from). "
-                "What he holds keeps its exits.",
+        text = [f"{self.id}'s book is ${self.value:,.0f}, {dd * 100:.1f} % below its high of ${high:,.0f}. Nothing is added "
+                + ("until " if self.limits.get("pauseHolds") else f"until it is back above the {line * 100:.0f} % line, or until ")
+                + "Collin lifts the pause (highFrom in config/floor/mandates.json: the day the high counts from). What it holds keeps its exits.",
                 "What cost the most: " + ("; ".join(f"{t['ticker']} ${num(t.get('pnl')) or 0:,.0f} ({t.get('entryReason')}, {t.get('exitReason')})"
                                                   for t in worst if (num(t.get("pnl")) or 0) < 0) or "no single trade - it is spread out") + ".",
                 "By what opened them (closed trades): " + ("; ".join(f"{k}: {v['won']} of {v['n']} won, ${v['pl']:,.0f}" for k, v in by) or "none closed yet") + ".",
@@ -460,7 +651,7 @@ class Book:
         won, lost = sum(1 for x in pls if x > 0), sum(1 for x in pls if x < 0)
         dd, high = self.drawdown()
         chg = self.day_change()
-        d.update(asOf=m.now_iso, build="z360", bankroll=self.bankroll, cash=self.cash, value=v,
+        d.update(asOf=m.now_iso, build="z366", bankroll=self.bankroll, cash=self.cash, value=v,
                  returnPct=round((v / self.start - 1) * 100, 2) if self.start else None,
                  counts={"total": len(self.trades), "open": len(self.open()), "closed": len(done), "wins": won, "losses": lost},
                  performance={"winRate": round(won / (won + lost), 3) if won + lost else None, "totalPnl": round(sum(pls), 2)},
@@ -469,7 +660,20 @@ class Book:
                        "limits": {k: self.limits[k] for k in sorted(self.limits)}},
                  memory=self.memory())
         d["lastPass"] = {"at": m.now_iso, "opened": len(self.opened), "closed": len(self.closed), "trimmed": len(self.trimmed)}
+        if self.refused:
+            d["refused"] = (d.get("refused") or [])[-39:] + [{"at": m.now_iso, "ticker": a, "what": b, "why": c} for a, b, c in self.refused]
         return d
+
+    def exposure(self):
+        """(long, short) at today's prices, as shares of the book: options at the money they put up, on the side of their view."""
+        v, lo, sh = self.value, 0.0, 0.0
+        for t in self.open():
+            x = max(0.0, self.worth(t)) if t.get("instrument") == "option" else (num(t.get("shares")) or 0) * (num(t.get("lastPrice")) or num(t.get("entryPrice")) or 0)
+            if t.get("direction") == "short":
+                sh += x
+            else:
+                lo += x
+        return (lo / v, sh / v) if v > 0 else (0.0, 0.0)
 
 
 def read_iso(s):

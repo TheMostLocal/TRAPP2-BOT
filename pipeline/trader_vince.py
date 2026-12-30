@@ -25,79 +25,49 @@
 #  An 8-K about officers that the reader hasn't read yet can't name a boss: such a name can still be bought on its numbers,
 #  and the trade says the filing is unread.
 # ============================================================
-import re
-import urllib.parse
-from datetime import date, timedelta
-
 import risk_book as rb
-from floor_book import num, pct
+from datetime import timedelta
+
+from floor_book import BUY, num, outside, pct
+from floor_read import (TOP, _d, boss_left, day, files_of, gap, guards, insider_trades, insiders_buying, lower_cash, months_ago, new_bosses, quarters, say_buyers, say_sellers,
+                        second_cash, top_changes)
 
 ID = "VINCE"
-TOP = re.compile(r"^(?:co-)?(?:ceo|chief executive officer|cfo|chief financial officer|president)$", re.I)
-TOP_ROLE = re.compile(r"\b(?:CEO|Chief Executive|CFO|Chief Financial)\b", re.I)
-CAME, LEFT = ("appointed", "elected"), ("resigned", "terminated", "not standing")
-MON = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
-
-def _d(s):
-    try:
-        return date.fromisoformat(str(s)[:10])
-    except ValueError:
-        return None
-
-
-def day(s):
-    d = _d(s)
-    return f"{MON[d.month - 1]} {d.day}, {d.year}" if d else "an unknown day"
-
-
-def money(x):
-    return f"${x / 1e9:,.2f}B" if abs(x) >= 1e9 else f"${x / 1e6:,.1f}M" if abs(x) >= 1e6 else f"${x:,.0f}"
-
-
-def _gap(a, b):
-    a, b = _d(a), _d(b)
-    return 9999 if not a or not b else abs((a - b).days)
-
 
 # ------------------------------------------------------------------------------------------------------- figures ----
-def _quarters(rows):
-    return sorted((q for q in rows or [] if isinstance(q, dict) and _d(q.get("date"))), key=lambda q: q["date"], reverse=True)
-
-
-def _line(quarters, i, key, second):
+def _line(rows, i, key, second):
     """A balance-sheet line of quarter i: the filing's, else the second source's for that date, else the nearest quarter's
     (goodwill doesn't come and go between two filings), else 0. -> (value, "filed" | "second" | "none")"""
-    v = num(quarters[i].get(key))
+    v = num(rows[i].get(key))
     if v is not None:
         return v, "filed"
     if key == "goodwill":                                  # Yahoo's 'intangibles' hold a bank's servicing rights: not used
         for q in second:
-            if _gap(q["date"], quarters[i]["date"]) <= 10 and num(q.get(key)) is not None:
+            if gap(q["date"], rows[i]["date"]) <= 10 and num(q.get(key)) is not None:
                 return num(q[key]), "second"
-    near = sorted((j for j in range(len(quarters)) if num(quarters[j].get(key)) is not None), key=lambda j: abs(j - i))
-    return (num(quarters[near[0]][key]), "filed") if near else (0.0, "none")
+    near = sorted((j for j in range(len(rows)) if num(rows[j].get(key)) is not None), key=lambda j: abs(j - i))
+    return (num(rows[near[0]][key]), "filed") if near else (0.0, "none")
 
 
 def bank_figures(u, fin, fu, second, today, R):
     """-> {"ok", "why", "ret", "ptb", "book", "bookYearAgo", "falling", "end", "facts"} for a bank, on common tangible book."""
-    qs = _quarters((fin or {}).get("balanceQuarterly"))
+    qs = quarters((fin or {}).get("balanceQuarterly"))
     out = {"group": "bank", "ok": False, "falling": None}
     if not qs or num(qs[0].get("totalStockholdersEquity")) is None:
         return dict(out, why="no quarterly balance sheet on file")
     end = out["end"] = qs[0]["date"][:10]
-    if _gap(end, today) > R["maxFigureAgeDays"]:
+    if gap(end, today) > R["maxFigureAgeDays"]:
         return dict(out, why=f"its newest balance sheet is from {day(end)}")
-    ysq = _quarters((second or {}).get("balanceQuarterly"))
+    ysq = quarters((second or {}).get("balanceQuarterly"))
     mc = num(u.get("marketcapUSD")) or num(u.get("marketcap"))
     fu = fu or {}
     pref, pref_src = num((fu.get("b") or {}).get("pref")) or 0.0, "as filed"
     eq0 = num(qs[0]["totalStockholdersEquity"])
     px, cy, pby = num(u.get("price")), num(u.get("closeYest")), num(u.get("pbYahoo"))
     if pref <= 0 and mc and px and cy and pby and pby > 0:
-        gap = eq0 - cy / pby * (mc / px)
-        if 0.03 <= gap / eq0 <= 0.5:
-            pref, pref_src = gap, "from Yahoo's book value a share; the filed line reads 0"
+        away = eq0 - cy / pby * (mc / px)
+        if 0.03 <= away / eq0 <= 0.5:
+            pref, pref_src = away, "from Yahoo's book value a share; the filed line reads 0"
     net, gw_src = [], "filed"
     for i, q in enumerate(qs[:6]):
         e = num(q.get("totalStockholdersEquity"))
@@ -107,12 +77,12 @@ def bank_figures(u, fin, fu, second, today, R):
         gw_src = src if i == 0 else gw_src
         net.append((q["date"][:10], e - gw - _line(qs, i, "intangibleAssets", ysq)[0]))
     book = net[0][1] - max(0.0, pref)
-    year = next((v for d, v in net[1:] if abs(_gap(d, end) - 365) <= 25), None)
+    year = next((v for d, v in net[1:] if abs(gap(d, end) - 365) <= 25), None)
     out.update(book=book, bookYearAgo=year, falling=(len(net) >= 3 and net[0][1] < net[1][1] < net[2][1]))
     eps, dil = num((fu.get("t") or {}).get("eps")), num((fu.get("dil") or [None])[0])
     ttm = (fin or {}).get("ttm") or {}
-    ni = num(ttm.get("netIncome")) if _gap(ttm.get("through"), end) <= 10 else None
-    if eps is not None and dil and _gap(fu.get("end"), end) <= 10 and (fu.get("use") or {}).get("eps") and not set(fu.get("q") or []) & {"fx", "stale", "basis?"}:
+    ni = num(ttm.get("netIncome")) if gap(ttm.get("through"), end) <= 10 else None
+    if eps is not None and dil and gap(fu.get("end"), end) <= 10 and (fu.get("use") or {}).get("eps") and not set(fu.get("q") or []) & {"fx", "stale", "basis?"}:
         # a share's earnings are the common holders' (after preferred dividends), but times today's shares they are more than
         # the bank made when it issued stock for a purchase (PB: 0.66 against 0.57 billion) - never more than it reported
         ni = eps * dil if ni is None else min(ni, eps * dil)
@@ -134,20 +104,6 @@ def bank_figures(u, fin, fu, second, today, R):
     return dict(out, ok=not fail, why="; ".join(fail))
 
 
-def second_cash(doc, end):
-    """Free cash flow for the twelve months to `end` from the second source's statements, or None."""
-    row = lambda q: None if num(q.get("operatingCashFlow")) is None or num(q.get("capitalExpenditure")) is None \
-        else num(q["operatingCashFlow"]) - abs(num(q["capitalExpenditure"]))
-    qs = _quarters((doc or {}).get("cashflowQuarterly"))
-    for i, q in enumerate(qs):
-        if _gap(q["date"], end) <= 45:
-            four = qs[i:i + 4]
-            if len(four) == 4 and all(row(x) is not None for x in four) and 250 <= _gap(four[0]["date"], four[3]["date"]) <= 300:
-                return sum(row(x) for x in four)
-            break
-    return next((row(q) for q in _quarters((doc or {}).get("cashflow")) if _gap(q["date"], end) <= 45 and row(q) is not None), None)
-
-
 def tech_figures(u, fu, second, today, R):
     """-> the same shape for a tech company. `second`: Yahoo's statements, or None when they weren't needed or read."""
     out = {"group": "tech", "ok": False}
@@ -155,11 +111,11 @@ def tech_figures(u, fu, second, today, R):
     end = out["end"] = (fu or {}).get("end")
     if not t or not end:
         return dict(out, why="no filed twelve months")
-    if flags & {"fx", "stale"} or _gap(end, today) > R["maxFigureAgeDays"]:
+    if flags & {"fx", "stale"} or gap(end, today) > R["maxFigureAgeDays"]:
         return dict(out, why="its filed figures are in another currency or too old")
     if use.get("rev") is None:
         return dict(out, why="the filing and Yahoo disagree on its sales")
-    old = [k for k in ("rev", "oi", "ocf", "capex") if _gap(((fu or {}).get("te") or {}).get(k) or end, end) > 45]
+    old = [k for k in ("rev", "oi", "ocf", "capex") if gap(((fu or {}).get("te") or {}).get(k) or end, end) > 45]
     g = ((fu or {}).get("g") or {}).get("rev") or [None]
     rev, oi, cash = num(t.get("rev")), num(t.get("oi")), num(t.get("fcf"))
     mc = num(u.get("marketcapUSD")) or num(u.get("marketcap"))
@@ -168,11 +124,7 @@ def tech_figures(u, fu, second, today, R):
         return dict(out, why="a filed figure is missing (" + ", ".join(k for k, miss in (
             ("sales growth", growth is None), ("operating profit", oi is None), ("free cash flow", cash is None), ("market value", not mc),
             ("some lines are from an older period", bool(old))) if miss) + ")")
-    other = second_cash(second, end)
-    note = "one source: Yahoo has no statements for the same twelve months" if other is None else "both sources agree"
-    if other is not None and abs(cash - other) > 0.10 * max(abs(cash), abs(other)):
-        note = f"the filing gives ${cash / 1e9:,.2f}B, Yahoo's statements ${other / 1e9:,.2f}B: the lower one counts"
-        cash = min(cash, other)
+    cash, note = lower_cash(cash, second_cash(second, end))
     margin, yld = oi / rev, cash / mc
     out.update(margin=margin, yld=yld, rank=yld, facts=[
         {"what": "sales, twelve months", "value": f"{growth * 100:+.1f} % (+{R['techMinSalesGrowthPct']:g} % or more)", "kind": "fact", "asOf": end},
@@ -191,15 +143,12 @@ def reason_at_top(sec, m, R):
     sec = sec or {}
     today, out = m.date, {"kind": None, "text": None, "wait": None, "unread": [], "sold": None}
     age = lambda d: m.sessions(d, today)
-    boss_from = (_d(today) - timedelta(days=round(R["bossMonths"] * 30.44))).isoformat()
-    top = [k for k in sec.get("k502") or [] if isinstance(k, dict) and _d(k.get("filed")) and any(TOP.match(str(x).strip()) for x in k.get("titles") or [])]
-    came = sorted((k for k in top if k.get("action") in CAME and not k.get("interim") and boss_from <= k["filed"][:10] <= today
-                   and not any(o.get("key") == k.get("key") and o.get("action") in LEFT and o["filed"] >= k["filed"] for o in top)),
-                  key=lambda k: k["filed"], reverse=True)
-    news = [k for k in top if k["filed"][:10] <= today and age(k["filed"]) < R["waitSessions"]]
+    since = months_ago(today, R["bossMonths"])
+    came = new_bosses(sec, since, today)
+    news = [k for k in top_changes(sec) if k["filed"][:10] <= today and age(k["filed"]) < R["waitSessions"]]
     seen = sec.get("k502Seen") or {}
     for e in sec.get("events") or []:
-        if isinstance(e, dict) and "5.02" in (e.get("items") or []) and e.get("acc") not in seen and str(e.get("date")) >= boss_from:
+        if isinstance(e, dict) and "5.02" in (e.get("items") or []) and e.get("acc") not in seen and str(e.get("date")) >= since:
             out["unread"].append(str(e["date"])[:10])
     if news:
         k = max(news, key=lambda x: x["filed"])
@@ -208,23 +157,14 @@ def reason_at_top(sec, m, R):
         d = max(out["unread"])
         out["wait"] = f"a filing about its officers from {day(d)} hasn't been read yet, {age(d)} sessions old"
     # insiders buying on the open market: officers and directors, not a fund that only owns 10 %
-    since, by, sold = (_d(today) - timedelta(days=R["insiderDays"])).isoformat(), {}, {}
-    for x in sec.get("insiderTx") or []:
-        role, dollars = str(x.get("role") or ""), (num(x.get("shares")) or 0) * (num(x.get("price")) or 0)
-        if x.get("code") not in ("P", "S") or x.get("deriv") or not (since <= str(x.get("date")) <= today) or re.fullmatch(r"\s*10% owner\s*", role):
-            continue
-        if x["code"] == "S":
-            sold[x.get("owner")] = sold.get(x.get("owner"), 0) + dollars
-        else:
-            by.setdefault(x.get("owner"), []).append((str(x["date"])[:10], dollars, role))
-    sold = {o: v for o, v in sold.items() if v >= R["minInsiderBuy"]}
-    if sold:                                                 # no rule reads it; a case that leaves it out is half a case
-        out["sold"] = f"{len(sold)} insider{'s' if len(sold) > 1 else ''} sold {money(sum(sold.values()))} on the open market in the last {R['insiderDays']:g} days"
+    frm = (_d(today) - timedelta(days=R["insiderDays"])).isoformat()
+    by, sold = insider_trades(sec, frm, today)
+    sold = {o: v for o, v in sold.items() if sum(b[1] for b in v) >= R["minInsiderBuy"]}
+    out["sold"] = say_sellers(sold, R["insiderDays"])        # no rule reads it; a case that leaves it out is half a case
 
     def buyers(old_enough):
         got = {o: [b for b in v if not old_enough or age(b[0]) >= R["waitSessions"]] for o, v in by.items()}
-        got = {o: v for o, v in got.items() if sum(b[1] for b in v) >= R["minInsiderBuy"]}
-        return got if len(got) >= R["insiderBuyers"] or any(TOP_ROLE.search(b[2]) for v in got.values() for b in v) else {}
+        return insiders_buying({o: v for o, v in got.items() if sum(b[1] for b in v) >= R["minInsiderBuy"]}, R["insiderBuyers"])
     old, now = buyers(True), buyers(False)
     if came and age(came[0]["filed"]) >= R["waitSessions"]:
         k = came[0]
@@ -232,54 +172,15 @@ def reason_at_top(sec, m, R):
         out.update(kind="boss", who=k.get("name"), key=k.get("key"), title=ttl, date=k["filed"][:10],
                    text=f"a new {ttl}, {k.get('name')}, filed {day(k['filed'])} ({age(k['filed'])} sessions ago)")
     elif old:
-        who = "; ".join(f"{o} ${sum(b[1] for b in v):,.0f}" for o, v in sorted(old.items(), key=lambda kv: -sum(b[1] for b in kv[1]))[:4])
-        last = max(b[0] for v in old.values() for b in v)
-        out.update(kind="insiders", date=last, text=f"insiders bought on the open market, the last on {day(last)}: {who}")
+        out.update(kind="insiders", date=max(b[0] for v in old.values() for b in v), text=say_buyers(old))
     elif now and not out["wait"]:
         last = max(b[0] for v in now.values() for b in v)
         out["wait"] = f"insiders bought on the open market up to {day(last)}, under {R['waitSessions']:g} sessions ago"
     return out
 
 
-def boss_left(sec, trade):
-    """The 8-K that says the boss he bought for is leaving, filed after the entry, or None."""
-    b = trade.get("boss") or {}
-    for k in (sec or {}).get("k502") or []:
-        if b.get("key") and k.get("key") == b["key"] and k.get("action") in LEFT and str(k.get("filed")) > str(trade.get("entryDate")) \
-                and (not k.get("titles") or any(TOP.match(str(x).strip()) for x in k["titles"])):
-            return k
-    return None
-
-
 # --------------------------------------------------------------------------------------------------------- the pass ----
-class Files:
-    """The files a look needs, read once. 'missing' names what could not be read, so a gap is said and not guessed."""
-
-    def __init__(self, m):
-        self.m, self.c = m, {}
-
-    def get(self, repo, path):
-        k = f"{repo}/main/{path}"
-        if k not in self.c:
-            self.c[k] = self.m.fetch_json(f"{self.m.raw}/{k}", timeout=30)
-        return self.c[k]
-
-    def fin(self, t):
-        return self.get("TRAPP2-ANALYTICS", f"data/fin/{urllib.parse.quote(t)}.json")
-
-    def sec(self, t):
-        return self.get("TRAPP2-ANALYTICS", f"data/sec/{urllib.parse.quote(t)}.json")
-
-    def fund(self, t):
-        return (((self.get("TRAPP2-ANALYTICS", "data/derived/fundamentals.json") or {}).get("tickers")) or {}).get(t)
-
-    def second(self, t, u):
-        return self.get(u["repo"], f"data/financials/{urllib.parse.quote(t)}.json") if u.get("repo") else None
-
-
 def group_of(u, R):
-    if str(u.get("country") or "") != R["country"] or rb.fund_reason(u):
-        return None
     return "bank" if u.get("industry") == R["bankIndustry"] else "tech" if u.get("sector") == R["techSector"] else None
 
 
@@ -287,25 +188,11 @@ def figures(t, u, grp, files, today, R):
     fu = files.fund(t)
     if grp == "bank":
         fin = files.fin(t)
-        qs = _quarters((fin or {}).get("balanceQuarterly"))
+        qs = quarters((fin or {}).get("balanceQuarterly"))
         need = bool(qs) and not any(num(q.get("goodwill")) is not None for q in qs)
         return bank_figures(u, fin, fu, files.second(t, u) if need else None, today, R)
     f = tech_figures(u, fu, None, today, R)
     return tech_figures(u, fu, files.second(t, u), today, R) if f["ok"] else f       # the second source only for a name that passes
-
-
-def guards(t, u, m, R):
-    """Why no trader may open this name today (VAL's own guards), or None."""
-    if m.renamed(u):
-        return "the company behind the symbol changed in the last 30 days"
-    red = [x for x in (m.filings(t) or {}).get("red30") or [] if x in m.no_long_items]
-    if red:
-        return f"an 8-K in the last 30 days: {', '.join(m.no_long_items[x] for x in red)}"
-    hist = m.history(t, u.get("repo")) if u.get("repo") else None
-    if not hist or len(hist) < R["minSessionsOfHistory"]:
-        return f"fewer than {R['minSessionsOfHistory']:g} sessions of price history"
-    dead = rb.dead_quote(u, hist, m.date)
-    return f"the quote isn't trading ({dead})" if dead else None
 
 
 def look(m, files, R, skip=()):
@@ -314,7 +201,7 @@ def look(m, files, R, skip=()):
     n = {"bank": 0, "tech": 0, "small": 0, "numbers": 0}
     rows = []
     for t, u in m.universe.items():
-        if u.get("repo") not in R["books"]:
+        if outside(R["field"], t, u, BUY):
             continue
         grp = group_of(u, R)
         if not grp:
@@ -471,7 +358,7 @@ def run(book, m, R, on=True, kind="session"):
     book.checkpoint()                                        # his stops are kept, whatever a file does further down
     st = book.state
     if m.entries_open and st.get("looked") != m.date:
-        files = Files(m)
+        files = files_of(m)
         exits_daily(book, m, files, R, keep)
         book.checkpoint()
         if on:
@@ -481,7 +368,7 @@ def run(book, m, R, on=True, kind="session"):
                 return book.finish()
             entries(book, m, rows, R)
             book.doc["look"] = {"date": m.date, "at": m.now_iso, "banks": n["bank"], "tech": n["tech"], "tooSmall": n["small"], "numbersRight": n["numbers"],
-                                "names": [{"t": r["t"], "group": r["group"], "price": r["u"]["price"], "facts": [x["value"] for x in r["fig"]["facts"][:3]],
+                                "names": [{"t": r["t"], "group": r["group"], "price": r["u"]["price"], "facts": [[x["what"], x["value"]] for x in r["fig"]["facts"][:3]],
                                            "reason": r["reason"]["text"], "unread": len(r["reason"]["unread"]), "mgmt": r["mgmt"], "state": r["why"] or "right, not bought today"}
                                           for r in rows]}
             book.say("scan", f"{n['bank']} regional banks and {n['tech']} tech companies looked at; the numbers are right at {n['numbers']}, "

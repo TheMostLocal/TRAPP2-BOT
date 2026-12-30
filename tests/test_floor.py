@@ -82,7 +82,7 @@ class FloorFile(unittest.TestCase):
         val = doc["members"][0]
         self.assertEqual((val["id"], val["status"], val["score"]["realizedPnl"], val["score"]["openAtCost"]), ("VAL", "trading", 50.0, 1200.0))
         self.assertTrue(all(m["status"].startswith("switched off - ") and m["score"] is None and "money" not in m for m in doc["members"][1:]))
-        self.assertEqual((doc["floor"]["trades"], doc["deskOrphans"], doc["limits"], doc["build"]), (2, [], {"owner": "VERA"}, "z360"))
+        self.assertEqual((doc["floor"]["trades"], doc["deskOrphans"], doc["limits"], doc["build"]), (2, [], {"owner": "VERA"}, "z366"))
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "floor" / "floor.json"
             self.assertTrue(fl.write(doc, p))

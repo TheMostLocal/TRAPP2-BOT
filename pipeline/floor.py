@@ -6,7 +6,7 @@
 #  all have their own book … the 10th … the floor overall, how it's performed" (12-22 1048 ET).
 #    * the roster (config/floor/roster.json): the nine; VAL is the original bot - the runner's journal is her book; the
 #      other eight trade nothing until Collin sets their mandates (TRAPP2-FIRM ROSTER.md - every cell TBD)
-#      (z360: eleven since 12-30, the rules of all but VAL are set, VINCE and VIRGIL have code - all but VAL switched off)
+#      (eleven since 12-30; the rules of all but VAL are set, z360 and z366 gave the ten of them code - all but VAL switched off)
 #    * desk_of(trade): every trade's desk ('VAL' when none was recorded - all of today's trades are hers)
 #    * desk_scores(): each desk's book (trades, open, closed, won / lost, win rate, realized P/L, open at cost) and the
 #      10th - the floor overall - the desks added up: not a trader, not a shared pot
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ROSTER_FILE = ROOT / "config" / "floor" / "roster.json"
 MANDATES_FILE = ROOT / "config" / "floor" / "mandates.json"
 DEFAULT_DESK = "VAL"
-BUILD = "z360"
+BUILD = "z366"
 
 # Where each signal's read comes from (the loaders' own comments in bot_runner.py). 'runner' = computed in the runner
 # from the books' rows and price histories.
@@ -76,7 +76,7 @@ def load_roster(path=None):
 
 
 def with_rules(path=None):
-    """The traders whose rules are in config/floor/mandates.json - the ones that have code."""
+    """The traders whose rules are in config/floor/mandates.json - the ones that have code (z366: all ten)."""
     try:
         return set((json.loads(Path(path or MANDATES_FILE).read_text()).get("traders") or {}))
     except (OSError, ValueError, AttributeError):

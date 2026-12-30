@@ -1,13 +1,14 @@
 # ============================================================
 #  >>> DESTINATION: TheMostLocal/TRAPP2-BOT
 #  >>> FILE PATH:   tests/test_floor_traders.py
-#  z360 - the floor's other traders (build order #10): the switches, the rules file, a trader's own book, and the runner's
+#  z360, z366 - the floor's other traders (build order #10): the switches, the rules file, a trader's own book, and the runner's
 #  whole pass with them off, on, broken and after the close. The test that matters most: VAL's journal is the same bytes in
-#  every one of those. VINCE's and VIRGIL's own rules: test_vince.py, test_virgil.py.
+#  every one of those. What the engine gives them all: test_floor_engine.py. A trader's own rules: test_vance.py, test_vito.py ...
 #  Run: python -m unittest discover -s tests
 # ============================================================
 import copy
 import hashlib
+import importlib
 import json
 import os
 import sys
@@ -60,13 +61,13 @@ class Switches(unittest.TestCase):
         self.assertEqual(ft.switched_on(), [])
 
     def test_who_has_code(self):
-        self.assertEqual(sorted(ft.TRADERS), ["VINCE", "VIRGIL"])
+        ids = [m["id"] for m in fl.load_roster()]
+        self.assertEqual(sorted(ft.TRADERS), sorted(set(ids) - {"VAL"}))
         self.assertEqual(set(ft.SPEC), set(ft.TRADERS))
         self.assertEqual(fl.with_rules(), set(ft.TRADERS))
-        ids = [m["id"] for m in fl.load_roster()]
-        self.assertTrue(set(ft.TRADERS) < set(ids))
+        self.assertEqual(list(ft.TRADERS)[-1], "VERA")                                               # her own book comes last, on what the others just did
         for t, mod in ft.TRADERS.items():
-            self.assertEqual(mod.ID, t)
+            self.assertEqual(importlib.import_module(mod).ID, t)
 
     def test_the_public_files_say_what_a_trader_does_and_nothing_about_the_person(self):
         """The repo is public. What the characters are like stays in the private one."""
@@ -83,37 +84,58 @@ class Switches(unittest.TestCase):
     def test_status_words(self):
         s = {m["id"]: m["status"] for m in fl.floor_doc({"trades": []}, lambda t: 0, None, [], now_iso="t")["members"]}
         self.assertEqual(s["VAL"], "trading")
-        self.assertEqual((s["VINCE"], s["VIRGIL"]), ("switched off - built, waits for Collin",) * 2)
-        self.assertEqual({s[x] for x in ("VANCE", "VITO", "VAN", "VEX", "VIO", "VON", "VIK", "VERA")}, {"switched off - rules set, not built"})
+        self.assertEqual({v for k, v in s.items() if k != "VAL"}, {"switched off - built, waits for Collin"})
         self.assertEqual(fl.status_of({"id": "VAN", "trading": True}, set()), "switched on, but has no trading code yet")
         self.assertEqual(fl.status_of({"id": "VINCE"}, {"VINCE"}, {"counts": {"open": 2}}), "switched off - opens nothing, what it holds keeps its exits")
 
 
 class Rules(unittest.TestCase):
-    """config/floor/mandates.json against what Collin approved on 12-30 (0650 ET). A number here changes only on his word."""
+    """config/floor/mandates.json against what Collin approved: eight traders on 12-26 (1453 ET), VINCE and VIRGIL on 12-30 (0650
+    ET). A number here changes only on his word."""
     APPROVED = {
-        "VINCE": {"country": "United States", "minMarketCap": 1e9, "minDollarVolume": 5e6, "bankMinReturnPct": 12, "bankMaxPriceToBook": 1.7, "techMinSalesGrowthPct": 10,
+        "VANCE": {"minDollarVolume": 20e6, "surprisePct": 5, "newsSessions": 10, "insiderBuyers": 2, "insiderDays": 90, "activistDays": 30, "sizePct": 6, "sizeOneKindPct": 3, "maxPositions": 12,
+                  "maxLossPerTradePct": 0.5, "dayHaltPct": 2, "stopPct": 8, "maxSessions": 30},
+        "VITO": {"minDollarVolume": 50e6, "nearPct": 5, "monthMovePct": 8, "sizePct": 10, "maxPositions": 8, "maxLossPerTradePct": 0.75, "optionPct": 0.5, "optionsTotalPct": 3, "maxGearedPct": 15,
+                 "dayHaltPct": 3, "pauseDrawdownPct": 15, "pauseHolds": True, "stopPct": 6, "trailFromPct": 6, "trailPct": 5, "maxSessions": 10},
+        "VAN": {"stockPct": 50, "bondPct": 35, "goldPct": 5, "billPct": 10, "weakStockPct": 30, "maxFundPct": 25, "maxMovePct": 10, "driftPoints": 5, "minHoldMonths": 3, "pauseDrawdownPct": 8,
+                "coreFund": "SPY"},
+        "VEX": {"windowSessions": 5, "sizePct": 3, "maxPositions": 20, "maxLossPerTradePct": 0.25, "maxLeanPct": 15, "patternTrades": 60, "stopPct": 8, "dayHaltPct": 2},
+        "VIO": {"minMarketCap": 500e6, "cheapPct": 20, "minCashYieldPct": 6, "minManagementScore": 60, "buybackPct": 2, "insiderBuyers": 2, "sizePct": 5, "maxPositions": 20, "maxLossPerTradePct": 1.25,
+                "stopPct": 25, "exitManagementScore": 45, "maxMonths": 18, "bookValueSectors": ["Financial Services"]},
+        "VON": {"minMarketCap": 2e9, "minPrice": 10, "minDollarVolume": 10e6, "minSigns": 2, "cashOfProfitPct": 60, "receivablesPoints": 10, "interestCover": 2, "sharesUpPct": 5, "sizePct": 4,
+                "maxPositions": 12, "maxShortPct": 50, "maxLossPerTradePct": 0.5, "optionPct": 0.5, "stopPct": 12, "targetPct": 25, "maxMonths": 6, "dayHaltPct": 2},
+        "VIK": {"sellAtRatio": 1.35, "buyAtRatio": 0.9, "minDays": 14, "maxDays": 49, "riskPct": 0.5, "maxPositions": 12, "maxRiskPct": 6, "exitDays": 7},
+        "VERA": {"companyPct": 3, "sectorPct": 20, "leanPct": 60, "backToPct": 50, "floorDayHaltPct": 2, "halfSizeDrawdownPct": 10, "hedgePct": 2, "hedgesTotalPct": 10, "marketFund": "SPY", "inverseFund": "SH"},
+        "VINCE": {"minMarketCap": 1e9, "minDollarVolume": 5e6, "bankMinReturnPct": 12, "bankMaxPriceToBook": 1.7, "techMinSalesGrowthPct": 10,
                   "techMinMarginPct": 10, "techMinCashYieldPct": 3, "bossMonths": 12, "insiderDays": 90, "insiderBuyers": 2, "waitSessions": 10, "sizeWithReasonPct": 5,
                   "sizeNumbersPct": 2.5, "maxPositions": 18, "maxGroupPct": 50, "maxLossPerTradePct": 0.6, "dayHaltPct": 2, "pauseDrawdownPct": 10, "stopPct": 12,
                   "minManagementScore": 45, "bookFallsQuarters": 2, "techExitGrowthPct": 5, "maxMonths": 12},
         "VIRGIL": {"coreFund": "SPY", "inverseFund": "SH", "trendSessions": 200, "longAbovePct": 90, "longBelowPct": 30, "coreSharePct": 50, "maxFunds": 4, "leadSessions": 126,
                    "maxCountryPct": 25, "fallPct": 3, "fallWaitSessions": 10, "shortPct": 30, "spreadMaxCostPct": 3, "coverOffLowPct": 7, "coverMonths": 3, "dayHaltPct": 2,
                    "pauseDrawdownPct": 20}}
+    LISTS = {"VAN": {"sectorFunds", "bondFunds", "goldFunds", "billFunds"}, "VERA": {"billFunds"}, "VIRGIL": {"marketFunds", "sectorFunds", "countryFunds"}, "VINCE": {"bankIndustry", "techSector"}}
 
     def test_the_approved_numbers(self):
         good, bad = ft.load_mandates()
         self.assertEqual(bad, {})
+        self.assertEqual(set(self.APPROVED), set(ft.TRADERS))
         d = json.loads(ft.MANDATES.read_text())["traders"]
         for t, want in self.APPROVED.items():
-            self.assertEqual({k: good[t][k] for k in want}, want)
-            self.assertEqual({k for k, v in d[t].items() if v["from"] == "rule"} - set(want), {"marketFunds", "sectorFunds", "countryFunds"} if t == "VIRGIL" else {"books", "bankIndustry", "techSector"})
-            self.assertEqual((good[t]["startingMoney"], good[t]["maxPctOfDayVolume"], good[t]["highFrom"]), (100000, 2, None))
-        self.assertEqual(len(good["VIRGIL"]["sectorFunds"]), 11)
+            self.assertEqual({k: good[t][k] for k in want}, want, t)
+            self.assertEqual({k for k, v in d[t].items() if v["from"] == "rule"} - set(want), self.LISTS.get(t, set()) | {"field"}, t)      # nothing passes for approved that isn't
+            self.assertEqual((good[t]["startingMoney"], good[t]["maxPctOfDayVolume"], good[t]["highFrom"], good[t]["books"]), (100000, 2, None, "all"))
+        self.assertEqual((len(good["VIRGIL"]["sectorFunds"]), len(good["VAN"]["sectorFunds"])), (11, 11))
+
+    def test_one_loss_at_the_stop_is_inside_the_most_a_trade_may_lose(self):
+        good = ft.load_mandates()[0]
+        for t, size in (("VANCE", "sizePct"), ("VITO", "sizePct"), ("VEX", "sizePct"), ("VIO", "sizePct"), ("VON", "sizePct"), ("VINCE", "sizeWithReasonPct")):
+            self.assertLessEqual(good[t][size] * good[t]["stopPct"] / 100, good[t]["maxLossPerTradePct"] + 1e-9, t)
 
     def test_a_missing_or_wild_rule_stops_that_trader_only(self):
         d = json.loads(ft.MANDATES.read_text())
         for change, trader, word in ((lambda x: x["VINCE"].pop("stopPct"), "VINCE", "stopPct"), (lambda x: x["VINCE"]["stopPct"].update(value=-12), "VINCE", "stopPct"),
                                      (lambda x: x["VIRGIL"]["shortPct"].update(value=300), "VIRGIL", "shortPct"), (lambda x: x["VIRGIL"]["fallPct"].update(value=True), "VIRGIL", "fallPct"),
+                                     (lambda x: x["VITO"]["pauseHolds"].update(value="yes"), "VITO", "pauseHolds"), (lambda x: x["VON"]["maxShortPct"].update(value=500), "VON", "maxShortPct"),
                                      (lambda x: x["VIRGIL"]["sectorFunds"].update(value=[]), "VIRGIL", "sectorFunds"), (lambda x: x.pop("VIRGIL"), "VIRGIL", "no rules")):
             e = copy.deepcopy(d)
             change(e["traders"])
@@ -121,8 +143,7 @@ class Rules(unittest.TestCase):
                 p = Path(td) / "m.json"
                 p.write_text(json.dumps(e))
                 good, bad = ft.load_mandates(p)
-            other = "VIRGIL" if trader == "VINCE" else "VINCE"
-            self.assertEqual((set(good), set(bad)), ({other}, {trader}))
+            self.assertEqual((set(good), set(bad)), (set(ft.TRADERS) - {trader}, {trader}))
             self.assertIn(word, " ".join(bad[trader]))
         self.assertEqual(ft.load_mandates("/no/such/file.json")[0], {})
 
@@ -285,12 +306,27 @@ class WholePass(unittest.TestCase):
         self.assertNotIn("VINCE", self.out_off)
         doc = json.loads((self.off / "data" / "floor" / "floor.json").read_text())
         self.assertEqual([m["id"] for m in doc["members"] if m["trading"]], ["VAL"])
-        # not even loaded: with both off, a broken module changes nothing
+        # not even loaded: with all of them off, broken modules change nothing
         d = fp.tree(self.dir / "off-broken", JOURNAL)
-        for f in ("floor_traders.py", "floor_book.py", "trader_vince.py", "trader_virgil.py"):
-            (d / "pipeline" / f).write_text("this is not python")
+        for p in list((d / "pipeline").glob("trader_*.py")) + [d / "pipeline" / f"floor_{x}.py" for x in ("traders", "book", "pick", "read", "risk")]:
+            p.write_text("this is not python")
         self.assertNotIn("warning::the floor", fp.run_pass(d, fp.world()))
         self.assertEqual(sha(d), sha(self.off))
+
+    def test_the_two_books_split_off_from_trapp2_4_are_open_too(self):
+        """z378: 1,080 names go from TRAPP2-4 to TRAPP2-5 and TRAPP2-6; while they are in both, the first book's row counts."""
+        at = lambda book, f="data/master.json": f"{fp.RAW}/{book}/main/{f}"
+        for new in ("TRAPP2-5", "TRAPP2-6"):
+            w = fp.world()
+            moved = next(r for r in w[at("TRAPP2-2")] if r["ticker"] == "TCHA")
+            w[at("TRAPP2-2")] = [r for r in w[at("TRAPP2-2")] if r["ticker"] != "TCHA"]
+            w[at(new, "data/history/TCHA.json")] = w.pop(at("TRAPP2-2", "data/history/TCHA.json"))
+            w[at(new)] = [moved, dict(next(r for r in w[at("TRAPP2-4")] if r["ticker"] == "BNKA"), price="1.00")]      # a bank still in both, at another price
+            d = fp.tree(self.dir / new, JOURNAL, on=("VINCE",))
+            out = fp.run_pass(d, w)
+            got = {t["ticker"]: t["entryPrice"] for t in fp.books(d)["VINCE"]["trades"]}
+            self.assertEqual(got, {"TCHA": 100.0, "BNKA": 40.0}, new)
+            self.assertIn("(6 scannable, 3 price-only", out)                                           # VAL's own list doesn't grow by it
 
     def test_on_trades_in_books_of_their_own_and_vals_journal_is_the_same_bytes(self):
         d = fp.tree(self.dir / "on", JOURNAL, on=("VINCE", "VIRGIL"))
@@ -336,19 +372,54 @@ class WholePass(unittest.TestCase):
         self.assertTrue(json.loads((d / "data" / "floor" / "floor.json").read_text())["members"])
 
     def test_a_module_that_cannot_be_loaded(self):
+        """One trader's module: that trader stands still, the others go on. The engine itself: none of them runs, and VAL's day is whole."""
         d = fp.tree(self.dir / "broken", JOURNAL, on=("VINCE", "VIRGIL"))
         fp.run_pass(d, fp.world())
         (d / "pipeline" / "trader_virgil.py").write_text("import no_such_module\n")
-        twin = fp.tree(self.dir / "broken-twin", json.loads((d / "data" / "bot_training_data.json").read_text()))
-        before, now = fp.books(d), "2026-12-30T17:35:00Z"
-        out = fp.run_pass(d, fp.world(now=now), now=now)
-        fp.run_pass(twin, fp.world(now=now), now=now)
-        self.assertEqual(sha(d), sha(twin))
-        self.assertEqual(fp.books(d), before)
-        self.assertIn("the floor's other traders didn't run (ModuleNotFoundError", out)
-        self.assertIn("[bot_runner] trading floor: 3 of 11 trading", out)                                # VAL's floor file is still read and written, with their books in it
-        self.assertNotIn("file not written", out)
-        self.assertNotIn("minutes not written", out)
+        for f, now, word in (("trader_virgil.py", "2026-12-30T17:35:00Z", "VIRGIL: this pass was not kept (ModuleNotFoundError"), ("floor_book.py", "2026-12-30T18:05:00Z", "the floor's other traders didn't run (ModuleNotFoundError")):
+            (d / "pipeline" / f).write_text("import no_such_module\n")
+            twin = fp.tree(self.dir / f"broken-twin-{f}", json.loads((d / "data" / "bot_training_data.json").read_text()))
+            before = fp.books(d)
+            out = fp.run_pass(d, fp.world(now=now), now=now)
+            fp.run_pass(twin, fp.world(now=now), now=now)
+            self.assertEqual(sha(d), sha(twin))
+            after = fp.books(d)
+            self.assertEqual(after["VIRGIL"], before["VIRGIL"])
+            self.assertEqual(after["VINCE"]["asOf"][:16], now[:16] if f == "trader_virgil.py" else "2026-12-30T17:35")
+            self.assertIn(word, out)
+            self.assertIn("[bot_runner] trading floor: 3 of 11 trading", out)                            # VAL's floor file is still read and written, with their books in it
+            self.assertNotIn("file not written", out)
+            self.assertNotIn("minutes not written", out)
+
+    def test_all_ten_at_once(self):
+        """Every trader on in one pass of the real runner: VAL's journal is the same bytes, no trader fails, no two write in one book."""
+        d = fp.tree(self.dir / "ten", JOURNAL, on=tuple(ft.TRADERS))
+        w = fp.world()
+        w[f"{fp.RAW}/TRAPP2/main/data/master.json"] += [fp.row(t, p, fp.NOW, p, True) for t, p in (("IEF", 90.0), ("LQD", 102.0), ("SHY", 81.0), ("IAU", 66.0))]
+        w[f"{fp.RAW}/TRAPP2-ANALYTICS/main/data/signals/active.json"] = {"session": "2026-12-29", "events": [
+            {"t": "TCHA", "s": "five_down", "side": "buy", "d": "2026-12-29", "scope": "equity", "h": 5, "v": {"close": 99.0}, "verdict": "supported", "exp": {"h": 5, "mean": 47.0, "t": 2.5, "hit": 53.8}}]}
+        out = fp.run_pass(d, w)
+        self.assertNotIn("this pass was not kept", out)
+        self.assertNotIn("didn't run", out)
+        base = fp.tree(self.dir / "ten-off", JOURNAL)
+        fp.run_pass(base, w)
+        self.assertEqual((sha(d), sha(d, "ledger_audit.json")), (sha(base), sha(base, "ledger_audit.json")))
+        b = fp.books(d)
+        self.assertEqual(set(b), set(ft.TRADERS))
+        for t, doc in b.items():
+            self.assertEqual({x["desk"] for x in doc["trades"]} - {t}, set())
+            self.assertGreaterEqual(doc["cash"], 0)
+            self.assertAlmostEqual(doc["value"], 100000, delta=1)
+        self.assertEqual({t["ticker"] for t in b["VAN"]["trades"]}, {"SPY", "XLV", "XLE", "XLU", "IEF", "LQD", "SHY", "IAU"})
+        self.assertEqual([t["ticker"] for t in b["VEX"]["trades"]], ["TCHA"])
+        self.assertEqual((b["VERA"]["floor"]["books"], round(b["VERA"]["floor"]["money"], -3)), (11, 1100000))
+        doc = json.loads((d / "data" / "floor" / "floor.json").read_text())
+        self.assertEqual(sum(1 for m in doc["members"] if m["trading"] and m["status"] == "trading"), 11)
+        self.assertFalse((d / "data" / "floor" / "watch.json").exists() and json.loads((d / "data" / "floor" / "watch.json").read_text())["tickers"])
+        for now in ("2026-12-30T17:35:00Z", "2026-12-30T20:35:00Z", "2026-12-30T21:35:00Z"):              # and through the day and past the close
+            out = fp.run_pass(d, dict(w, **fp.world(now=now)), now=now)
+            self.assertNotIn("this pass was not kept", out)
+        self.assertEqual({x["closedOn"] for x in fp.books(d).values()}, {"2026-12-30"})
 
     def test_switched_off_again_he_opens_nothing_and_his_exits_keep_running(self):
         d = fp.tree(self.dir / "offagain", JOURNAL, on=("VINCE", "VIRGIL"))
@@ -388,8 +459,9 @@ class WholePass(unittest.TestCase):
         d = fp.tree(self.dir / "rules", JOURNAL, on=("VINCE", "VIRGIL"))
         fp.run_pass(d, fp.world())
         p = d / "config" / "floor" / "mandates.json"
-        p.write_text(p.read_text().replace('"stopPct": {"value": 12', '"stopPct": {"value": 1200', 1))
-        self.assertIn("1200", p.read_text())
+        doc = json.loads(p.read_text())
+        doc["traders"]["VINCE"]["stopPct"]["value"] = 1200
+        p.write_text(json.dumps(doc))
         day2 = "2026-12-31T17:05:00Z"
         out = fp.run_pass(d, fp.world(now=day2, prices={"TCHA": 87.0}), now=day2)
         b = fp.books(d)

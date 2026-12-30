@@ -24,14 +24,12 @@
 # ============================================================
 import risk_book as rb
 import trade_book as tb
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 
-from floor_book import MIN_TRADE, num, read_iso
-from trader_vince import day
+from floor_book import MIN_TRADE, num
+from floor_read import banks_and_fed, day, finished, last_pass
 
 ID = "VIRGIL"
-SIGNAL = "TRAPP2-ANALYTICS/main/data/derived/credit_context.json"
-LAST_PASS_MIN = 40                # the last pass before the close: under 40 minutes left (they run every 30)
 EXPIRY_DAYS = 7                   # a put spread this close to its expiry is closed (and bought again if the short still stands)
 
 
@@ -158,37 +156,6 @@ def weights(target, funds, R):
 
 
 # ------------------------------------------------------------------------------------------------------------ reading ----
-def banks_and_fed(m, R):
-    """{"weak": True / False / None, "banks", "fed", "asOf", "why"} - None: missing, half-known or too old."""
-    d = m.fetch_json(f"{m.raw}/{SIGNAL}", timeout=30)
-    tg = (d or {}).get("together") if isinstance(d, dict) else None
-    if not isinstance(tg, dict):
-        return {"weak": None, "why": "the banks-and-Fed reading can't be read"}
-    out = {"weak": tg.get("both"), "banks": tg.get("banksWeak"), "fed": tg.get("fedWeak"), "asOf": d.get("generatedAt")}
-    at = read_iso(d.get("generatedAt"))
-    if at is None or (m.now - at).total_seconds() > R["signalMaxAgeDays"] * 86400:
-        return dict(out, weak=None, why=f"the banks-and-Fed reading is from {str(d.get('generatedAt'))[:10] or 'an unknown day'}, too old to act on")
-    if out["weak"] is None:
-        return dict(out, why="half of the banks-and-Fed reading is missing")
-    w = lambda x: "weak" if x else "not weak"
-    return dict(out, why=f"banks {w(out['banks'])}, the Fed {w(out['fed'])} (read {day(at.date().isoformat())})")
-
-
-def finished(m, ticker):
-    """[(date, close)] through the last finished session, or None. A history one session behind is completed with the quote's
-    own previous close; one further behind is not used."""
-    u = m.universe.get(ticker) or {}
-    h = [(d, c) for d, c in (m.history(ticker, u.get("repo")) or []) if d < m.date] if u.get("repo") else []
-    if not h:
-        return None
-    late = m.sessions(h[-1][0], m.date)                      # 1 = the last bar is the session before today
-    if late <= 1:
-        return h
-    if late == 2 and num(u.get("closeYest")):
-        return h + [(m.prev_session(), num(u["closeYest"]))]
-    return None
-
-
 def put_spread(chain, today, R):
     """The S&P 500 put spread of the rules: bought, defined risk, running past the three months he may hold it."""
     if not isinstance(chain, dict):
@@ -381,9 +348,8 @@ def make_plan(book, m, R):
 def fell_today(book, m, R):
     """The 3 % rule at the last pass before the close. -> True when he halved."""
     st, u, plan = book.state, m.quote(R["coreFund"]), book.doc.get("plan") or {}
-    left = (m.sess or {}).get("minutesToClose")
     before = num(plan.get("close")) if plan.get("date") == m.date else num((u or {}).get("closeYest"))
-    if (st.get("mode") or "long") != "long" or not u or not before or left is None or left > LAST_PASS_MIN or (st.get("fall") or {}).get("date") == m.date:
+    if (st.get("mode") or "long") != "long" or not u or not before or not last_pass(m) or (st.get("fall") or {}).get("date") == m.date:
         return False
     chg = u["price"] / before - 1
     now = long_share(book, R)

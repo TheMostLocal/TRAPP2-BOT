@@ -227,6 +227,7 @@ class APass(unittest.TestCase):
         self.assertIn("its tangible book falls 2 quarters in a row", t["BNKA"]["case"]["wrongIf"])
         self.assertLessEqual(max(x["notional"] * 0.12 for x in t.values()), 600.0)                   # 0.6 % of the book at most on a trade
         self.assertEqual({n["t"]: n["state"] for n in b.doc["look"]["names"]}, {"TCHA": "bought", "BNKA": "bought"})
+        self.assertEqual([[what for what, _ in n["facts"]] for n in b.doc["look"]["names"] if n["t"] == "TCHA"], [["sales, twelve months", "operating margin", "free cash flow over market value"]])      # each figure with its name
 
     def test_once_a_session_three_at_most_and_the_lighter_half_first(self):
         banks, techs = [f"BK{i}" for i in range(4)], [f"TC{i}" for i in range(4)]

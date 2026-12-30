@@ -115,6 +115,8 @@ UNIVERSE_SOURCES = [
 PRICE_ONLY_SOURCES = [
     f"{RAW}/TRAPP2-3/main/data/master.json",
     f"{RAW}/TRAPP2-4/main/data/master.json",   # z178: the NYSE equities that weren't in the app - priced, not scanned
+    f"{RAW}/TRAPP2-5/main/data/master.json",   # z366: split off from TRAPP2-4 on 12-30 (z378): industry, energy, materials, utilities
+    f"{RAW}/TRAPP2-6/main/data/master.json",   # z366: ... technology, health care, consumer, media. A name in two books keeps the first one's row
 ]
 HISTORY_BASE = {
     "TRAPP2": f"{RAW}/TRAPP2/main/data/history",
@@ -122,6 +124,8 @@ HISTORY_BASE = {
     "TRAPP2-1": f"{RAW}/TRAPP2-1/main/data/history",
     "TRAPP2-3": f"{RAW}/TRAPP2-3/main/data/history",
     "TRAPP2-4": f"{RAW}/TRAPP2-4/main/data/history",   # z178
+    "TRAPP2-5": f"{RAW}/TRAPP2-5/main/data/history",   # z366
+    "TRAPP2-6": f"{RAW}/TRAPP2-6/main/data/history",
 }
 FX_URL = f"{RAW}/TRAPP2-1/main/data/fx/rates.json"
 GRADES_URL = f"{RAW}/TRAPP2-ANALYTICS/main/data/research_grades.json"
@@ -4892,7 +4896,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
         if tk.startswith("^"):
             continue
         if not u.get("scan", True):
-            continue   # price-only book (TRAPP2-3 / TRAPP2-4): managed when held, never scanned
+            continue   # price-only book (PRICE_ONLY_SOURCES): managed when held, never scanned
         if recently_renamed(u, today):
             renamed.append(f"{tk} (was '{u.get('nameWas')}')")
             continue
@@ -5857,8 +5861,10 @@ def trader_market(universe, fresh, sess, now_utc):
         filings=lambda t: _SEC.get(str(t).upper()) or {}, filings_card=filings_of, no_long_items=NO_LONG_ITEMS,
         management=lambda t: None if _MGMT["stale"] else management_of(t), management_card=management_card,
         catalyst=lambda t: tb.catalyst_info(_CAL, t, sess["date"]), renamed=lambda u: recently_renamed(u, sess["date"]),
+        earnings=lambda t: _CAL.get(str(t).upper()), multiples=lambda u: _val_inputs(_norm_fund(u)),      # z366
+        sector_mid=lambda s: VAL_STATS.get(s or "Unknown") or {}, covering=covering_now(),
         realized_pnl=realized_pnl, fee_bps=FEE_BPS, fx_of=lambda c: usd_factor(c, CA_STATE["fx"] or {}),
-        actions=ca.Store(STATE_FILE.parent / "floor" / "corporate_actions.json"),
+        actions=ca.Store(STATE_FILE.parent / "floor" / "corporate_actions.json"), val=lambda: json.loads(STATE_FILE.read_text()),
         company=CE_STATE["events"], company_price=company_price(universe, now_utc),
         entries_open=bool(ok and (sess["open"] or FORCE_SESSION)), entries_why=why)
 
