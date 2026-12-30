@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-30T14:35:44+00:00",
+ "asOf": "2026-12-30T15:08:42+00:00",
  "build": "z295",
  "version": 1,
  "note": "The decision log (§1o chip 4): one record per trade, kept as first written - the thesis, the evidence, the context it had, conviction, sizing, the exit plan and what it knew when; at close, the review against the market over the same days. One trade can't separate skill from luck; a desk's run of reviews can. Nothing here changes how the bot trades.",
@@ -13,16 +13,16 @@
  "reviewBasis": "daily closes: SPY and the sector's ETF from the last close before the entry day to the exit day's close; the stock from the trade's own entry to its exit price (intraday), in the trade's direction - or its booked return where an older exit kept no price (stockFrom)",
  "desks": {
   "VAL": {
-   "records": 158,
-   "open": 39,
+   "records": 159,
+   "open": 40,
    "closed": 116,
    "reviewed": 116,
    "beatMarket": 46
   }
  },
  "counts": {
-  "records": 158,
-  "atEntry": 1,
+  "records": 159,
+  "atEntry": 2,
   "withReview": 116
  },
  "records": {
@@ -22246,6 +22246,181 @@
     "credit": "2026-12-26",
     "management": "2026-12-28T12:18:39Z",
     "web": "2026-12-28T14:22:57Z"
+   },
+   "status": "open",
+   "review": null
+  },
+  "HII-2026-12-30-runner-1798643320": {
+   "id": "HII-2026-12-30-runner-1798643320",
+   "ticker": "HII",
+   "name": "Huntington Ingalls Industries, Inc.",
+   "desk": "VAL",
+   "at": "2026-12-30T15:05:01+00:00",
+   "recordedAt": "2026-12-30T15:08:42+00:00",
+   "atEntry": true,
+   "direction": "long",
+   "instrument": "shares",
+   "style": "swing",
+   "mode": "explore",
+   "thesis": {
+    "text": "SWING · conf 0.82 · score 0.28. Triggers: momentum +0.63, catalyst +0.45, trend +0.39, health +0.36, fundamentals +0.36",
+    "more": [
+     "MEDIUM horizon (~40 sessions, min hold 5): mixed signals (lean 0.52) · exploratory size · earnings 2027-02-04 (36d, beat rate 1.0)"
+    ],
+    "trigger": "momentum",
+    "reason": "blend",
+    "horizon": "mixed signals (lean 0.52)",
+    "kind": "opinion"
+   },
+   "evidence": [
+    {
+     "signal": "momentum",
+     "value": 0.628,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "catalyst",
+     "value": 0.45,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "trend",
+     "value": 0.389,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "health",
+     "value": 0.365,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "fundamentals",
+     "value": 0.364,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "crossAsset",
+     "value": 0.281,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "peerGrade",
+     "value": 0.121,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "optionsMarket",
+     "value": 0.073,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "researchGrade",
+     "value": 0.026,
+     "leaned": "its way",
+     "kind": "model estimate"
+    }
+   ],
+   "context": [
+    {
+     "what": "price",
+     "value": "326.66 USD",
+     "kind": "fact",
+     "asOf": "2026-12-30T14:50:06+00:00"
+    },
+    {
+     "what": "valuation (vs the sector's median)",
+     "value": "P/E 17.6 vs 24.9 · P/S 0.9 vs 1.8 · P/B 2.3 vs 2.9",
+     "kind": "fact"
+    },
+    {
+     "what": "credit",
+     "value": "BBB stable (model)",
+     "kind": "model estimate",
+     "asOf": "2026-12-29"
+    },
+    {
+     "what": "management (SEC filings)",
+     "value": "60 (steady), 36 filings",
+     "kind": "model estimate",
+     "asOf": "2026-12-30T12:17:44Z"
+    },
+    {
+     "what": "Business Web (SEC filings)",
+     "value": "supply chains 1 · the books' ETFs hold 8.94 %",
+     "kind": "sourced",
+     "asOf": "2026-12-30T14:22:48Z"
+    },
+    {
+     "what": "early warning",
+     "value": "risk 49.3 (moderate) · late cycle (debt-fuelled)",
+     "kind": "model estimate"
+    },
+    {
+     "what": "regime",
+     "value": "neutral · quad 1 · bot risk-on",
+     "kind": "model estimate"
+    },
+    {
+     "what": "today's tape",
+     "value": "calm",
+     "kind": "model estimate"
+    },
+    {
+     "what": "next catalyst",
+     "value": "earnings 2027-02-04 (36 days)",
+     "kind": "sourced"
+    },
+    {
+     "what": "SEC filings",
+     "value": "insiders 90 d: 0 buying, 0 selling",
+     "kind": "sourced"
+    },
+    {
+     "what": "liquidity",
+     "value": "$112.4M a day (20 d)",
+     "kind": "fact"
+    }
+   ],
+   "conviction": {
+    "score": 0.284,
+    "confidence": 0.816,
+    "longTermLean": 0.515,
+    "note": "confidence in the call - not a probability of winning"
+   },
+   "sizing": {
+    "notional": 1477.39,
+    "allocationPct": 1.38,
+    "riskPct": 0.166,
+    "sizedBy": "risk budget · warning x0.90 (risk 49 (moderate) · lab: X3de4f621, X33777d05, X52c49700 on)",
+    "stopDistPct": 12.0,
+    "leverage": 1.0,
+    "fees": 0.74
+   },
+   "exit": {
+    "entryPrice": 326.66,
+    "stop": 287.4608,
+    "target": 408.325,
+    "minHoldDays": 5,
+    "plannedDays": 40,
+    "plannedExitBy": "2027-02-24",
+    "horizon": "medium",
+    "asStood": false
+   },
+   "knew": {
+    "decided": "2026-12-30T15:05:01+00:00",
+    "quote": "2026-12-30T14:50:06+00:00",
+    "session": "regular",
+    "credit": "2026-12-29",
+    "management": "2026-12-30T12:17:44Z",
+    "web": "2026-12-30T14:22:48Z"
    },
    "status": "open",
    "review": null

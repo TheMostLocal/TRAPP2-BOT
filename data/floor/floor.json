@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-30T14:35:44+00:00",
+ "asOf": "2026-12-30T15:08:42+00:00",
  "build": "z291",
  "note": "The Virtual Trading Floor (§1o). Each trader keeps its own book; the floor is all of them added up. Today only VAL - the original bot - trades: her book is the runner's journal. The other eight wait on their mandates. Nothing here changes how the bot trades.",
  "members": [
@@ -12,13 +12,13 @@
    "book": "the runner's journal (today's bot)",
    "leansOn": "all of today's signals (the blend)",
    "score": {
-    "trades": 155,
-    "open": 39,
+    "trades": 156,
+    "open": 40,
     "closed": 116,
     "won": 46,
     "lost": 65,
     "realizedPnl": 2395.87,
-    "openAtCost": 72601.49,
+    "openAtCost": 74078.88,
     "winRate": 0.414
    },
    "status": "trading"
@@ -130,13 +130,13 @@
   }
  ],
  "floor": {
-  "trades": 155,
-  "open": 39,
+  "trades": 156,
+  "open": 40,
   "closed": 116,
   "won": 46,
   "lost": 65,
   "realizedPnl": 2395.87,
-  "openAtCost": 72601.49,
+  "openAtCost": 74078.88,
   "winRate": 0.414
  },
  "deskOrphans": [],
