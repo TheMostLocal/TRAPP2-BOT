@@ -313,6 +313,21 @@ class WholePass(unittest.TestCase):
         self.assertNotIn("warning::the floor", fp.run_pass(d, fp.world()))
         self.assertEqual(sha(d), sha(self.off))
 
+    def test_the_two_books_split_off_from_trapp2_4_are_open_too(self):
+        """z378: 1,080 names go from TRAPP2-4 to TRAPP2-5 and TRAPP2-6; while they are in both, the first book's row counts."""
+        at = lambda book, f="data/master.json": f"{fp.RAW}/{book}/main/{f}"
+        for new in ("TRAPP2-5", "TRAPP2-6"):
+            w = fp.world()
+            moved = next(r for r in w[at("TRAPP2-2")] if r["ticker"] == "TCHA")
+            w[at("TRAPP2-2")] = [r for r in w[at("TRAPP2-2")] if r["ticker"] != "TCHA"]
+            w[at(new, "data/history/TCHA.json")] = w.pop(at("TRAPP2-2", "data/history/TCHA.json"))
+            w[at(new)] = [moved, dict(next(r for r in w[at("TRAPP2-4")] if r["ticker"] == "BNKA"), price="1.00")]      # a bank still in both, at another price
+            d = fp.tree(self.dir / new, JOURNAL, on=("VINCE",))
+            out = fp.run_pass(d, w)
+            got = {t["ticker"]: t["entryPrice"] for t in fp.books(d)["VINCE"]["trades"]}
+            self.assertEqual(got, {"TCHA": 100.0, "BNKA": 40.0}, new)
+            self.assertIn("(6 scannable, 3 price-only", out)                                           # VAL's own list doesn't grow by it
+
     def test_on_trades_in_books_of_their_own_and_vals_journal_is_the_same_bytes(self):
         d = fp.tree(self.dir / "on", JOURNAL, on=("VINCE", "VIRGIL"))
         fp.run_pass(d, fp.world())

@@ -115,6 +115,8 @@ UNIVERSE_SOURCES = [
 PRICE_ONLY_SOURCES = [
     f"{RAW}/TRAPP2-3/main/data/master.json",
     f"{RAW}/TRAPP2-4/main/data/master.json",   # z178: the NYSE equities that weren't in the app - priced, not scanned
+    f"{RAW}/TRAPP2-5/main/data/master.json",   # z366: split off from TRAPP2-4 on 12-30 (z378): industry, energy, materials, utilities
+    f"{RAW}/TRAPP2-6/main/data/master.json",   # z366: ... technology, health care, consumer, media. A name in two books keeps the first one's row
 ]
 HISTORY_BASE = {
     "TRAPP2": f"{RAW}/TRAPP2/main/data/history",
@@ -122,6 +124,8 @@ HISTORY_BASE = {
     "TRAPP2-1": f"{RAW}/TRAPP2-1/main/data/history",
     "TRAPP2-3": f"{RAW}/TRAPP2-3/main/data/history",
     "TRAPP2-4": f"{RAW}/TRAPP2-4/main/data/history",   # z178
+    "TRAPP2-5": f"{RAW}/TRAPP2-5/main/data/history",   # z366
+    "TRAPP2-6": f"{RAW}/TRAPP2-6/main/data/history",
 }
 FX_URL = f"{RAW}/TRAPP2-1/main/data/fx/rates.json"
 GRADES_URL = f"{RAW}/TRAPP2-ANALYTICS/main/data/research_grades.json"
@@ -4892,7 +4896,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
         if tk.startswith("^"):
             continue
         if not u.get("scan", True):
-            continue   # price-only book (TRAPP2-3 / TRAPP2-4): managed when held, never scanned
+            continue   # price-only book (PRICE_ONLY_SOURCES): managed when held, never scanned
         if recently_renamed(u, today):
             renamed.append(f"{tk} (was '{u.get('nameWas')}')")
             continue
