@@ -22,6 +22,7 @@ import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import company_events as ce
 import corporate_actions as ca
 import risk_book as rb
 import trade_book as tb
@@ -70,6 +71,8 @@ class Market:
         self.direct = lambda ticker: None                      # one fund no book prices: Yahoo's own quote and dollar volume
         self.fx_of = lambda ccy: 1.0
         self.actions = None                                    # corporate_actions.Store (the floor's own file)
+        self.company = None                                    # company_events.Events: bought, merged, renamed, delisted (z371)
+        self.company_price = None                              # price(ticker, day) for it
         self.entries_open, self.entries_why = False, ""
         self.__dict__.update(kw)
 
@@ -207,7 +210,12 @@ class Book:
 
     # ------------------------------------------------------------------------------------------------ marking
     def settle(self):
-        """Splits and dividends on every trade, before anything is marked (VAL's rule, the floor's own cache)."""
+        """Splits and dividends on every trade, before anything is marked (VAL's rule, the floor's own cache). z371: first the
+        companies that were bought, merged, renamed or delisted; a trade settled there is closed before anything looks at it."""
+        if self.m.company is not None and self.open():
+            was = {t["id"] for t in self.open()}
+            ce.apply(self.doc, self.m.company, self.m.date, self.m.company_price, log=lambda s: self.say("note", str(s).strip()), now_iso=self.m.now_iso)
+            self.closed += [t for t in self.trades if t["id"] in was and t.get("status") == "closed"]
         if self.m.actions is not None and self.trades:
             ca.process(self.doc, self.m.actions, self.m.date, restate_fn=ts.arith_exit_pl, fx_of=self.m.fx_of,
                        log=lambda s: self.say("note", str(s).strip()))
@@ -223,6 +231,9 @@ class Book:
         no_exit = set()
         for t in self.open():
             tk = str(t.get("ticker") or "").upper()
+            if ce.frozen(t):                                         # z371: no price here is this trade's
+                no_exit.add(t["id"])
+                continue
             u = m.quote(tk, closing)
             px = num((u or {}).get("price"))
             if px is None or px <= 0:
@@ -285,9 +296,18 @@ class Book:
                 "exitDate": None, "exitPrice": None, "exitReason": "open", "pnl": 0, "realizedPL": 0, "returnPct": 0, "won": False,
                 "trims": [], "updatedAt": m.now_iso}
 
+    def _gone(self, tk):
+        """z371: no new trade in a ticker its company no longer trades under."""
+        why = self.m.company.stopped(tk, self.m.date) if self.m.company is not None else None
+        if why:
+            self.say("note", f"not opened - {why}", tk)
+        return why
+
     def buy(self, tk, u, dollars, reason, **extra):
         """Buy shares for at most `dollars` (never more than the cash there is) at this pass's quote. -> the trade or None."""
         px = num(u.get("price"))
+        if self._gone(tk):
+            return None
         room = min(float(dollars), self.cash)
         if not px or px <= 0 or room < MIN_TRADE:
             return None
@@ -311,7 +331,7 @@ class Book:
     def buy_spread(self, tk, u, sp, contracts, reason, **extra):
         """Buy a debit put spread: the long leg at the ask, the short leg at the bid; the debit is the most it can lose."""
         cost = round(contracts * sp["maxLoss"] * 100, 2)
-        if contracts < 1 or cost > self.cash:
+        if contracts < 1 or cost > self.cash or self._gone(tk):
             return None
         value = self.value
         t = self._entry(tk, u, "-opt")
@@ -335,7 +355,7 @@ class Book:
         m, tk = self.m, str(t.get("ticker") or "").upper()
         u = m.quote(tk)
         px = num((u or {}).get("price"))
-        if px is None:
+        if px is None or ce.frozen(t):
             return None
         if t.get("instrument") == "option":
             chain = m.chain(tk)
@@ -363,7 +383,7 @@ class Book:
         px = num((self.m.quote(t.get("ticker")) or {}).get("price"))
         have, e = num(t.get("shares")) or 0, num(t.get("entryPrice"))
         shares = round(min(shares, have), 4)
-        if px is None or shares <= 0 or t.get("instrument") == "option":
+        if px is None or shares <= 0 or t.get("instrument") == "option" or ce.frozen(t):
             return None
         if have - shares < 1e-4 or (have - shares) * px < 1.0:
             return self.sell(t, reason)

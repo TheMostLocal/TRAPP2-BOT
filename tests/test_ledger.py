@@ -350,4 +350,4 @@ def test_z259_the_8k_wins_over_the_calendar():
     assert [(x["check"], x["sev"]) for x in f] == [("stop-after-earnings", "watch")]
     assert f[0]["values"]["earningsSrc"] == "8-K Item 2.02 (0001326380-26-000074)", f[0]["values"]
     assert "2026-12-08 (8-K Item 2.02 (0001326380-26-000074))" in f[0]["detail"]
-    assert doc["earningsSeen"]["GME"][0]["src"].startswith("8-K Item 2.02") and doc["build"] == "z259"
+    assert doc["earningsSeen"]["GME"][0]["src"].startswith("8-K Item 2.02") and doc["build"] == "z371"
