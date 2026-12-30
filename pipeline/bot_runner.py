@@ -5857,8 +5857,10 @@ def trader_market(universe, fresh, sess, now_utc):
         filings=lambda t: _SEC.get(str(t).upper()) or {}, filings_card=filings_of, no_long_items=NO_LONG_ITEMS,
         management=lambda t: None if _MGMT["stale"] else management_of(t), management_card=management_card,
         catalyst=lambda t: tb.catalyst_info(_CAL, t, sess["date"]), renamed=lambda u: recently_renamed(u, sess["date"]),
+        earnings=lambda t: _CAL.get(str(t).upper()), multiples=lambda u: _val_inputs(_norm_fund(u)),      # z366
+        sector_mid=lambda s: VAL_STATS.get(s or "Unknown") or {}, covering=covering_now(),
         realized_pnl=realized_pnl, fee_bps=FEE_BPS, fx_of=lambda c: usd_factor(c, CA_STATE["fx"] or {}),
-        actions=ca.Store(STATE_FILE.parent / "floor" / "corporate_actions.json"),
+        actions=ca.Store(STATE_FILE.parent / "floor" / "corporate_actions.json"), val=lambda: json.loads(STATE_FILE.read_text()),
         company=CE_STATE["events"], company_price=company_price(universe, now_utc),
         entries_open=bool(ok and (sess["open"] or FORCE_SESSION)), entries_why=why)
 
