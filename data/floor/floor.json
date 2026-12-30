@@ -1,7 +1,7 @@
 {
- "asOf": "2026-12-30T15:08:42+00:00",
- "build": "z291",
- "note": "The Virtual Trading Floor (§1o). Each trader keeps its own book; the floor is all of them added up. Today only VAL - the original bot - trades: her book is the runner's journal. The other eight wait on their mandates. Nothing here changes how the bot trades.",
+ "asOf": "2026-12-30T19:35:23+00:00",
+ "build": "z360",
+ "note": "The Virtual Trading Floor (§1o), paper only. Each trader keeps its own book; the floor is all of them added up. VAL is the original bot: her book is the runner's journal. The others trade only when Collin switches them on, after her pass and in books of their own (data/floor/books). Nothing here changes how VAL trades.",
  "members": [
   {
    "id": "VAL",
@@ -34,7 +34,7 @@
     "management"
    ],
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
   },
   {
    "id": "VITO",
@@ -48,7 +48,7 @@
     "pattern"
    ],
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
   },
   {
    "id": "VAN",
@@ -63,7 +63,7 @@
     "credit"
    ],
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
   },
   {
    "id": "VEX",
@@ -75,7 +75,7 @@
     "quantEvent"
    ],
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
   },
   {
    "id": "VIO",
@@ -89,7 +89,7 @@
     "management"
    ],
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
   },
   {
    "id": "VON",
@@ -102,7 +102,7 @@
     "credit"
    ],
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
   },
   {
    "id": "VIK",
@@ -115,7 +115,7 @@
     "optionsMarket"
    ],
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
   },
   {
    "id": "VERA",
@@ -126,7 +126,27 @@
    "leansOn": [],
    "owns": "config/risk_limits.json (the risk book's limits)",
    "score": null,
-   "status": "not trading - mandate not set (TRAPP2-FIRM ROSTER.md)"
+   "status": "switched off - rules set, not built"
+  },
+  {
+   "id": "VINCE",
+   "role": "Founder",
+   "desk": "Equities",
+   "mandate": "US regional banks and tech with good numbers, bought after a change at the top",
+   "trading": false,
+   "leansOn": [],
+   "score": null,
+   "status": "switched off - built, waits for Collin"
+  },
+  {
+   "id": "VIRGIL",
+   "role": "Crash Trader",
+   "desk": "Macro & Fixed Income",
+   "mandate": "whole markets through funds: long with the trend, short only when banks and the Fed are both weak",
+   "trading": false,
+   "leansOn": [],
+   "score": null,
+   "status": "switched off - built, waits for Collin"
   }
  ],
  "floor": {
