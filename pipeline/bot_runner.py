@@ -102,21 +102,23 @@ STATE_FILE = ROOT / "data" / "bot_training_data.json"
 _LEGACY_STATE = ROOT / "bot_training_data.json"
 
 RAW = f"https://raw.githubusercontent.com/{_GH_OWNER}"
-# Repos the bot SCANS for new ideas (strategy unchanged) ...
+# Repos the bot SCANS for new ideas (strategy unchanged). z367: every book (owner 12-30 1414 ET: "Open all books to all of the
+# traders"). VAL's bars, filters, sizes and exits are what they were; she only has more names to hold them against.
 UNIVERSE_SOURCES = [
     f"{RAW}/TRAPP2/main/data/master.json",
     f"{RAW}/TRAPP2-2/main/data/master.json",
     # z164: the macro book is scanned too - country ETFs (EWZ, EWW, EWJ ...), gold / oil ETFs, its bond ETFs.
     # Its foreign listings stay out (session_tradable), its indices are never instruments.
     f"{RAW}/TRAPP2-1/main/data/master.json",
-]
-# ... and repos it only PRICES, so a position opened from any book (the app's
-# bot trades foreign listings too, e.g. 000660.KS) is marked and managed.
-PRICE_ONLY_SOURCES = [
     f"{RAW}/TRAPP2-3/main/data/master.json",
-    f"{RAW}/TRAPP2-4/main/data/master.json",   # z178: the NYSE equities that weren't in the app - priced, not scanned
+    f"{RAW}/TRAPP2-4/main/data/master.json",   # z178: the NYSE equities that weren't in the app
     f"{RAW}/TRAPP2-5/main/data/master.json",   # z366: split off from TRAPP2-4 on 12-30 (z378): industry, energy, materials, utilities
     f"{RAW}/TRAPP2-6/main/data/master.json",   # z366: ... technology, health care, consumer, media. A name in two books keeps the first one's row
+]
+# ... and repos it only PRICES (none since z367): a position opened from any book (the app's bot trades foreign listings
+# too, e.g. 000660.KS) is marked and managed whatever list its book is on. A foreign listing is priced and never opened here
+# (session_tradable). To close a book to her search again, move its line down here.
+PRICE_ONLY_SOURCES = [
 ]
 HISTORY_BASE = {
     "TRAPP2": f"{RAW}/TRAPP2/main/data/history",
@@ -1135,6 +1137,17 @@ def load_history_dated(ticker, repo):
     if key not in _HIST:
         _HIST[key] = _load_history_dated(ticker, repo)
     return _HIST[key]
+
+
+def warm_histories(rows):
+    """z367: the daily histories of the names about to be scanned, eight at a time - with every book open that is 2,200 names
+    instead of 480, and one after the other they would take most of the half hour. Only faster: the scan finds them in the same
+    cache, in the same order as before. TRAPP2-1's come through its mirror, one at a time, as they always did."""
+    from concurrent.futures import ThreadPoolExecutor
+    todo = [(t, u.get("repo")) for t, u in rows if u.get("repo") != "TRAPP2-1" and (str(t).upper(), u.get("repo")) not in _HIST]
+    if len(todo) >= 50:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            list(ex.map(lambda x: load_history_dated(*x), todo))
 
 
 def _load_history_dated(ticker, repo):
@@ -4887,6 +4900,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
     renamed = []                                       # z187: the company behind the symbol changed - not traded for 30 days
     dead = []                                          # z234: quotes that aren't trading - never a new position
     stopped = []                                       # z371: the company no longer trades under this ticker
+    warm_histories([(tk, u) for tk, u in universe.items() if tk not in held and u.get("scan", True)])      # z367
     for tk, u in universe.items():
         if tk in held:
             continue
@@ -4896,7 +4910,7 @@ def open_new_trades(state, universe, today, regime, grades, peer_ranks, xa, quad
         if tk.startswith("^"):
             continue
         if not u.get("scan", True):
-            continue   # price-only book (PRICE_ONLY_SOURCES): managed when held, never scanned
+            continue   # price-only book (none since z367): managed when held, never scanned
         if recently_renamed(u, today):
             renamed.append(f"{tk} (was '{u.get('nameWas')}')")
             continue
