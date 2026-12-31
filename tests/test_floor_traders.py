@@ -74,7 +74,7 @@ class Switches(unittest.TestCase):
         for m in fl.load_roster():
             self.assertLessEqual(set(m), {"id", "role", "desk", "mandate", "trading", "book", "leansOn", "owns"}, m["id"])
         d = json.loads(ft.MANDATES.read_text())
-        self.assertLessEqual(set(d), {"schema", "build", "note", "sources", "shared", "traders"})
+        self.assertLessEqual(set(d), {"schema", "build", "note", "sources", "shared", "meeting", "traders"})
         for t, rules in d["traders"].items():
             for k, v in rules.items():
                 self.assertLessEqual(set(v), {"value", "unit", "what", "from"}, f"{t}.{k}")
@@ -310,8 +310,15 @@ class WholePass(unittest.TestCase):
         d = fp.tree(self.dir / "off-broken", JOURNAL)
         for p in list((d / "pipeline").glob("trader_*.py")) + [d / "pipeline" / f"floor_{x}.py" for x in ("traders", "book", "pick", "read", "risk")]:
             p.write_text("this is not python")
-        self.assertNotIn("warning::the floor", fp.run_pass(d, fp.world()))
+        out = fp.run_pass(d, fp.world())
+        self.assertNotIn("warning::the floor's other traders", out)
+        self.assertIn("warning::the floor's meeting was not held (", out)                    # z413: the meeting reads them, and is left out
         self.assertEqual(sha(d), sha(self.off))
+        m = d / "config" / "floor" / "mandates.json"
+        doc = json.loads(m.read_text())
+        doc["meeting"]["on"] = False
+        m.write_text(json.dumps(doc))
+        self.assertNotIn("warning::the floor", fp.run_pass(d, fp.world()))                              # its switch off: nothing of it is loaded
 
     def test_the_two_books_split_off_from_trapp2_4_are_open_too(self):
         """z378: 1,080 names go from TRAPP2-4 to TRAPP2-5 and TRAPP2-6; while they are in both, the first book's row counts."""
@@ -335,7 +342,7 @@ class WholePass(unittest.TestCase):
         b = fp.books(d)
         self.assertEqual({t["ticker"]: t["allocationPct"] for t in b["VINCE"]["trades"]}, {"TCHA": 5.0, "BNKA": 2.5})
         self.assertEqual({t["ticker"] for t in b["VIRGIL"]["trades"]}, {"SPY", "QQQ", "XLV"})
-        val = lambda x: [r for r in fp.minutes(x) if r["who"] in ("VAL", "VERA", "floor")]
+        val = lambda x: [r for r in fp.minutes(x) if r["who"] in ("VAL", "VERA", "floor") and "meeting: " not in r["text"] and r["kind"] != "scan" or r["who"] == "VAL"]      # z413: the meeting counts every book
         self.assertEqual(val(d), val(self.off))
         take = [r for r in fp.minutes(d, "VINCE") if r["kind"] == "take"]
         self.assertEqual([r["ref"] for r in take], [t["id"] for t in b["VINCE"]["trades"]])

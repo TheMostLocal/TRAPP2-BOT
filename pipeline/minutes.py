@@ -52,6 +52,7 @@ RULES = [
     (re.compile(r"^(?:learning: |web context grades: )"), "VAL", "learning", None),
     (re.compile(r"^\d+ not traded - "), "floor", "data", None),
     (re.compile(r"^summary: "), "floor", "summary", None),
+    (re.compile(r"^the floor's meeting: "), "floor", "summary", None),            # z413: then each new objection as "<ID> · note <ticker>: ..."
     (re.compile(r"^(?:market: |quotes: |regime: |regime certainty: |today's trends[: -]|early warning: |"
                 r"(?:bond trend|fed|curve|credit|volatility|labor) \(context|credit ratings: |management score: |"
                 r"Business Web (?:context|links): |IPO calendar: |filings / short: |patterns: |quant signals: |state: bankroll )"),

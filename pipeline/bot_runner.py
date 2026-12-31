@@ -5897,6 +5897,25 @@ def run_traders(universe, fresh, sess, now_utc, kind="session"):
         return False
 
 
+def run_meeting(state, universe, fresh, sess, now_utc):
+    """z413: the floor's meeting (floor_meeting.py) - once a session every open position is put to the other traders, on or off; a
+    position opened later at the pass after it. Written to data/floor/; nothing in it is read by a decision. Never fails the pass."""
+    try:
+        if not entry_window(sess, {})[0] or not (sess["open"] or FORCE_SESSION):
+            return False
+        if (json.loads((ROOT / "config" / "floor" / "mandates.json").read_text()).get("meeting") or {}).get("on") is not True:
+            return False                                  # switched off: nothing of it is even loaded
+        import floor_meeting as fm
+        folder = STATE_FILE.parent / "floor"
+        ids = [t.get("id") for d in [state, *floor_books().values()] for t in trades_list(d) if t.get("status") == "open" and t.get("id")]
+        if not fm.due(folder, sess["date"], ids):
+            return False
+        return bool(fm.hold(trader_market(universe, fresh, sess, now_utc), folder))
+    except Exception as e:                                # noqa: BLE001
+        log(f"::warning::the floor's meeting was not held ({type(e).__name__}: {e}) - nothing else in this pass depends on it")
+        return False
+
+
 def floor_books():
     """z360: {trader: book} of the other traders ({} while nobody but VAL has traded)."""
     return fl.load_books(STATE_FILE.parent / "floor" / "books")
@@ -6300,6 +6319,7 @@ def main():
     log(f"wrote {STATE_FILE}")
     write_ledger_audit(state)          # z238: the session pass writes the journal here - the audit too (z234 hooked _write_state only)
     run_traders(universe, fresh, sess, now_utc)              # z360: the floor's other traders, in their own books
+    run_meeting(state, universe, fresh, sess, now_utc)       # z413: what each of them says to every open position
     write_floor(state)                 # z291: the Trading Floor file, with the journal
     write_minutes(state)               # z296: the session minutes, with the journal
 

@@ -7,6 +7,11 @@
   "minSessionsOfHistory": {"value": 20, "what": "a new listing waits for this many daily closes", "from": "val"},
   "maxPctOfDayVolume": {"value": 2.0, "unit": "%", "what": "one position is at most this share of a day's average trading in it", "from": "val"}
  },
+ "meeting": {
+  "on": true,
+  "maxSeconds": 120,
+  "what": "z413 - the floor's meeting, once a session: every open position is put to the other traders and each answers from the rules in this file, switched on or not. Nobody trades in it and VAL's decisions don't read it. on: false and it isn't held; maxSeconds: what is left then goes on at the next pass"
+ },
  "traders": {
   "VANCE": {
    "field": {"value": {"may": ["buy shares", "short shares"], "kinds": ["stock"], "country": "United States"}, "what": "what this trader may trade, and how. Anything else is refused by the code, whatever another rule says", "from": "rule"},
