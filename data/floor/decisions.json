@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-31T14:35:41+00:00",
+ "asOf": "2026-12-31T15:08:50+00:00",
  "build": "z295",
  "version": 1,
  "note": "The decision log (§1o chip 4): one record per trade, kept as first written - the thesis, the evidence, the context it had, conviction, sizing, the exit plan and what it knew when; at close, the review against the market over the same days. One trade can't separate skill from luck; a desk's run of reviews can. Nothing here changes how the bot trades.",
@@ -13,16 +13,16 @@
  "reviewBasis": "daily closes: SPY and the sector's ETF from the last close before the entry day to the exit day's close; the stock from the trade's own entry to its exit price (intraday), in the trade's direction - or its booked return where an older exit kept no price (stockFrom)",
  "desks": {
   "VAL": {
-   "records": 159,
-   "open": 39,
+   "records": 160,
+   "open": 40,
    "closed": 117,
    "reviewed": 117,
    "beatMarket": 46
   }
  },
  "counts": {
-  "records": 159,
-  "atEntry": 2,
+  "records": 160,
+  "atEntry": 3,
   "withReview": 117
  },
  "records": {
@@ -22446,6 +22446,189 @@
     "credit": "2026-12-29",
     "management": "2026-12-30T12:17:44Z",
     "web": "2026-12-30T14:22:48Z"
+   },
+   "status": "open",
+   "review": null
+  },
+  "FMC-2026-12-31-runner-1798729721-opt": {
+   "id": "FMC-2026-12-31-runner-1798729721-opt",
+   "ticker": "FMC",
+   "name": "FMC Corporation",
+   "desk": "VAL",
+   "at": "2026-12-31T15:05:00+00:00",
+   "recordedAt": "2026-12-31T15:08:50+00:00",
+   "atEntry": true,
+   "direction": "short",
+   "instrument": "option",
+   "style": "option-medium",
+   "mode": "explore",
+   "thesis": {
+    "text": "SWING · conf 0.93 · score 0.56. Triggers: trend -1.00, fundamentals -1.00, health -1.00, optionsIV -1.00, momentum -0.96, credit -0.50",
+    "more": [
+     "OPTION PUT 3.5 exp 2027-02-19 (50d) ×11 @ $0.70 ask · Δ -0.5365 · premium $770 = the most it can lose · conviction 0.93 · IV middle: IV 102% vs 20-day realised 85% (x1.20; IV rank needs 20 days of history)",
+     "MEDIUM horizon (~40 sessions, min hold 5): mixed signals (lean 0.53) · earnings 2027-02-03 (34d, beat rate 0.75)"
+    ],
+    "trigger": "trend",
+    "reason": "blend",
+    "horizon": "mixed signals (lean 0.53)",
+    "kind": "opinion"
+   },
+   "evidence": [
+    {
+     "signal": "fundamentals",
+     "value": -1.0,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "health",
+     "value": -1.0,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "optionsIV",
+     "value": -1.0,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "trend",
+     "value": -1.0,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "momentum",
+     "value": -0.959,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "credit",
+     "value": -0.496,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "peerGrade",
+     "value": -0.323,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "crossAsset",
+     "value": -0.309,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "management",
+     "value": 0.1,
+     "leaned": "against",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "researchGrade",
+     "value": -0.09,
+     "leaned": "its way",
+     "kind": "model estimate"
+    },
+    {
+     "signal": "meanReversion",
+     "value": 0.026,
+     "leaned": "against",
+     "kind": "model estimate"
+    }
+   ],
+   "context": [
+    {
+     "what": "price",
+     "value": "3.19 USD",
+     "kind": "fact",
+     "asOf": "2026-12-31T14:53:34+00:00"
+    },
+    {
+     "what": "valuation (vs the sector's median)",
+     "value": "P/S 0.2 vs 1.6",
+     "kind": "fact"
+    },
+    {
+     "what": "credit",
+     "value": "B- negative (model)",
+     "kind": "model estimate",
+     "asOf": "2026-12-30"
+    },
+    {
+     "what": "management (SEC filings)",
+     "value": "64 (steady), 24 filings",
+     "kind": "model estimate",
+     "asOf": "2026-12-31T12:27:26Z"
+    },
+    {
+     "what": "Business Web (SEC filings)",
+     "value": "the books' ETFs hold 5.12 %",
+     "kind": "sourced",
+     "asOf": "2026-12-31T14:23:05Z"
+    },
+    {
+     "what": "early warning",
+     "value": "risk 47.8 (moderate) · late cycle (debt-fuelled)",
+     "kind": "model estimate"
+    },
+    {
+     "what": "regime",
+     "value": "neutral · quad 1 · bot choppy",
+     "kind": "model estimate"
+    },
+    {
+     "what": "today's tape",
+     "value": "sell-off",
+     "kind": "model estimate"
+    },
+    {
+     "what": "next catalyst",
+     "value": "earnings 2027-02-03 (34 days)",
+     "kind": "sourced"
+    },
+    {
+     "what": "SEC filings",
+     "value": "insiders 90 d: 1 buying, 1 selling",
+     "kind": "sourced"
+    }
+   ],
+   "conviction": {
+    "score": -0.562,
+    "confidence": 0.928,
+    "longTermLean": 0.526,
+    "note": "confidence in the call - not a probability of winning"
+   },
+   "sizing": {
+    "notional": 770.0,
+    "allocationPct": 0.72,
+    "riskPct": 0.72,
+    "sizedBy": "premium budget",
+    "stopDistPct": null,
+    "leverage": 1.0,
+    "fees": 7.15
+   },
+   "exit": {
+    "entryPrice": 3.19,
+    "stop": null,
+    "target": null,
+    "minHoldDays": 5,
+    "plannedDays": 40,
+    "plannedExitBy": "2027-02-25",
+    "horizon": "medium",
+    "asStood": false
+   },
+   "knew": {
+    "decided": "2026-12-31T15:05:00+00:00",
+    "quote": "2026-12-31T14:53:34+00:00",
+    "session": "regular",
+    "credit": "2026-12-30",
+    "management": "2026-12-31T12:27:26Z",
+    "web": "2026-12-31T14:23:05Z"
    },
    "status": "open",
    "review": null

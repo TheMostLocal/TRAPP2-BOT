@@ -1,0 +1,4801 @@
+{
+ "schema": "valuatio-floor-meeting/v1",
+ "asOf": "2026-12-31T15:05:00+00:00",
+ "date": "2026-12-31",
+ "openedAt": "2026-12-31T15:05:00+00:00",
+ "note": "Every open position put to the other traders, on or off. Each answers from the rules he trades by; nobody trades here and VAL's decisions don't read it. for / against = for or against the position as it is held; careful = a risk that points neither way; none = he looked and his rules say nothing.",
+ "before": null,
+ "market": [
+  {
+   "who": "VIRGIL",
+   "stance": "careful",
+   "text": "The S&P 500 fund closed at $729.61 on Dec 30, 2026, 1.1 % under its 200-day average of $738.07. He would be 30 % long. The crash signal: banks not weak, the Fed not weak (read Dec 31, 2026).",
+   "facts": [
+    {
+     "what": "S&P 500 fund against its average",
+     "value": "-1.1 %",
+     "kind": "fact",
+     "asOf": "2026-12-30"
+    },
+    {
+     "what": "banks and the Fed",
+     "value": "banks not weak, the Fed not weak (read Dec 31, 2026)",
+     "kind": "model estimate",
+     "asOf": "2026-12-31"
+    }
+   ]
+  },
+  {
+   "who": "VAN",
+   "stance": "none",
+   "text": "The floor has 44 % of its money in stocks, longs less shorts. He would hold 50 %.",
+   "facts": [
+    {
+     "what": "in stocks, longs less shorts",
+     "value": "44 %",
+     "kind": "fact",
+     "asOf": "2026-12-31"
+    },
+    {
+     "what": "banks and the Fed",
+     "value": "banks not weak, the Fed not weak (read Dec 31, 2026)",
+     "kind": "model estimate",
+     "asOf": "2026-12-31"
+    }
+   ]
+  },
+  {
+   "who": "VERA",
+   "stance": "careful",
+   "text": "The floor leans +14 % with the market (her limit: 60 %). If the S&P 500 fell 10 % at once it would lose about $1,387, 1.3 % of its money. Over her limit of 20 % a sector: Healthcare +22 %.",
+   "facts": [
+    {
+     "what": "lean with the market",
+     "value": "+14 %",
+     "kind": "model estimate",
+     "asOf": "2026-12-31"
+    },
+    {
+     "what": "S&P 500 down 10 %",
+     "value": "-1.3 % of the floor's money",
+     "kind": "model estimate",
+     "asOf": "2026-12-31"
+    }
+   ]
+  }
+ ],
+ "floor": {
+  "at": "2026-12-31T15:05:00+00:00",
+  "books": 1,
+  "money": 106733.28,
+  "leanPct": 13.9,
+  "longPct": 56.7,
+  "shortPct": 11.5,
+  "companiesPct": {
+   "REGN": 4.24,
+   "AMGN": 4.03,
+   "IDXX": 3.95,
+   "PG": 3.93,
+   "AZN": 3.71,
+   "EW": 3.64,
+   "MPC": 3.59,
+   "NUE": 3.29
+  },
+  "sectorsPct": {
+   "Healthcare": 21.94,
+   "Consumer Defensive": 8.58,
+   "Energy": 3.59,
+   "Industrials": 2.82,
+   "Technology": -1.76,
+   "Consumer Cyclical": 1.54,
+   "Financial Services": 1.34,
+   "Communication Services": 0.96,
+   "Basic Materials": -0.11
+  },
+  "dayChangePct": -0.13,
+  "drawdownPct": 11.75
+ },
+ "stress": {
+  "shocks": [
+   {
+    "spx": -5,
+    "dollars": -718,
+    "pct": -0.67,
+    "books": {
+     "VAL": -718
+    },
+    "most": [
+     {
+      "who": "VAL",
+      "ticker": "NUE",
+      "dollars": -170
+     },
+     {
+      "who": "VAL",
+      "ticker": "IDXX",
+      "dollars": -162
+     },
+     {
+      "who": "VAL",
+      "ticker": "AMGN",
+      "dollars": -140
+     },
+     {
+      "who": "VAL",
+      "ticker": "REGN",
+      "dollars": -130
+     },
+     {
+      "who": "VAL",
+      "ticker": "EW",
+      "dollars": -124
+     }
+    ]
+   },
+   {
+    "spx": -10,
+    "dollars": -1387,
+    "pct": -1.3,
+    "books": {
+     "VAL": -1387
+    },
+    "most": [
+     {
+      "who": "VAL",
+      "ticker": "NUE",
+      "dollars": -339
+     },
+     {
+      "who": "VAL",
+      "ticker": "IDXX",
+      "dollars": -325
+     },
+     {
+      "who": "VAL",
+      "ticker": "AMGN",
+      "dollars": -281
+     },
+     {
+      "who": "VAL",
+      "ticker": "REGN",
+      "dollars": -260
+     },
+     {
+      "who": "VAL",
+      "ticker": "EW",
+      "dollars": -248
+     }
+    ]
+   },
+   {
+    "spx": -20,
+    "dollars": -2577,
+    "pct": -2.41,
+    "books": {
+     "VAL": -2577
+    },
+    "most": [
+     {
+      "who": "VAL",
+      "ticker": "NUE",
+      "dollars": -679
+     },
+     {
+      "who": "VAL",
+      "ticker": "IDXX",
+      "dollars": -650
+     },
+     {
+      "who": "VAL",
+      "ticker": "AMGN",
+      "dollars": -561
+     },
+     {
+      "who": "VAL",
+      "ticker": "REGN",
+      "dollars": -521
+     },
+     {
+      "who": "VAL",
+      "ticker": "EW",
+      "dollars": -496
+     }
+    ]
+   },
+   {
+    "spx": 10,
+    "dollars": 1567,
+    "pct": 1.47,
+    "books": {
+     "VAL": 1567
+    },
+    "most": [
+     {
+      "who": "VAL",
+      "ticker": "NUE",
+      "dollars": 339
+     },
+     {
+      "who": "VAL",
+      "ticker": "IDXX",
+      "dollars": 325
+     },
+     {
+      "who": "VAL",
+      "ticker": "AMGN",
+      "dollars": 281
+     },
+     {
+      "who": "VAL",
+      "ticker": "REGN",
+      "dollars": 260
+     },
+     {
+      "who": "VAL",
+      "ticker": "EW",
+      "dollars": 248
+     }
+    ]
+   }
+  ],
+  "left": [
+   "ZSL"
+  ],
+  "note": "model estimate: each stock by its beta over a year, options repriced at today's volatility, all at once and before any stop"
+ },
+ "patterns": null,
+ "positions": [
+  {
+   "id": "REGN-2026-11-02-runner-1793632279",
+   "who": "VAL",
+   "ticker": "REGN",
+   "name": "Regeneron Pharmaceuticals, Inc.",
+   "sector": "Healthcare",
+   "up": true,
+   "what": "long 4.358 shares",
+   "since": "2026-11-02",
+   "price": 1037.46,
+   "move": 8.18,
+   "pct": 4.24,
+   "holder": {
+    "decision": "hold",
+    "reason": "thesis intact (aligned +0.26 in its direction) · credit BBB+",
+    "score": 0.261
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+7 % in a month, 2 % off its 52-week high, 8 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+7.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-2.2 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+8.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "Not cheap enough: price to earnings 22.9 against 28.3 for the middle of its sector; value to operating profit 17.8 against 14.4 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "22.9 (sector middle 28.3)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "17.8 (sector middle 14.4)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.6 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "54",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (4 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 39 % a year, the stock has moved 20 %: 1.97 times. It reports on Jan 29, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "39 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "20 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLV against the S&P 500, 126 sessions",
+       "value": "+15.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AMGN-2026-11-05-runner-1793891255",
+   "who": "VAL",
+   "ticker": "AMGN",
+   "name": "Amgen Inc.",
+   "sector": "Healthcare",
+   "up": true,
+   "what": "long 9.082 shares",
+   "since": "2026-11-05",
+   "price": 473.26,
+   "move": -1.63,
+   "pct": 4.03,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.10 - exits at the stop / target or the 180-session horizon · credit A-",
+    "score": 0.097
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+1 % in a month, 2 % off its 52-week high, 2 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+1.4 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-2.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+1.9 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "Not cheap enough: price to earnings 27.4 against 28.3 for the middle of its sector; value to operating profit 16.8 against 14.4 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "27.4 (sector middle 28.3)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "16.8 (sector middle 14.4)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.7 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "49",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "careful",
+     "text": "1 warning sign in its filings: customers owe it 22 % more than a year ago, sales are up 8 % (to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "receivables",
+       "value": "customers owe it 22 % more than a year ago, sales are up 8 % (to Sep 30, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 29 % a year, the stock has moved 21 %: 1.40 times. It reports on Feb 2, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "29 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "21 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLV against the S&P 500, 126 sessions",
+       "value": "+15.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "IDXX-2026-11-05-runner-1793891255",
+   "who": "VAL",
+   "ticker": "IDXX",
+   "name": "IDEXX Laboratories, Inc.",
+   "sector": "Healthcare",
+   "up": true,
+   "what": "long 5.865 shares",
+   "since": "2026-11-05",
+   "price": 719.29,
+   "move": 3.76,
+   "pct": 3.95,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.19 - exits at the stop / target or the 40-session horizon · credit A+",
+    "score": 0.189
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+1 % in a month, 2 % off its 52-week high, 6 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+1.4 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-1.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+5.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 48.3 against 28.3 for the middle of its sector; free cash flow is 2.3 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "48.3 (sector middle 28.3)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "2.3 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "54",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (4 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 27 % a year, the stock has moved 17 %: 1.56 times. It reports on Feb 1, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "27 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "17 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLV against the S&P 500, 126 sessions",
+       "value": "+15.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PG-2026-11-06-runner-1793977764",
+   "who": "VAL",
+   "ticker": "PG",
+   "name": "The Procter & Gamble Company",
+   "sector": "Consumer Defensive",
+   "up": true,
+   "what": "long 24.23 shares",
+   "since": "2026-11-06",
+   "price": 173.06,
+   "move": 4.58,
+   "pct": 3.93,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.05 - exits at the stop / target or the 180-session horizon · credit AA-",
+    "score": 0.049
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+0 % in a month, 2 % off its 52-week high, 2 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+0.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-2.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+2.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 26.1 against 17.8 for the middle of its sector; value to operating profit 16.9 against 10.7 for the middle of its sector; free cash flow is 3.8 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "26.1 (sector middle 17.8)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "16.9 (sector middle 10.7)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.8 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "51",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (4 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 21 % a year, the stock has moved 12 %: 1.75 times. It reports on Jan 22, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "21 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "12 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLP against the S&P 500, 126 sessions",
+       "value": "+7.9 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AZN-2026-11-05-runner-1793891255",
+   "who": "VAL",
+   "ticker": "AZN",
+   "name": "AstraZeneca PLC",
+   "sector": "Healthcare",
+   "up": true,
+   "what": "long 22.53 shares",
+   "since": "2026-11-05",
+   "price": 175.61,
+   "move": -8.31,
+   "pct": 3.71,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.14 - exits at the stop / target or the 180-session horizon · credit A+",
+    "score": 0.142
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 27 % a year, the stock has moved 22 %: 1.23 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "27 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "22 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EW-2026-11-12-runner-1794496082",
+   "who": "VAL",
+   "ticker": "EW",
+   "name": "Edwards Lifesciences Corporation",
+   "sector": "Healthcare",
+   "up": true,
+   "what": "long 37.37 shares",
+   "since": "2026-11-12",
+   "price": 103.91,
+   "move": -1.36,
+   "pct": 3.64,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.21 - exits at the stop / target or the 180-session horizon · credit A",
+    "score": 0.207
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-1 % in a month, 4 % off its 52-week high, 2 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-1.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-3.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+1.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 60.4 against 28.3 for the middle of its sector; free cash flow is 2.4 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "60.4 (sector middle 28.3)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "2.4 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "54",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VEX",
+     "stance": "for",
+     "text": "The pattern 'sold hard for two days in an uptrend' fired on Dec 30, 2026: up, +0.49 % over 5 sessions better than the stock's own average in his test, right 53.7 % of the time.",
+     "facts": [
+      {
+       "what": "tested edge over 5 sessions",
+       "value": "+0.49 %",
+       "kind": "model estimate",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "careful",
+     "text": "Its options price in 33 % a year, the stock has moved 15 %: 2.20 times. The option market expects a bigger move than usual, and no report is near.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "33 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "15 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLV against the S&P 500, 126 sessions",
+       "value": "+15.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "MPC-2026-11-13-runner-1794582583",
+   "who": "VAL",
+   "ticker": "MPC",
+   "name": "Marathon Petroleum Corporation",
+   "sector": "Energy",
+   "up": true,
+   "what": "long 10.05 shares",
+   "since": "2026-11-13",
+   "price": 381.63,
+   "move": -5.33,
+   "pct": 3.59,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.13 - exits at the stop / target or the 180-session horizon · credit BBB",
+    "score": 0.134
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+3 % in a month, 21 % off its 52-week high, 2 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+2.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-21.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-1.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "for",
+     "text": "Cheap: price to earnings 7.6 against 12.7 for the middle of its sector; value to operating profit 5.5 against 6.8 for the middle of its sector; free cash flow $20.84B, 20.1 % of its market value (both sources agree). What can release the value: 7.9 % fewer shares than a year ago (to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "7.6 (sector middle 12.7)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "5.5 (sector middle 6.8)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "20.1 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "63",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (4 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 40 % a year, the stock has moved 28 %: 1.39 times. It reports on Feb 2, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "40 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "28 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Energy (XLE) is above its 200-day average and 21 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLE against the S&P 500, 126 sessions",
+       "value": "+20.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NUE-2026-11-03-runner-1793718445",
+   "who": "VAL",
+   "ticker": "NUE",
+   "name": "Nucor Corporation",
+   "sector": "Basic Materials",
+   "up": true,
+   "what": "long 12.78 shares",
+   "since": "2026-11-03",
+   "price": 274.85,
+   "move": -0.75,
+   "pct": 3.29,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.22 - exits at the stop / target or the 180-session horizon · credit A- (was BBB+)",
+    "score": 0.219
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+6 % in a month, 3 % off its 52-week high, 6 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+6.2 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-3.2 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+5.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 17.5 against 15.9 for the middle of its sector; value to operating profit 9.9 against 7.3 for the middle of its sector; free cash flow is 4.3 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "17.5 (sector middle 15.9)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "9.9 (sector middle 7.3)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "4.3 %",
+       "kind": "sourced",
+       "asOf": "2026-10-03"
+      },
+      {
+       "what": "management score",
+       "value": "54",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 36 % a year, the stock has moved 42 %: 0.84 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "36 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "42 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Basic Materials (XLB) is under its 200-day average and 2 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLB against the S&P 500, 126 sessions",
+       "value": "-1.5 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "IPAR-2026-11-09-runner-1794236975",
+   "who": "VAL",
+   "ticker": "IPAR",
+   "name": "Interparfums, Inc.",
+   "sector": "Consumer Defensive",
+   "up": true,
+   "what": "long 28.43 shares",
+   "since": "2026-11-09",
+   "price": 120.01,
+   "move": -11.67,
+   "pct": 3.2,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.15 - exits at the stop / target or the 40-session horizon · credit BBB+",
+    "score": 0.154
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-14 % in a month, 16 % off its 52-week high, 8 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-13.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-15.9 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-7.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "Not cheap enough: price to earnings 22.6 against 17.8 for the middle of its sector; value to operating profit 14.6 against 10.7 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "22.6 (sector middle 17.8)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "14.6 (sector middle 10.7)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "6.3 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "60",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (4 looked at)."
+    },
+    {
+     "who": "VEX",
+     "stance": "for",
+     "text": "The pattern 'sold hard for two days in an uptrend' fired on Dec 30, 2026: up, +0.49 % over 5 sessions better than the stock's own average in his test, right 53.7 % of the time.",
+     "facts": [
+      {
+       "what": "tested edge over 5 sessions",
+       "value": "+0.49 %",
+       "kind": "model estimate",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "careful",
+     "text": "Its options price in 54 % a year, the stock has moved 30 %: 1.81 times. The option market expects a bigger move than usual, and no report is near.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "54 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "30 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLP against the S&P 500, 126 sessions",
+       "value": "+7.9 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "VRTX-2026-11-02-runner-1793632279",
+   "who": "VAL",
+   "ticker": "VRTX",
+   "name": "Vertex Pharmaceuticals Incorporated",
+   "sector": "Healthcare",
+   "up": true,
+   "what": "long 4.954 shares",
+   "since": "2026-11-02",
+   "price": 513.05,
+   "move": -8.78,
+   "pct": 2.38,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.05 - exits at the stop / target or the 180-session horizon · credit BBB+",
+    "score": 0.047
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-1 % in a month, 9 % off its 52-week high, 4 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-0.9 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-9.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-3.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 33.4 against 28.3 for the middle of its sector; free cash flow is 2.5 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "33.4 (sector middle 28.3)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "2.5 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "58",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 32 % a year, the stock has moved 26 %: 1.21 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "32 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "26 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLV against the S&P 500, 126 sessions",
+       "value": "+15.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BRK-B-2026-11-10-runner-1794323488",
+   "who": "VAL",
+   "ticker": "BRK-B",
+   "name": "Berkshire Hathaway Inc.",
+   "sector": "Financial Services",
+   "up": true,
+   "what": "long 3.892 shares",
+   "since": "2026-11-10",
+   "price": 589.07,
+   "move": 1.76,
+   "pct": 2.15,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.20 - exits at the stop / target or the 40-session horizon · credit AA-",
+    "score": 0.202
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+3 % in a month, 1 % off its 52-week high, 3 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+2.6 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-0.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+3.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 16.5 against 11.1 for the middle of its sector; price to book 1.6 against 1.2 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "16.5 (sector middle 11.1)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "price to book",
+       "value": "1.6 (sector middle 1.2)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "management score",
+       "value": "58",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "Too few figures on file to look for warning signs."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 16 % a year, the stock has moved 14 %: 1.17 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "16 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "14 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Financial Services (XLF) is above its 200-day average and 3 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLF against the S&P 500, 126 sessions",
+       "value": "+3.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "COIN-2026-11-19-runner-1795100984",
+   "who": "VAL",
+   "ticker": "COIN",
+   "name": "Coinbase Global, Inc.",
+   "sector": "Financial Services",
+   "up": false,
+   "what": "short 20.41 shares",
+   "since": "2026-11-19",
+   "price": 96.96,
+   "move": -14.35,
+   "pct": 1.85,
+   "holder": {
+    "decision": "hold",
+    "reason": "thesis intact (aligned +0.26 in its direction) · credit BBB-",
+    "score": -0.261
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-7 % in a month, 62 % off its 52-week high, 19 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-6.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-62.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-18.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "for",
+     "text": "Dear: price to book 1.8 against 1.2 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to book",
+       "value": "1.8 (sector middle 1.2)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "management score",
+       "value": "51",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "Too few figures on file to look for warning signs."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 70 % a year, the stock has moved 79 %: 0.89 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "70 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "79 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Financial Services (XLF) is above its 200-day average and 3 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLF against the S&P 500, 126 sessions",
+       "value": "+3.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "QLYS-2026-12-04-runner-1796396796",
+   "who": "VAL",
+   "ticker": "QLYS",
+   "name": "Qualys, Inc.",
+   "sector": "Technology",
+   "up": true,
+   "what": "long 7.535 shares",
+   "since": "2026-12-04",
+   "price": 255.66,
+   "move": 4.92,
+   "pct": 1.8,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.18 - exits at the stop / target or the 40-session horizon · credit BBB+",
+    "score": 0.175
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "for",
+     "text": "+21 % in a month, 0 % off its 52-week high, 19 % above its 50-day average: rising near its high, a move he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+21.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-0.4 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+19.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 42.6 against 25.0 for the middle of its sector; free cash flow is 3.6 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "42.6 (sector middle 25.0)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.6 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "48",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 65 % a year, the stock has moved 73 %: 0.89 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "65 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "73 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VINCE",
+     "stance": "for",
+     "text": "His numbers are right: sales, twelve months +10.4 % (+10 % or more); operating margin 34.4 % (10 % or more); free cash flow over market value 3.6 % (3 % or more); both sources agree. No reason at the top on file.",
+     "facts": [
+      {
+       "what": "sales, twelve months",
+       "value": "+10.4 % (+10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "operating margin",
+       "value": "34.4 % (10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.6 % (3 % or more); both sources agree",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLK against the S&P 500, 126 sessions",
+       "value": "-8.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ENPH-2026-11-24-runner-1795532767",
+   "who": "VAL",
+   "ticker": "ENPH",
+   "name": "Enphase Energy, Inc.",
+   "sector": "Technology",
+   "up": false,
+   "what": "short 90.18 shares",
+   "since": "2026-11-24",
+   "price": 21.335,
+   "move": 4.84,
+   "pct": 1.8,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.12 - exits at the stop / target or the 40-session horizon · 21% of the shares outstanding sold short (FINRA, settled 2026-12-15; >= 15%) - a crowded short held · credit BB+",
+    "score": -0.117
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "against",
+     "text": "Insiders bought on the open market, the last on Nov 3, 2026: Kothandaraman Badrinarayanan $267,514; Trivedi Shanker $30,590.",
+     "facts": [
+      {
+       "what": "insiders",
+       "value": "insiders bought on the open market, the last on Nov 3, 2026: Kothandaraman Badrinarayanan $267,514; Trivedi Shanker $30,590",
+       "kind": "sourced",
+       "asOf": "2026-11-03"
+      }
+     ]
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-3 % in a month, 71 % off its 52-week high, 12 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-2.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-70.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-12.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "No multiple to compare with its sector."
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "1 warning sign in its filings: customers owe it -6 % against a year ago, sales -20 % (to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "receivables",
+       "value": "customers owe it -6 % against a year ago, sales -20 % (to Sep 30, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 61 % a year, the stock has moved 43 %: 1.43 times. It reports on Feb 2, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "61 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "43 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VINCE",
+     "stance": "for",
+     "text": "Its sales fell 20 %; under 5 % growth he sells.",
+     "facts": [
+      {
+       "what": "sales, twelve months",
+       "value": "-19.9 % (+10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "operating margin",
+       "value": "4.2 % (10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "4.8 % (3 % or more); one source: Yahoo has no statements for the same twelve months",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLK against the S&P 500, 126 sessions",
+       "value": "-8.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ZSL-2026-12-24-runner-1798124849",
+   "who": "VAL",
+   "ticker": "ZSL",
+   "name": "ProShares UltraShort Silver",
+   "sector": "Unknown",
+   "up": true,
+   "what": "long 32.16 shares",
+   "since": "2026-12-24",
+   "price": 53.81,
+   "move": 11.11,
+   "pct": 1.62,
+   "holder": {
+    "decision": "hold",
+    "reason": "daily-reset -2x, drag ~0.25 %/session: held while its signal is >= 0.10 in its direction (now +0.36)",
+    "score": 0.355
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 94 % a year, the stock has moved 92 %: 1.02 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "94 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "92 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "VALE-2026-11-19-runner-1795100984",
+   "who": "VAL",
+   "ticker": "VALE",
+   "name": "Vale S.A.",
+   "sector": "Basic Materials",
+   "up": false,
+   "what": "short 177.8 shares",
+   "since": "2026-11-19",
+   "price": 9.605,
+   "move": -4.33,
+   "pct": 1.6,
+   "holder": {
+    "decision": "hold",
+    "reason": "thesis intact (aligned +0.27 in its direction) · credit BB+",
+    "score": -0.269
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "careful",
+     "text": "Its options price in 114 % a year, the stock has moved 26 %: 4.31 times. The option market expects a bigger move than usual, and no report is near.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "114 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "26 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Brazil (EWZ) is under its 200-day average and 10 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "EWZ against the S&P 500, 126 sessions",
+       "value": "-10.1 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NOW-2026-11-27-runner-1795792041",
+   "who": "VAL",
+   "ticker": "NOW",
+   "name": "ServiceNow, Inc.",
+   "sector": "Technology",
+   "up": false,
+   "what": "short 19.29 shares",
+   "since": "2026-11-27",
+   "price": 80.725,
+   "move": -13.72,
+   "pct": 1.46,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.13 - exits at the stop / target or the 40-session horizon · credit BBB+",
+    "score": -0.132
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-11 % in a month, 49 % off its 52-week high, 19 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-11.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-49.2 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-18.6 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "for",
+     "text": "Dear: price to earnings 58.1 against 25.0 for the middle of its sector; free cash flow is 5.7 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "58.1 (sector middle 25.0)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "5.7 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "60",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "1 warning sign in its filings: customers owe it 44 % more than a year ago, sales are up 22 % (to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "receivables",
+       "value": "customers owe it 44 % more than a year ago, sales are up 22 % (to Sep 30, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 67 % a year, the stock has moved 42 %: 1.58 times. It reports on Jan 27, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "67 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "42 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VINCE",
+     "stance": "none",
+     "text": "Not one he would buy: its operating margin is 9.7 %, not 10 %.",
+     "facts": [
+      {
+       "what": "sales, twelve months",
+       "value": "+21.8 % (+10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "operating margin",
+       "value": "9.7 % (10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "5.7 % (3 % or more); one source: Yahoo has no statements for the same twelve months",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLK against the S&P 500, 126 sessions",
+       "value": "-8.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BUG-2026-12-18-runner-1797606510",
+   "who": "VAL",
+   "ticker": "BUG",
+   "name": "Global X Cybersecurity ETF",
+   "sector": "Unknown",
+   "up": true,
+   "what": "long 23.51 shares",
+   "since": "2026-12-18",
+   "price": 66.21,
+   "move": 10.79,
+   "pct": 1.46,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.22 - exits at the stop / target or the 40-session horizon · credit BBB-",
+    "score": 0.22
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 48 % a year, the stock has moved 56 %: 0.84 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "48 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "56 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "UUP-2026-12-21-runner-1797865648",
+   "who": "VAL",
+   "ticker": "UUP",
+   "name": "Invesco DB US Dollar Index Bullish Fund",
+   "sector": "Unknown",
+   "up": true,
+   "what": "long 49.98 shares",
+   "since": "2026-12-21",
+   "price": 30.03,
+   "move": 1.3,
+   "pct": 1.41,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to -0.01 - exits at the stop / target or the 40-session horizon · credit AA+",
+    "score": -0.008
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 8 % a year, the stock has moved 12 %: 0.72 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "8 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "12 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "HII-2026-12-30-runner-1798643320",
+   "who": "VAL",
+   "ticker": "HII",
+   "name": "Huntington Ingalls Industries, Inc.",
+   "sector": "Industrials",
+   "up": true,
+   "what": "long 4.523 shares",
+   "since": "2026-12-30",
+   "price": 320.38,
+   "move": -1.92,
+   "pct": 1.36,
+   "holder": {
+    "decision": "hold",
+    "reason": "minimum hold (1/5 sessions) - only a −18% move closes it · credit BBB",
+    "score": 0.187
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+5 % in a month, 29 % off its 52-week high, 6 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+5.2 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-29.4 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+6.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "Not cheap enough: price to earnings 17.3 against 24.5 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "17.3 (sector middle 24.5)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "2.5 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "60",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (4 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 29 % a year, the stock has moved 26 %: 1.11 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "29 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "26 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLI against the S&P 500, 126 sessions",
+       "value": "-6.3 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "INTC-2026-11-24-runner-1795532766",
+   "who": "VAL",
+   "ticker": "INTC",
+   "name": "Intel Corporation",
+   "sector": "Technology",
+   "up": false,
+   "what": "short 24.55 shares",
+   "since": "2026-11-24",
+   "price": 56.18,
+   "move": -0.96,
+   "pct": 1.29,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.16 - exits at the stop / target or the 40-session horizon · credit BBB-",
+    "score": -0.164
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "against",
+     "text": "Insiders bought on the open market, the last on Nov 2, 2026: TAN LIP BU $9.7M.",
+     "facts": [
+      {
+       "what": "insiders",
+       "value": "insiders bought on the open market, the last on Nov 2, 2026: TAN LIP BU $9.7M",
+       "kind": "sourced",
+       "asOf": "2026-11-02"
+      }
+     ]
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-5 % in a month, 60 % off its 52-week high, 11 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-5.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-60.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-10.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "No multiple to compare with its sector."
+    },
+    {
+     "who": "VON",
+     "stance": "for",
+     "text": "2 warning signs in its filings, and the stock is under its 50-day average: debt $50.13B, up from $46.55B a year ago, while profit covers the interest 1.5 times (to Sep 26, 2026); 16.2 % more shares than a year ago (to Sep 26, 2026).",
+     "facts": [
+      {
+       "what": "debt",
+       "value": "debt $50.13B, up from $46.55B a year ago, while profit covers the interest 1.5 times (to Sep 26, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-26"
+      },
+      {
+       "what": "shares",
+       "value": "16.2 % more shares than a year ago (to Sep 26, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-26"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 79 % a year, the stock has moved 68 %: 1.16 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "79 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "68 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VINCE",
+     "stance": "none",
+     "text": "Not one he would buy: its operating margin is 2.9 %, not 10 %; free cash flow is 1.3 % of its market value, not 3 %.",
+     "facts": [
+      {
+       "what": "sales, twelve months",
+       "value": "+12.1 % (+10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-26"
+      },
+      {
+       "what": "operating margin",
+       "value": "2.9 % (10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-26"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "1.3 % (3 % or more); one source: Yahoo has no statements for the same twelve months",
+       "kind": "fact",
+       "asOf": "2026-09-26"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLK against the S&P 500, 126 sessions",
+       "value": "-8.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "MOS-2026-11-19-runner-1795100984",
+   "who": "VAL",
+   "ticker": "MOS",
+   "name": "The Mosaic Company",
+   "sector": "Basic Materials",
+   "up": false,
+   "what": "short 53.86 shares",
+   "since": "2026-11-19",
+   "price": 21.45,
+   "move": 8.58,
+   "pct": 1.08,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.08 - exits at the stop / target or the 180-session horizon · credit BB",
+    "score": -0.079
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+2 % in a month, 32 % off its 52-week high, 4 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+2.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-31.6 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+4.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "No multiple to compare with its sector."
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "1 warning sign in its filings: an 8-K on a debt default or early repayment (Aug 28, 2026).",
+     "facts": [
+      {
+       "what": "8-K",
+       "value": "an 8-K on a debt default or early repayment (Aug 28, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-08-28"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "careful",
+     "text": "Its options price in 56 % a year, the stock has moved 36 %: 1.57 times. The option market expects a bigger move than usual, and no report is near.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "56 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "36 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Basic Materials (XLB) is under its 200-day average and 2 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLB against the S&P 500, 126 sessions",
+       "value": "-1.5 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CBOE-2026-11-20-runner-1795187375",
+   "who": "VAL",
+   "ticker": "CBOE",
+   "name": "Cboe Global Markets, Inc.",
+   "sector": "Financial Services",
+   "up": true,
+   "what": "long 2.918 shares",
+   "since": "2026-11-20",
+   "price": 383.74,
+   "move": 5.91,
+   "pct": 1.05,
+   "holder": {
+    "decision": "hold",
+    "reason": "thesis intact (aligned +0.30 in its direction) · credit A",
+    "score": 0.298
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+7 % in a month, 1 % off its 52-week high, 7 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+7.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-1.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+6.9 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 27.3 against 11.1 for the middle of its sector; price to book 6.8 against 1.2 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "27.3 (sector middle 11.1)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "price to book",
+       "value": "6.8 (sector middle 1.2)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "management score",
+       "value": "60",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "Too few figures on file to look for warning signs."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 31 % a year, the stock has moved 24 %: 1.29 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "31 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "24 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Financial Services (XLF) is above its 200-day average and 3 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLF against the S&P 500, 126 sessions",
+       "value": "+3.4 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SPOT-2026-12-01-runner-1796137606",
+   "who": "VAL",
+   "ticker": "SPOT",
+   "name": "Spotify Technology S.A.",
+   "sector": "Communication Services",
+   "up": true,
+   "what": "long 1.646 shares",
+   "since": "2026-12-01",
+   "price": 621.845,
+   "move": -0.39,
+   "pct": 0.96,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.16 - exits at the stop / target or the 180-session horizon · credit A (was NR)",
+    "score": 0.157
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 33 % a year, the stock has moved 28 %: 1.17 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "33 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "28 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BA-2026-11-23-runner-1795446414",
+   "who": "VAL",
+   "ticker": "BA",
+   "name": "The Boeing Company",
+   "sector": "Industrials",
+   "up": false,
+   "what": "short 6.405 shares",
+   "since": "2026-11-23",
+   "price": 159.3,
+   "move": -0.85,
+   "pct": 0.96,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.09 - exits at the stop / target or the 180-session horizon · credit BB+",
+    "score": -0.094
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "against",
+     "text": "Insiders bought on the open market, the last on Nov 17, 2026: Buckley Mortimer J $998,421; MOLLENKOPF STEVEN M $510,427; JOHRI AKHIL $500,067.",
+     "facts": [
+      {
+       "what": "insiders",
+       "value": "insiders bought on the open market, the last on Nov 17, 2026: Buckley Mortimer J $998,421; MOLLENKOPF STEVEN M $510,427; JOHRI AKHIL $500,067",
+       "kind": "sourced",
+       "asOf": "2026-11-17"
+      }
+     ]
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-7 % in a month, 37 % off its 52-week high, 5 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-6.9 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-36.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-5.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "Not cheap enough: price to earnings 16.4 against 24.5 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "16.4 (sector middle 24.5)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "0.0 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "72",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "1 warning sign in its filings: cash from operations $4.01B, 52 % of its profit of $7.66B (twelve months to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "cash",
+       "value": "cash from operations $4.01B, 52 % of its profit of $7.66B (twelve months to Sep 30, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 41 % a year, the stock has moved 30 %: 1.36 times. It reports on Jan 26, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "41 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "30 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLI against the S&P 500, 126 sessions",
+       "value": "-6.3 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EXPD-2026-12-08-runner-1796742534",
+   "who": "VAL",
+   "ticker": "EXPD",
+   "name": "Expeditors International of Washington, Inc.",
+   "sector": "Industrials",
+   "up": true,
+   "what": "long 4.994 shares",
+   "since": "2026-12-08",
+   "price": 203.79,
+   "move": -1.45,
+   "pct": 0.95,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.18 - exits at the stop / target or the 180-session horizon · credit A-",
+    "score": 0.175
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+2 % in a month, 2 % off its 52-week high, 3 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+2.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-2.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+2.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 25.7 against 24.5 for the middle of its sector; value to operating profit 18.2 against 14.0 for the middle of its sector; free cash flow is 3.5 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "25.7 (sector middle 24.5)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "18.2 (sector middle 14.0)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.5 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "60",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "careful",
+     "text": "Its options price in 33 % a year, the stock has moved 18 %: 1.83 times. The option market expects a bigger move than usual, and no report is near.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "33 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "18 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLI against the S&P 500, 126 sessions",
+       "value": "-6.3 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "YUM-2026-12-07-runner-1796656053",
+   "who": "VAL",
+   "ticker": "YUM",
+   "name": "Yum! Brands, Inc.",
+   "sector": "Consumer Cyclical",
+   "up": true,
+   "what": "long 6.075 shares",
+   "since": "2026-12-07",
+   "price": 163.78,
+   "move": -3.64,
+   "pct": 0.93,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.09 - exits at the stop / target or the 180-session horizon · credit BBB",
+    "score": 0.091
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-1 % in a month, 4 % off its 52-week high, 1 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-0.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-3.9 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+1.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "Not cheap enough: price to earnings 13.2 against 16.9 for the middle of its sector.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "13.2 (sector middle 16.9)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.7 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "54",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "careful",
+     "text": "1 warning sign in its filings: cash from operations $2.02B, 59 % of its profit of $3.44B (twelve months to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "cash",
+       "value": "cash from operations $2.02B, 59 % of its profit of $3.44B (twelve months to Sep 30, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 22 % a year, the stock has moved 18 %: 1.24 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "22 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "18 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Consumer Cyclical (XLY) is above its 200-day average and 2 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLY against the S&P 500, 126 sessions",
+       "value": "+1.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "JETS-2026-12-08-runner-1796742534",
+   "who": "VAL",
+   "ticker": "JETS",
+   "name": "U.S. Global Jets ETF",
+   "sector": "Unknown",
+   "up": true,
+   "what": "long 34.82 shares",
+   "since": "2026-12-08",
+   "price": 28.1,
+   "move": 2.46,
+   "pct": 0.92,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.08 - exits at the stop / target or the 180-session horizon · credit BB+",
+    "score": 0.075
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 49 % a year, the stock has moved 37 %: 1.33 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "49 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "37 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PDD-2026-11-30-runner-1796051269",
+   "who": "VAL",
+   "ticker": "PDD",
+   "name": "PDD Holdings Inc.",
+   "sector": "Consumer Cyclical",
+   "up": true,
+   "what": "long 11.21 shares",
+   "since": "2026-11-30",
+   "price": 86.005,
+   "move": -1.57,
+   "pct": 0.9,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.24 - exits at the stop / target or the 180-session horizon · credit A+ (was NR)",
+    "score": 0.237
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 31 % a year, the stock has moved 38 %: 0.82 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "31 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "38 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ATI-2026-12-28-runner-1798470437",
+   "who": "VAL",
+   "ticker": "ATI",
+   "name": "ATI Inc.",
+   "sector": "Industrials",
+   "up": true,
+   "what": "long 4.274 shares",
+   "since": "2026-12-28",
+   "price": 218.46,
+   "move": -2.38,
+   "pct": 0.87,
+   "holder": {
+    "decision": "hold",
+    "reason": "minimum hold (3/15 sessions) - only a −25% move closes it · credit BBB",
+    "score": 0.176
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "+17 % in a month, 6 % off its 52-week high, 15 % above its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+17.4 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-5.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+15.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 54.6 against 24.5 for the middle of its sector; value to operating profit 30.5 against 14.0 for the middle of its sector; free cash flow is 1.4 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "54.6 (sector middle 24.5)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "30.5 (sector middle 14.0)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "1.4 %",
+       "kind": "sourced",
+       "asOf": "2026-09-27"
+      },
+      {
+       "what": "management score",
+       "value": "60",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 44 % a year, the stock has moved 32 %: 1.34 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "44 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "32 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLI against the S&P 500, 126 sessions",
+       "value": "-6.3 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PLTR-2026-12-24-runner-1798124848",
+   "who": "VAL",
+   "ticker": "PLTR",
+   "name": "Palantir Technologies Inc.",
+   "sector": "Technology",
+   "up": true,
+   "what": "long 4.284 shares",
+   "since": "2026-12-24",
+   "price": 213.6,
+   "move": 2.42,
+   "pct": 0.86,
+   "holder": {
+    "decision": "hold",
+    "reason": "minimum hold (4/15 sessions) - only a −25% move closes it · credit A",
+    "score": 0.282
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "for",
+     "text": "+27 % in a month, 0 % off its 52-week high, 18 % above its 50-day average: rising near its high, a move he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "+26.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "+0.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "+17.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: value to operating profit 150.3 against 14.5 for the middle of its sector; free cash flow is 0.8 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "value to operating profit",
+       "value": "150.3 (sector middle 14.5)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "0.8 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "52",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 46 % a year, the stock has moved 39 %: 1.17 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "46 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "39 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VINCE",
+     "stance": "none",
+     "text": "Not one he would buy: free cash flow is 0.8 % of its market value, not 3 %.",
+     "facts": [
+      {
+       "what": "sales, twelve months",
+       "value": "+87.1 % (+10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "operating margin",
+       "value": "45.6 % (10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "0.8 % (3 % or more); one source: Yahoo has no statements for the same twelve months",
+       "kind": "fact",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLK against the S&P 500, 126 sessions",
+       "value": "-8.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "KO-2026-11-11-runner-1794409756-opt",
+   "who": "VAL",
+   "ticker": "KO",
+   "name": "The Coca-Cola Company",
+   "sector": "Consumer Defensive",
+   "up": true,
+   "what": "bought call 92.5, May 21, 2027",
+   "since": "2026-11-11",
+   "price": 93.745,
+   "move": -2.75,
+   "pct": 0.84,
+   "holder": {
+    "decision": "hold",
+    "reason": "inside the plan: stop at −50%, take profit at +200%, roll off at 30 DTE",
+    "score": 0.084
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-2 % in a month, 6 % off its 52-week high, 1 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-2.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-5.8 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-1.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "against",
+     "text": "Dear: price to earnings 27.5 against 17.8 for the middle of its sector; free cash flow is 3.5 % of its market value, she asks 6 %.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "27.5 (sector middle 17.8)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "3.5 %",
+       "kind": "sourced",
+       "asOf": "2026-10-02"
+      },
+      {
+       "what": "management score",
+       "value": "54",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (4 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "against",
+     "text": "Its options price in 19 % a year, the stock has moved 11 %: 1.76 times. Options on it are dear, and this position bought one.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "19 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "11 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLP against the S&P 500, 126 sessions",
+       "value": "+7.9 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CT=F-2026-12-21-runner-1797865648",
+   "who": "VAL",
+   "ticker": "CT=F",
+   "name": "Cotton Mar 27",
+   "sector": "Commodities & Futures",
+   "up": true,
+   "what": "long 1,059 contracts",
+   "since": "2026-12-21",
+   "price": 0.8337,
+   "move": -8.38,
+   "pct": 0.83,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.15 - exits at the stop / target or the 10-session horizon",
+    "score": 0.146
+   },
+   "views": [],
+   "note": "nobody else trades this kind of thing"
+  },
+  {
+   "id": "FMC-2026-12-31-runner-1798729721-opt",
+   "who": "VAL",
+   "ticker": "FMC",
+   "name": "FMC Corporation",
+   "sector": "Basic Materials",
+   "up": false,
+   "what": "bought put 3.5, Feb 19, 2027",
+   "since": "2026-12-31",
+   "price": 3.19,
+   "move": 0.0,
+   "pct": 0.72,
+   "holder": {},
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "for",
+     "text": "-27 % in a month, 82 % off its 52-week high, 29 % under its 50-day average: falling near its low, a move he would bet against.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-27.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-82.3 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-29.2 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "No multiple to compare with its sector."
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "1 warning sign in its filings: 6.3 % more shares than a year ago (to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "shares",
+       "value": "6.3 % more shares than a year ago (to Sep 30, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 102 % a year, the stock has moved 85 %: 1.20 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "102 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "85 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Basic Materials (XLB) is under its 200-day average and 2 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLB against the S&P 500, 126 sessions",
+       "value": "-1.5 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "STZ-2026-12-03-runner-1796310464",
+   "who": "VAL",
+   "ticker": "STZ",
+   "name": "Constellation Brands, Inc.",
+   "sector": "Consumer Defensive",
+   "up": true,
+   "what": "long 5.174 shares",
+   "since": "2026-12-03",
+   "price": 127.43,
+   "move": -10.45,
+   "pct": 0.62,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.10 - exits at the stop / target or the 180-session horizon · credit BBB",
+    "score": 0.104
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "careful",
+     "text": "It reports on Jan 6, 2027, 3 sessions away. He holds nothing through a report.",
+     "facts": [
+      {
+       "what": "next report",
+       "value": "Jan 6, 2027",
+       "kind": "sourced",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-9 % in a month, 24 % off its 52-week high, 9 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-8.6 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-23.5 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-8.6 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "Cheap: price to earnings 11.4 against 17.8 for the middle of its sector; value to operating profit 9.4 against 10.7 for the middle of its sector. But its management score is 51, she asks 60.",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "11.4 (sector middle 17.8)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "value to operating profit",
+       "value": "9.4 (sector middle 10.7)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "8.5 %",
+       "kind": "sourced",
+       "asOf": "2026-08-31"
+      },
+      {
+       "what": "management score",
+       "value": "51",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 36 % a year, the stock has moved 22 %: 1.59 times. It reports on Jan 6, 2027, and that is in the price.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "36 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "22 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+     "facts": [
+      {
+       "what": "XLP against the S&P 500, 126 sessions",
+       "value": "+7.9 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TSM-2026-12-18-runner-1797606510",
+   "who": "VAL",
+   "ticker": "TSM",
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "sector": "Technology",
+   "up": true,
+   "what": "long 1.881 shares",
+   "since": "2026-12-18",
+   "price": 340.77,
+   "move": -2.58,
+   "pct": 0.6,
+   "holder": {
+    "decision": "hold",
+    "reason": "minimum hold (8/15 sessions) - only a −25% move closes it · credit AA-",
+    "score": 0.22
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 42 % a year, the stock has moved 48 %: 0.87 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "42 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "48 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "POOL-2026-12-03-runner-1796310464",
+   "who": "VAL",
+   "ticker": "POOL",
+   "name": "Pool Corporation",
+   "sector": "Industrials",
+   "up": true,
+   "what": "long 3.232 shares",
+   "since": "2026-12-03",
+   "price": 193.44,
+   "move": -9.64,
+   "pct": 0.59,
+   "holder": {
+    "decision": "hold",
+    "reason": "signal faded to +0.09 - exits at the stop / target or the 180-session horizon · credit BBB",
+    "score": 0.089
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "none",
+     "text": "-11 % in a month, 29 % off its 52-week high, 7 % under its 50-day average: no run he would join.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-11.1 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-28.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-6.7 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "for",
+     "text": "Cheap: price to earnings 17.7 against 24.5 for the middle of its sector; free cash flow $441.9M, 6.4 % of its market value (both sources agree). What can release the value: 3.3 % fewer shares than a year ago (to Sep 30, 2026).",
+     "facts": [
+      {
+       "what": "price to earnings",
+       "value": "17.7 (sector middle 24.5)",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "6.4 %",
+       "kind": "sourced",
+       "asOf": "2026-09-30"
+      },
+      {
+       "what": "management score",
+       "value": "60",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "No warning sign in its filings (3 looked at)."
+    },
+    {
+     "who": "VIK",
+     "stance": "careful",
+     "text": "Its options price in 53 % a year, the stock has moved 19 %: 2.72 times. The option market expects a bigger move than usual, and no report is near.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "53 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "19 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "against",
+     "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLI against the S&P 500, 126 sessions",
+       "value": "-6.3 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CSIQ-2026-12-22-runner-1797952059-opt",
+   "who": "VAL",
+   "ticker": "CSIQ",
+   "name": "Canadian Solar Inc.",
+   "sector": "Technology",
+   "up": false,
+   "what": "bought put 4, Feb 19, 2027",
+   "since": "2026-12-22",
+   "price": 4.005,
+   "move": -5.09,
+   "pct": 0.33,
+   "holder": {
+    "decision": "hold",
+    "reason": "inside the plan: stop at −50%, take profit at +150%, roll off at 14 DTE",
+    "score": -0.452
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "for",
+     "text": "Its options price in 112 % a year, the stock has moved 135 %: 0.83 times. Options on it are cheap, and this position bought one.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "112 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "135 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "none",
+     "text": "Canada (EWC) is under its 200-day average and 2 points ahead of the S&P 500 over 126 sessions.",
+     "facts": [
+      {
+       "what": "EWC against the S&P 500, 126 sessions",
+       "value": "+2.0 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "STLA-2026-12-11-runner-1797001655-opt",
+   "who": "VAL",
+   "ticker": "STLA",
+   "name": "Stellantis N.V.",
+   "sector": "Consumer Cyclical",
+   "up": false,
+   "what": "bought put 3, Mar 19, 2027",
+   "since": "2026-12-11",
+   "price": 2.96,
+   "move": -11.11,
+   "pct": 0.3,
+   "holder": {
+    "decision": "hold",
+    "reason": "inside the plan: stop at −50%, take profit at +150%, roll off at 14 DTE",
+    "score": -0.26
+   },
+   "views": [
+    {
+     "who": "VIK",
+     "stance": "none",
+     "text": "Its options price in 69 % a year, the stock has moved 65 %: 1.07 times. Nothing out of line.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "69 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "65 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "AI-2026-12-09-runner-1796828811-opt",
+   "who": "VAL",
+   "ticker": "AI",
+   "name": "C3.ai, Inc.",
+   "sector": "Technology",
+   "up": false,
+   "what": "bought put 5, Mar 19, 2027",
+   "since": "2026-12-09",
+   "price": 4.67,
+   "move": -19.9,
+   "pct": 0.15,
+   "holder": {
+    "decision": "hold",
+    "reason": "inside the plan: stop at −50%, take profit at +150%, roll off at 14 DTE",
+    "score": -0.429
+   },
+   "views": [
+    {
+     "who": "VANCE",
+     "stance": "none",
+     "text": "Nothing new: no surprise of 5 % or more in 10 sessions, no insiders buying, no new activist."
+    },
+    {
+     "who": "VITO",
+     "stance": "for",
+     "text": "-55 % in a month, 67 % off its 52-week high, 48 % under its 50-day average: falling near its low, a move he would bet against.",
+     "facts": [
+      {
+       "what": "in a month",
+       "value": "-55.4 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "from its 52-week high",
+       "value": "-67.0 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      },
+      {
+       "what": "against its 50-day average",
+       "value": "-47.9 %",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VIO",
+     "stance": "none",
+     "text": "No multiple to compare with its sector."
+    },
+    {
+     "who": "VON",
+     "stance": "none",
+     "text": "1 warning sign in its filings: 16.4 % more shares than a year ago (to Oct 31, 2026).",
+     "facts": [
+      {
+       "what": "shares",
+       "value": "16.4 % more shares than a year ago (to Oct 31, 2026)",
+       "kind": "sourced",
+       "asOf": "2026-10-31"
+      }
+     ]
+    },
+    {
+     "who": "VIK",
+     "stance": "for",
+     "text": "Its options price in 63 % a year, the stock has moved 155 %: 0.41 times. Options on it are cheap, and this position bought one.",
+     "facts": [
+      {
+       "what": "priced in, 30 days",
+       "value": "63 % a year",
+       "kind": "model estimate",
+       "asOf": "2026-12-31"
+      },
+      {
+       "what": "moved, 20 sessions",
+       "value": "155 % a year",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    },
+    {
+     "who": "VINCE",
+     "stance": "for",
+     "text": "Its sales fell 40 %; under 5 % growth he sells.",
+     "facts": [
+      {
+       "what": "sales, twelve months",
+       "value": "-40.4 % (+10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-10-31"
+      },
+      {
+       "what": "operating margin",
+       "value": "-213.6 % (10 % or more)",
+       "kind": "fact",
+       "asOf": "2026-10-31"
+      },
+      {
+       "what": "free cash flow over market value",
+       "value": "-17.4 % (3 % or more); one source: Yahoo has no statements for the same twelve months",
+       "kind": "fact",
+       "asOf": "2026-10-31"
+      }
+     ]
+    },
+    {
+     "who": "VIRGIL",
+     "stance": "for",
+     "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+     "facts": [
+      {
+       "what": "XLK against the S&P 500, 126 sessions",
+       "value": "-8.8 points",
+       "kind": "fact",
+       "asOf": "2026-12-30"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "waiting": 0,
+ "changes": [
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "REGN-2026-11-02-runner-1793632279",
+   "ticker": "REGN",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VON",
+   "was": null,
+   "now": "careful",
+   "text": "1 warning sign in its filings: customers owe it 22 % more than a year ago, sales are up 8 % (to Sep 30, 2026).",
+   "id": "AMGN-2026-11-05-runner-1793891255",
+   "ticker": "AMGN",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "AMGN-2026-11-05-runner-1793891255",
+   "ticker": "AMGN",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 48.3 against 28.3 for the middle of its sector; free cash flow is 2.3 % of its market value, she asks 6 %.",
+   "id": "IDXX-2026-11-05-runner-1793891255",
+   "ticker": "IDXX",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "IDXX-2026-11-05-runner-1793891255",
+   "ticker": "IDXX",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 26.1 against 17.8 for the middle of its sector; value to operating profit 16.9 against 10.7 for the middle of its sector; free cash flow is 3.8 % of its market value, she asks 6 %.",
+   "id": "PG-2026-11-06-runner-1793977764",
+   "ticker": "PG",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "PG-2026-11-06-runner-1793977764",
+   "ticker": "PG",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 60.4 against 28.3 for the middle of its sector; free cash flow is 2.4 % of its market value, she asks 6 %.",
+   "id": "EW-2026-11-12-runner-1794496082",
+   "ticker": "EW",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VEX",
+   "was": null,
+   "now": "for",
+   "text": "The pattern 'sold hard for two days in an uptrend' fired on Dec 30, 2026: up, +0.49 % over 5 sessions better than the stock's own average in his test, right 53.7 % of the time.",
+   "id": "EW-2026-11-12-runner-1794496082",
+   "ticker": "EW",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "careful",
+   "text": "Its options price in 33 % a year, the stock has moved 15 %: 2.20 times. The option market expects a bigger move than usual, and no report is near.",
+   "id": "EW-2026-11-12-runner-1794496082",
+   "ticker": "EW",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "EW-2026-11-12-runner-1794496082",
+   "ticker": "EW",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "for",
+   "text": "Cheap: price to earnings 7.6 against 12.7 for the middle of its sector; value to operating profit 5.5 against 6.8 for the middle of its sector; free cash flow $20.84B, 20.1 % of its market value (both sources agree). What can release the value: 7.9 % fewer shares than a year ago (to Sep 30, 2026).",
+   "id": "MPC-2026-11-13-runner-1794582583",
+   "ticker": "MPC",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Energy (XLE) is above its 200-day average and 21 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "MPC-2026-11-13-runner-1794582583",
+   "ticker": "MPC",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 17.5 against 15.9 for the middle of its sector; value to operating profit 9.9 against 7.3 for the middle of its sector; free cash flow is 4.3 % of its market value, she asks 6 %.",
+   "id": "NUE-2026-11-03-runner-1793718445",
+   "ticker": "NUE",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Basic Materials (XLB) is under its 200-day average and 2 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "NUE-2026-11-03-runner-1793718445",
+   "ticker": "NUE",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VEX",
+   "was": null,
+   "now": "for",
+   "text": "The pattern 'sold hard for two days in an uptrend' fired on Dec 30, 2026: up, +0.49 % over 5 sessions better than the stock's own average in his test, right 53.7 % of the time.",
+   "id": "IPAR-2026-11-09-runner-1794236975",
+   "ticker": "IPAR",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "careful",
+   "text": "Its options price in 54 % a year, the stock has moved 30 %: 1.81 times. The option market expects a bigger move than usual, and no report is near.",
+   "id": "IPAR-2026-11-09-runner-1794236975",
+   "ticker": "IPAR",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "IPAR-2026-11-09-runner-1794236975",
+   "ticker": "IPAR",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 33.4 against 28.3 for the middle of its sector; free cash flow is 2.5 % of its market value, she asks 6 %.",
+   "id": "VRTX-2026-11-02-runner-1793632279",
+   "ticker": "VRTX",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Healthcare (XLV) is above its 200-day average and 15 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "VRTX-2026-11-02-runner-1793632279",
+   "ticker": "VRTX",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 16.5 against 11.1 for the middle of its sector; price to book 1.6 against 1.2 for the middle of its sector.",
+   "id": "BRK-B-2026-11-10-runner-1794323488",
+   "ticker": "BRK-B",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Financial Services (XLF) is above its 200-day average and 3 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "BRK-B-2026-11-10-runner-1794323488",
+   "ticker": "BRK-B",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "for",
+   "text": "Dear: price to book 1.8 against 1.2 for the middle of its sector.",
+   "id": "COIN-2026-11-19-runner-1795100984",
+   "ticker": "COIN",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Financial Services (XLF) is above its 200-day average and 3 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "COIN-2026-11-19-runner-1795100984",
+   "ticker": "COIN",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VITO",
+   "was": null,
+   "now": "for",
+   "text": "+21 % in a month, 0 % off its 52-week high, 19 % above its 50-day average: rising near its high, a move he would join.",
+   "id": "QLYS-2026-12-04-runner-1796396796",
+   "ticker": "QLYS",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 42.6 against 25.0 for the middle of its sector; free cash flow is 3.6 % of its market value, she asks 6 %.",
+   "id": "QLYS-2026-12-04-runner-1796396796",
+   "ticker": "QLYS",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VINCE",
+   "was": null,
+   "now": "for",
+   "text": "His numbers are right: sales, twelve months +10.4 % (+10 % or more); operating margin 34.4 % (10 % or more); free cash flow over market value 3.6 % (3 % or more); both sources agree. No reason at the top on file.",
+   "id": "QLYS-2026-12-04-runner-1796396796",
+   "ticker": "QLYS",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "QLYS-2026-12-04-runner-1796396796",
+   "ticker": "QLYS",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VANCE",
+   "was": null,
+   "now": "against",
+   "text": "Insiders bought on the open market, the last on Nov 3, 2026: Kothandaraman Badrinarayanan $267,514; Trivedi Shanker $30,590.",
+   "id": "ENPH-2026-11-24-runner-1795532767",
+   "ticker": "ENPH",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VINCE",
+   "was": null,
+   "now": "for",
+   "text": "Its sales fell 20 %; under 5 % growth he sells.",
+   "id": "ENPH-2026-11-24-runner-1795532767",
+   "ticker": "ENPH",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "ENPH-2026-11-24-runner-1795532767",
+   "ticker": "ENPH",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "careful",
+   "text": "Its options price in 114 % a year, the stock has moved 26 %: 4.31 times. The option market expects a bigger move than usual, and no report is near.",
+   "id": "VALE-2026-11-19-runner-1795100984",
+   "ticker": "VALE",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Brazil (EWZ) is under its 200-day average and 10 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "VALE-2026-11-19-runner-1795100984",
+   "ticker": "VALE",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "for",
+   "text": "Dear: price to earnings 58.1 against 25.0 for the middle of its sector; free cash flow is 5.7 % of its market value, she asks 6 %.",
+   "id": "NOW-2026-11-27-runner-1795792041",
+   "ticker": "NOW",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "NOW-2026-11-27-runner-1795792041",
+   "ticker": "NOW",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "HII-2026-12-30-runner-1798643320",
+   "ticker": "HII",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VANCE",
+   "was": null,
+   "now": "against",
+   "text": "Insiders bought on the open market, the last on Nov 2, 2026: TAN LIP BU $9.7M.",
+   "id": "INTC-2026-11-24-runner-1795532766",
+   "ticker": "INTC",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VON",
+   "was": null,
+   "now": "for",
+   "text": "2 warning signs in its filings, and the stock is under its 50-day average: debt $50.13B, up from $46.55B a year ago, while profit covers the interest 1.5 times (to Sep 26, 2026); 16.2 % more shares than a year ago (to Sep 26, 2026).",
+   "id": "INTC-2026-11-24-runner-1795532766",
+   "ticker": "INTC",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "INTC-2026-11-24-runner-1795532766",
+   "ticker": "INTC",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "careful",
+   "text": "Its options price in 56 % a year, the stock has moved 36 %: 1.57 times. The option market expects a bigger move than usual, and no report is near.",
+   "id": "MOS-2026-11-19-runner-1795100984",
+   "ticker": "MOS",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Basic Materials (XLB) is under its 200-day average and 2 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "MOS-2026-11-19-runner-1795100984",
+   "ticker": "MOS",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 27.3 against 11.1 for the middle of its sector; price to book 6.8 against 1.2 for the middle of its sector.",
+   "id": "CBOE-2026-11-20-runner-1795187375",
+   "ticker": "CBOE",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Financial Services (XLF) is above its 200-day average and 3 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "CBOE-2026-11-20-runner-1795187375",
+   "ticker": "CBOE",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VANCE",
+   "was": null,
+   "now": "against",
+   "text": "Insiders bought on the open market, the last on Nov 17, 2026: Buckley Mortimer J $998,421; MOLLENKOPF STEVEN M $510,427; JOHRI AKHIL $500,067.",
+   "id": "BA-2026-11-23-runner-1795446414",
+   "ticker": "BA",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "BA-2026-11-23-runner-1795446414",
+   "ticker": "BA",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 25.7 against 24.5 for the middle of its sector; value to operating profit 18.2 against 14.0 for the middle of its sector; free cash flow is 3.5 % of its market value, she asks 6 %.",
+   "id": "EXPD-2026-12-08-runner-1796742534",
+   "ticker": "EXPD",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "careful",
+   "text": "Its options price in 33 % a year, the stock has moved 18 %: 1.83 times. The option market expects a bigger move than usual, and no report is near.",
+   "id": "EXPD-2026-12-08-runner-1796742534",
+   "ticker": "EXPD",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "EXPD-2026-12-08-runner-1796742534",
+   "ticker": "EXPD",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VON",
+   "was": null,
+   "now": "careful",
+   "text": "1 warning sign in its filings: cash from operations $2.02B, 59 % of its profit of $3.44B (twelve months to Sep 30, 2026).",
+   "id": "YUM-2026-12-07-runner-1796656053",
+   "ticker": "YUM",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Consumer Cyclical (XLY) is above its 200-day average and 2 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "YUM-2026-12-07-runner-1796656053",
+   "ticker": "YUM",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 54.6 against 24.5 for the middle of its sector; value to operating profit 30.5 against 14.0 for the middle of its sector; free cash flow is 1.4 % of its market value, she asks 6 %.",
+   "id": "ATI-2026-12-28-runner-1798470437",
+   "ticker": "ATI",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "ATI-2026-12-28-runner-1798470437",
+   "ticker": "ATI",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VITO",
+   "was": null,
+   "now": "for",
+   "text": "+27 % in a month, 0 % off its 52-week high, 18 % above its 50-day average: rising near its high, a move he would join.",
+   "id": "PLTR-2026-12-24-runner-1798124848",
+   "ticker": "PLTR",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: value to operating profit 150.3 against 14.5 for the middle of its sector; free cash flow is 0.8 % of its market value, she asks 6 %.",
+   "id": "PLTR-2026-12-24-runner-1798124848",
+   "ticker": "PLTR",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "PLTR-2026-12-24-runner-1798124848",
+   "ticker": "PLTR",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "against",
+   "text": "Dear: price to earnings 27.5 against 17.8 for the middle of its sector; free cash flow is 3.5 % of its market value, she asks 6 %.",
+   "id": "KO-2026-11-11-runner-1794409756-opt",
+   "ticker": "KO",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "against",
+   "text": "Its options price in 19 % a year, the stock has moved 11 %: 1.76 times. Options on it are dear, and this position bought one.",
+   "id": "KO-2026-11-11-runner-1794409756-opt",
+   "ticker": "KO",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "KO-2026-11-11-runner-1794409756-opt",
+   "ticker": "KO",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VITO",
+   "was": null,
+   "now": "for",
+   "text": "-27 % in a month, 82 % off its 52-week high, 29 % under its 50-day average: falling near its low, a move he would bet against.",
+   "id": "FMC-2026-12-31-runner-1798729721-opt",
+   "ticker": "FMC",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Basic Materials (XLB) is under its 200-day average and 2 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "FMC-2026-12-31-runner-1798729721-opt",
+   "ticker": "FMC",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VANCE",
+   "was": null,
+   "now": "careful",
+   "text": "It reports on Jan 6, 2027, 3 sessions away. He holds nothing through a report.",
+   "id": "STZ-2026-12-03-runner-1796310464",
+   "ticker": "STZ",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Consumer Defensive (XLP) is above its 200-day average and 8 points ahead of the S&P 500 over 126 sessions: a market he would own.",
+   "id": "STZ-2026-12-03-runner-1796310464",
+   "ticker": "STZ",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIO",
+   "was": null,
+   "now": "for",
+   "text": "Cheap: price to earnings 17.7 against 24.5 for the middle of its sector; free cash flow $441.9M, 6.4 % of its market value (both sources agree). What can release the value: 3.3 % fewer shares than a year ago (to Sep 30, 2026).",
+   "id": "POOL-2026-12-03-runner-1796310464",
+   "ticker": "POOL",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "careful",
+   "text": "Its options price in 53 % a year, the stock has moved 19 %: 2.72 times. The option market expects a bigger move than usual, and no report is near.",
+   "id": "POOL-2026-12-03-runner-1796310464",
+   "ticker": "POOL",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "against",
+   "text": "Industrials (XLI) is under its 200-day average and 6 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "POOL-2026-12-03-runner-1796310464",
+   "ticker": "POOL",
+   "holder": "VAL",
+   "up": true
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "for",
+   "text": "Its options price in 112 % a year, the stock has moved 135 %: 0.83 times. Options on it are cheap, and this position bought one.",
+   "id": "CSIQ-2026-12-22-runner-1797952059-opt",
+   "ticker": "CSIQ",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VITO",
+   "was": null,
+   "now": "for",
+   "text": "-55 % in a month, 67 % off its 52-week high, 48 % under its 50-day average: falling near its low, a move he would bet against.",
+   "id": "AI-2026-12-09-runner-1796828811-opt",
+   "ticker": "AI",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIK",
+   "was": null,
+   "now": "for",
+   "text": "Its options price in 63 % a year, the stock has moved 155 %: 0.41 times. Options on it are cheap, and this position bought one.",
+   "id": "AI-2026-12-09-runner-1796828811-opt",
+   "ticker": "AI",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VINCE",
+   "was": null,
+   "now": "for",
+   "text": "Its sales fell 40 %; under 5 % growth he sells.",
+   "id": "AI-2026-12-09-runner-1796828811-opt",
+   "ticker": "AI",
+   "holder": "VAL",
+   "up": false
+  },
+  {
+   "who": "VIRGIL",
+   "was": null,
+   "now": "for",
+   "text": "Technology (XLK) is under its 200-day average and 9 points behind the S&P 500 over 126 sessions: a market he would not own.",
+   "id": "AI-2026-12-09-runner-1796828811-opt",
+   "ticker": "AI",
+   "holder": "VAL",
+   "up": false
+  }
+ ],
+ "counts": {
+  "positions": 40,
+  "for": 37,
+  "against": 24,
+  "careful": 9,
+  "argued": 6,
+  "backed": 5
+ }
+}

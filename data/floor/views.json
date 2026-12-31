@@ -1,0 +1,663 @@
+{
+ "schema": "valuatio-floor-views/v1",
+ "note": "the first view each trader gave on a trade, and who was right once it was closed: for = the price went the position's way from that day on, against = it did not.",
+ "asOf": "2026-12-31T15:05:00+00:00",
+ "trades": {
+  "REGN-2026-11-02-runner-1793632279": {
+   "who": "VAL",
+   "ticker": "REGN",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 1037.46,
+   "views": {
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 1037.46
+    }
+   }
+  },
+  "AMGN-2026-11-05-runner-1793891255": {
+   "who": "VAL",
+   "ticker": "AMGN",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 473.26,
+   "views": {
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 473.26
+    }
+   }
+  },
+  "IDXX-2026-11-05-runner-1793891255": {
+   "who": "VAL",
+   "ticker": "IDXX",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 719.29,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 719.29
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 719.29
+    }
+   }
+  },
+  "PG-2026-11-06-runner-1793977764": {
+   "who": "VAL",
+   "ticker": "PG",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 173.06,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 173.06
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 173.06
+    }
+   }
+  },
+  "AZN-2026-11-05-runner-1793891255": {
+   "who": "VAL",
+   "ticker": "AZN",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 175.61,
+   "views": {}
+  },
+  "EW-2026-11-12-runner-1794496082": {
+   "who": "VAL",
+   "ticker": "EW",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 103.91,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 103.91
+    },
+    "VEX": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 103.91
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 103.91
+    }
+   }
+  },
+  "MPC-2026-11-13-runner-1794582583": {
+   "who": "VAL",
+   "ticker": "MPC",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 381.63,
+   "views": {
+    "VIO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 381.63
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 381.63
+    }
+   }
+  },
+  "NUE-2026-11-03-runner-1793718445": {
+   "who": "VAL",
+   "ticker": "NUE",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 274.85,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 274.85
+    },
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 274.85
+    }
+   }
+  },
+  "IPAR-2026-11-09-runner-1794236975": {
+   "who": "VAL",
+   "ticker": "IPAR",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 120.01,
+   "views": {
+    "VEX": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 120.01
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 120.01
+    }
+   }
+  },
+  "VRTX-2026-11-02-runner-1793632279": {
+   "who": "VAL",
+   "ticker": "VRTX",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 513.05,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 513.05
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 513.05
+    }
+   }
+  },
+  "BRK-B-2026-11-10-runner-1794323488": {
+   "who": "VAL",
+   "ticker": "BRK-B",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 589.07,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 589.07
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 589.07
+    }
+   }
+  },
+  "COIN-2026-11-19-runner-1795100984": {
+   "who": "VAL",
+   "ticker": "COIN",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 96.96,
+   "views": {
+    "VIO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 96.96
+    },
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 96.96
+    }
+   }
+  },
+  "QLYS-2026-12-04-runner-1796396796": {
+   "who": "VAL",
+   "ticker": "QLYS",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 255.66,
+   "views": {
+    "VITO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 255.66
+    },
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 255.66
+    },
+    "VINCE": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 255.66
+    },
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 255.66
+    }
+   }
+  },
+  "ENPH-2026-11-24-runner-1795532767": {
+   "who": "VAL",
+   "ticker": "ENPH",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 21.335,
+   "views": {
+    "VANCE": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 21.335
+    },
+    "VINCE": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 21.335
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 21.335
+    }
+   }
+  },
+  "ZSL-2026-12-24-runner-1798124849": {
+   "who": "VAL",
+   "ticker": "ZSL",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 53.81,
+   "views": {}
+  },
+  "VALE-2026-11-19-runner-1795100984": {
+   "who": "VAL",
+   "ticker": "VALE",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 9.605,
+   "views": {
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 9.605
+    }
+   }
+  },
+  "NOW-2026-11-27-runner-1795792041": {
+   "who": "VAL",
+   "ticker": "NOW",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 80.725,
+   "views": {
+    "VIO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 80.725
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 80.725
+    }
+   }
+  },
+  "BUG-2026-12-18-runner-1797606510": {
+   "who": "VAL",
+   "ticker": "BUG",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 66.21,
+   "views": {}
+  },
+  "UUP-2026-12-21-runner-1797865648": {
+   "who": "VAL",
+   "ticker": "UUP",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 30.03,
+   "views": {}
+  },
+  "HII-2026-12-30-runner-1798643320": {
+   "who": "VAL",
+   "ticker": "HII",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 320.38,
+   "views": {
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 320.38
+    }
+   }
+  },
+  "INTC-2026-11-24-runner-1795532766": {
+   "who": "VAL",
+   "ticker": "INTC",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 56.18,
+   "views": {
+    "VANCE": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 56.18
+    },
+    "VON": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 56.18
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 56.18
+    }
+   }
+  },
+  "MOS-2026-11-19-runner-1795100984": {
+   "who": "VAL",
+   "ticker": "MOS",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 21.45,
+   "views": {
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 21.45
+    }
+   }
+  },
+  "CBOE-2026-11-20-runner-1795187375": {
+   "who": "VAL",
+   "ticker": "CBOE",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 383.74,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 383.74
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 383.74
+    }
+   }
+  },
+  "SPOT-2026-12-01-runner-1796137606": {
+   "who": "VAL",
+   "ticker": "SPOT",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 621.845,
+   "views": {}
+  },
+  "BA-2026-11-23-runner-1795446414": {
+   "who": "VAL",
+   "ticker": "BA",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 159.3,
+   "views": {
+    "VANCE": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 159.3
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 159.3
+    }
+   }
+  },
+  "EXPD-2026-12-08-runner-1796742534": {
+   "who": "VAL",
+   "ticker": "EXPD",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 203.79,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 203.79
+    },
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 203.79
+    }
+   }
+  },
+  "YUM-2026-12-07-runner-1796656053": {
+   "who": "VAL",
+   "ticker": "YUM",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 163.78,
+   "views": {
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 163.78
+    }
+   }
+  },
+  "JETS-2026-12-08-runner-1796742534": {
+   "who": "VAL",
+   "ticker": "JETS",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 28.1,
+   "views": {}
+  },
+  "PDD-2026-11-30-runner-1796051269": {
+   "who": "VAL",
+   "ticker": "PDD",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 86.005,
+   "views": {}
+  },
+  "ATI-2026-12-28-runner-1798470437": {
+   "who": "VAL",
+   "ticker": "ATI",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 218.46,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 218.46
+    },
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 218.46
+    }
+   }
+  },
+  "PLTR-2026-12-24-runner-1798124848": {
+   "who": "VAL",
+   "ticker": "PLTR",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 213.6,
+   "views": {
+    "VITO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 213.6
+    },
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 213.6
+    },
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 213.6
+    }
+   }
+  },
+  "KO-2026-11-11-runner-1794409756-opt": {
+   "who": "VAL",
+   "ticker": "KO",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 93.745,
+   "views": {
+    "VIO": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 93.745
+    },
+    "VIK": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 93.745
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 93.745
+    }
+   }
+  },
+  "CT=F-2026-12-21-runner-1797865648": {
+   "who": "VAL",
+   "ticker": "CT=F",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 0.8337,
+   "views": {}
+  },
+  "FMC-2026-12-31-runner-1798729721-opt": {
+   "who": "VAL",
+   "ticker": "FMC",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 3.19,
+   "views": {
+    "VITO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 3.19
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 3.19
+    }
+   }
+  },
+  "STZ-2026-12-03-runner-1796310464": {
+   "who": "VAL",
+   "ticker": "STZ",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 127.43,
+   "views": {
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 127.43
+    }
+   }
+  },
+  "TSM-2026-12-18-runner-1797606510": {
+   "who": "VAL",
+   "ticker": "TSM",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 340.77,
+   "views": {}
+  },
+  "POOL-2026-12-03-runner-1796310464": {
+   "who": "VAL",
+   "ticker": "POOL",
+   "up": true,
+   "from": "2026-12-31",
+   "price": 193.44,
+   "views": {
+    "VIO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 193.44
+    },
+    "VIRGIL": {
+     "stance": "against",
+     "on": "2026-12-31",
+     "price": 193.44
+    }
+   }
+  },
+  "CSIQ-2026-12-22-runner-1797952059-opt": {
+   "who": "VAL",
+   "ticker": "CSIQ",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 4.005,
+   "views": {
+    "VIK": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 4.005
+    }
+   }
+  },
+  "STLA-2026-12-11-runner-1797001655-opt": {
+   "who": "VAL",
+   "ticker": "STLA",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 2.96,
+   "views": {}
+  },
+  "AI-2026-12-09-runner-1796828811-opt": {
+   "who": "VAL",
+   "ticker": "AI",
+   "up": false,
+   "from": "2026-12-31",
+   "price": 4.67,
+   "views": {
+    "VITO": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 4.67
+    },
+    "VIK": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 4.67
+    },
+    "VINCE": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 4.67
+    },
+    "VIRGIL": {
+     "stance": "for",
+     "on": "2026-12-31",
+     "price": 4.67
+    }
+   }
+  }
+ },
+ "score": {}
+}
