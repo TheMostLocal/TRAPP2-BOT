@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-30T15:08:42+00:00",
+ "asOf": "2026-12-31T14:35:41+00:00",
  "build": "z295",
  "version": 1,
  "note": "The decision log (§1o chip 4): one record per trade, kept as first written - the thesis, the evidence, the context it had, conviction, sizing, the exit plan and what it knew when; at close, the review against the market over the same days. One trade can't separate skill from luck; a desk's run of reviews can. Nothing here changes how the bot trades.",
@@ -14,16 +14,16 @@
  "desks": {
   "VAL": {
    "records": 159,
-   "open": 40,
-   "closed": 116,
-   "reviewed": 116,
+   "open": 39,
+   "closed": 117,
+   "reviewed": 117,
    "beatMarket": 46
   }
  },
  "counts": {
   "records": 159,
   "atEntry": 2,
-  "withReview": 116
+  "withReview": 117
  },
  "records": {
   "PLCE-2026-06-22-1782098049706-0": {
@@ -18797,8 +18797,33 @@
     "session": "regular",
     "credit": "2026-12-03"
    },
-   "status": "open",
-   "review": null
+   "status": "closed",
+   "review": {
+    "at": "2026-12-31T14:35:01+00:00",
+    "exitReason": "thesis-break",
+    "holdDays": 27,
+    "pl": -44.43,
+    "tradePct": -4.31,
+    "stockPct": -4.26,
+    "stockFrom": "prices",
+    "marketPct": -1.29,
+    "sectorEtf": null,
+    "sectorPct": null,
+    "vsMarketPts": -2.97,
+    "vsSectorPts": null,
+    "won": false,
+    "read": "lost and trailed the market",
+    "lesson": {
+     "verdict": "loss",
+     "validated": [],
+     "misled": [
+      "crossAsset",
+      "momentum",
+      "trend"
+     ]
+    },
+    "kind": "fact"
+   }
   },
   "QLYS-2026-12-04-runner-1796396796": {
    "id": "QLYS-2026-12-04-runner-1796396796",

@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-31T12:35:33+00:00",
+ "asOf": "2026-12-31T14:35:41+00:00",
  "build": "z366",
  "note": "The Virtual Trading Floor (§1o), paper only. Each trader keeps its own book; the floor is all of them added up. VAL is the original bot: her book is the runner's journal. The others trade only when Collin switches them on, after her pass and in books of their own (data/floor/books). Nothing here changes how VAL trades.",
  "members": [
@@ -13,13 +13,13 @@
    "leansOn": "all of today's signals (the blend)",
    "score": {
     "trades": 156,
-    "open": 40,
-    "closed": 116,
+    "open": 39,
+    "closed": 117,
     "won": 46,
-    "lost": 65,
-    "realizedPnl": 2395.87,
-    "openAtCost": 74078.88,
-    "winRate": 0.414
+    "lost": 66,
+    "realizedPnl": 2351.44,
+    "openAtCost": 73047.78,
+    "winRate": 0.411
    },
    "status": "trading"
   },
@@ -151,16 +151,16 @@
  ],
  "floor": {
   "trades": 156,
-  "open": 40,
-  "closed": 116,
+  "open": 39,
+  "closed": 117,
   "won": 46,
-  "lost": 65,
-  "realizedPnl": 2395.87,
-  "openAtCost": 74078.88,
-  "winRate": 0.414
+  "lost": 66,
+  "realizedPnl": 2351.44,
+  "openAtCost": 73047.78,
+  "winRate": 0.411
  },
  "deskOrphans": [],
- "bankroll": 106916.99,
+ "bankroll": 106872.56,
  "signals": [
   {
    "signal": "fundamentals",
@@ -181,12 +181,12 @@
    "signal": "trend",
    "source": "runner - price history (moving averages)",
    "base": 0.18,
-   "learned": 0.535,
+   "learned": 0.526,
    "scope": "market / price",
    "horizon": "swing",
    "lean": {
-    "n": 78,
-    "winRate": 0.359
+    "n": 79,
+    "winRate": 0.354
    },
    "traders": [
     "VITO"
@@ -211,12 +211,12 @@
    "signal": "momentum",
    "source": "runner - price history (returns over weeks to months)",
    "base": 0.14,
-   "learned": 0.446,
+   "learned": 0.442,
    "scope": "market / price",
    "horizon": "swing",
    "lean": {
-    "n": 84,
-    "winRate": 0.345
+    "n": 85,
+    "winRate": 0.341
    },
    "traders": [
     "VITO"
@@ -283,12 +283,12 @@
    "signal": "crossAsset",
    "source": "runner - cross-asset market read (rates, dollar, commodities, credit)",
    "base": 0.1,
-   "learned": 1.077,
+   "learned": 1.024,
    "scope": "market / price",
    "horizon": "long-term",
    "lean": {
-    "n": 51,
-    "winRate": 0.431
+    "n": 52,
+    "winRate": 0.423
    },
    "traders": [
     "VAN"
