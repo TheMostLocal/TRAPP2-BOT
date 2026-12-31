@@ -1,0 +1,5 @@
+{"t":"2026-12-31T12:35:33+00:00","who":"VERA","kind":"limits","text":"limits: maxNew=6 maxPos=40 sizePct=3 reservePct=15 minScore=0.25"}
+{"t":"2026-12-31T12:35:33+00:00","who":"floor","kind":"snapshot","text":"state: bankroll $106,916.87 · 40 open · 159 total trades"}
+{"t":"2026-12-31T12:35:33+00:00","who":"floor","kind":"snapshot","text":"market: NYSE closed (pre-market) · Thu 2026-12-31 07:35 ET · next open Thu 2026-12-31 09:30 ET"}
+{"t":"2026-12-31T12:35:33+00:00","who":"VAL","kind":"learning","text":"web context grades: none yet - no closed trade carries webAtEntry (z290 records it from new trades on)"}
+{"t":"2026-12-31T12:35:33+00:00","who":"VAL","kind":"learning","text":"learning: 116 closed trades replayed - 85 taught, 2 flat, 29 without signals, 11 forced (x0.5) · most trusted peerRelativeStrength x1.11, crossAsset x1.08, momentumGrade x1.07 · least momentum x0.45, peerGrade x0.51, trend x0.53"}

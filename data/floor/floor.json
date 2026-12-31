@@ -1,6 +1,6 @@
 {
- "asOf": "2026-12-30T19:35:23+00:00",
- "build": "z360",
+ "asOf": "2026-12-31T12:35:33+00:00",
+ "build": "z366",
  "note": "The Virtual Trading Floor (§1o), paper only. Each trader keeps its own book; the floor is all of them added up. VAL is the original bot: her book is the runner's journal. The others trade only when Collin switches them on, after her pass and in books of their own (data/floor/books). Nothing here changes how VAL trades.",
  "members": [
   {
@@ -34,7 +34,7 @@
     "management"
    ],
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VITO",
@@ -48,7 +48,7 @@
     "pattern"
    ],
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VAN",
@@ -63,7 +63,7 @@
     "credit"
    ],
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VEX",
@@ -75,7 +75,7 @@
     "quantEvent"
    ],
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VIO",
@@ -89,7 +89,7 @@
     "management"
    ],
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VON",
@@ -102,7 +102,7 @@
     "credit"
    ],
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VIK",
@@ -115,7 +115,7 @@
     "optionsMarket"
    ],
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VERA",
@@ -126,7 +126,7 @@
    "leansOn": [],
    "owns": "config/risk_limits.json (the risk book's limits)",
    "score": null,
-   "status": "switched off - rules set, not built"
+   "status": "switched off - built, waits for Collin"
   },
   {
    "id": "VINCE",
@@ -160,7 +160,7 @@
   "winRate": 0.414
  },
  "deskOrphans": [],
- "bankroll": 106916.87,
+ "bankroll": 106916.99,
  "signals": [
   {
    "signal": "fundamentals",
