@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-31T15:35:17+00:00",
+ "asOf": "2027-01-01T12:35:36+00:00",
  "build": "z366",
  "note": "The Virtual Trading Floor (§1o), paper only. Each trader keeps its own book; the floor is all of them added up. VAL is the original bot: her book is the runner's journal. The others trade only when Collin switches them on, after her pass and in books of their own (data/floor/books). Nothing here changes how VAL trades.",
  "members": [
@@ -160,7 +160,7 @@
   "winRate": 0.407
  },
  "deskOrphans": [],
- "bankroll": 106391.98,
+ "bankroll": 106399.39,
  "signals": [
   {
    "signal": "fundamentals",
